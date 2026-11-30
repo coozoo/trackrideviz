@@ -82,6 +82,9 @@ public:
     // a file that is not where it was is also looked for next to the project.
     static bool save(const QString &path, const Project &project, QString *error = nullptr);
     static bool load(const QString &path, Project *project, QString *error = nullptr);
+    // The file is a project by what it holds, whatever its name: Android's file picker may save
+    // one without the ending.
+    static bool isProject(const QString &path);
 
     // The same, without touching the disk. projectDir is where relative
     // references start from.

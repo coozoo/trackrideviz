@@ -204,13 +204,18 @@ FileKind kindOf(const QString &path)
     static const QStringList videos{"mp4", "mov", "mkv", "avi", "insv", "lrv", "m4v", "webm"};
     static const QStringList music{"mp3", "m4a", "aac", "ogg", "opus", "flac", "wav"};
     const QString suffix = QFileInfo(path).suffix().toLower();
-    // an address with no name in it (Android's content://): a video by its first bytes
+    // an address with no name in it (Android's content://), a name without its ending: a video
+    // by its first bytes, a project by what it holds
     if (!videos.contains(suffix) && !music.contains(suffix) && suffix != QLatin1String(ProjectFile::Suffix))
         {
             QFile file(path);
             if (file.open(QIODevice::ReadOnly) && file.read(8).mid(4, 4) == "ftyp")
                 {
                     return FileKind::Video;
+                }
+            if (ProjectFile::isProject(path))
+                {
+                    return FileKind::Project;
                 }
         }
     if (suffix == QLatin1String(ProjectFile::Suffix))
@@ -316,6 +321,26 @@ qint64 SimpleController::dataDuration() const
 QString SimpleController::projectName() const
 {
     return m_projectPath.isEmpty() ? QString() : QFileInfo(m_projectPath).completeBaseName();
+}
+
+QUrl SimpleController::suggestedProjectFile() const
+{
+    // the project's own name, or that of its video or data; an address's id is no name
+    QString name = projectName();
+    for (const QString &path : {m_project.videoPath, m_project.telemetryPath})
+        {
+            if (name.isEmpty() && !path.isEmpty())
+                {
+                    name = QFileInfo(path).completeBaseName();
+                }
+        }
+    if (name.isEmpty() || name.contains(QLatin1Char('%')) || name.contains(QLatin1Char(':')))
+        {
+            name = m_demo ? QStringLiteral("demo") : QStringLiteral("ride");
+        }
+    QUrl file = projectFolder();
+    file.setPath(file.path() + QLatin1Char('/') + name + QLatin1Char('.') + QLatin1String(ProjectFile::Suffix));
+    return file;
 }
 
 QUrl SimpleController::projectFolder() const
@@ -636,6 +661,11 @@ void SimpleController::openData(const QUrl &url)
             setModified();
             loadData(path, false);
         }
+}
+
+bool SimpleController::hasProject(const QList<QUrl> &urls) const
+{
+    return std::any_of(urls.cbegin(), urls.cend(), [](const QUrl &url) { return kindOf(localPath(url)) == FileKind::Project; });
 }
 
 void SimpleController::openFiles(const QList<QUrl> &urls)
