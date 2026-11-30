@@ -1034,7 +1034,10 @@ bool SimpleController::saveAs(const QUrl &url)
         {
             return false;
         }
-    if (QFileInfo(path).suffix().compare(QLatin1String(ProjectFile::Suffix), Qt::CaseInsensitive) != 0)
+    // an address Android hands over is the file the user chose as it is: another ending would be
+    // another address, of nothing
+    if (!path.startsWith(QLatin1String("content:"))
+            && QFileInfo(path).suffix().compare(QLatin1String(ProjectFile::Suffix), Qt::CaseInsensitive) != 0)
         {
             path += QLatin1Char('.') + QLatin1String(ProjectFile::Suffix);
         }
