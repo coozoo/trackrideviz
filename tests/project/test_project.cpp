@@ -295,6 +295,26 @@ private slots:
         QCOMPARE(root.value("data").toString(), QString("/rides/ride.fit"));
     }
 
+    // Files Android hands over by address (content://), in a project of a folder or of an address
+    // itself: kept as they are, never made relative nor cleaned of a slash.
+    void androidAddressesAreKept()
+    {
+        Project project;
+        project.videoPath = "content://com.android.externalstorage.documents/document/primary%3AMovies%2Fride.mp4";
+        project.telemetryPath = "content://com.android.providers.downloads.documents/document/msf%3A1234";
+        for (const QString &folder : {QString("/rides/2025"), QString("content://com.android.externalstorage.documents/document")})
+            {
+                const QByteArray json = ProjectFile::toJson(project, folder);
+                const QJsonObject root = QJsonDocument::fromJson(json).object();
+                QCOMPARE(root.value("video").toString(), project.videoPath);
+                QCOMPARE(root.value("data").toString(), project.telemetryPath);
+                Project loaded;
+                QVERIFY(ProjectFile::fromJson(json, folder, &loaded));
+                QCOMPARE(loaded.videoPath, project.videoPath);
+                QCOMPARE(loaded.telemetryPath, project.telemetryPath);
+            }
+    }
+
     void movedFileIsFoundNextToTheProject()
     {
         QTemporaryDir dir;

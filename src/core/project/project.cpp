@@ -16,11 +16,22 @@ const char kFormat[] = "rtvproj";
 // 2: gauges are bound to a channel, the project has a color theme
 const int kVersion = 2;
 
+// An address Android hands over for a file (content://): no folder to be relative to, and
+// QDir's cleaning would take one of its slashes away.
+bool isAddress(const QString &path)
+{
+    return path.startsWith(QLatin1String("content:"));
+}
+
 QString toStored(const QString &path, const QDir &projectDir)
 {
     if (path.isEmpty())
         {
             return QString();
+        }
+    if (isAddress(path) || isAddress(projectDir.path()))
+        {
+            return path;
         }
     // Relative only for what lies in the project's folder or below it. A
     // chain of "../../.." to some unrelated place would break on the first
@@ -32,9 +43,9 @@ QString toStored(const QString &path, const QDir &projectDir)
 
 QString fromStored(const QString &stored, const QDir &projectDir)
 {
-    if (stored.isEmpty())
+    if (stored.isEmpty() || isAddress(stored))
         {
-            return QString();
+            return stored;
         }
     const QString path = QDir::cleanPath(QFileInfo(stored).isAbsolute() ? stored : projectDir.absoluteFilePath(stored));
     if (!QFileInfo::exists(path))
@@ -401,9 +412,11 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
 bool ProjectFile::save(const QString &path, const Project &project, QString *error)
 {
     // written to a temporary file and renamed: a crash or a full disk cannot
-    // leave a half-written project in place of the good one
+    // leave a half-written project in place of the good one. An address Android hands over
+    // (content://) has no folder for that file: written in place, the old end cut off
     QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)
+    file.setDirectWriteFallback(isAddress(path));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
             || file.write(toJson(project, QFileInfo(path).absolutePath())) < 0
             || !file.commit())
         {
