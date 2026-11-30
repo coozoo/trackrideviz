@@ -376,6 +376,8 @@ private slots:
         QVERIFY(simple.hasData());
         QVERIFY(simple.dataDuration() > 60000);
         QVERIFY(!simple.canSave());
+        // saving offers a name with its ending
+        QVERIFY(simple.suggestedProjectFile().fileName().endsWith(".rtvproj"));
         QCOMPARE(simple.gaugeCount(), 1);
         QVERIFY(qAbs(simple.aspect() - 16.0 / 9.0) < 1e-9);
         const QVariantMap flyover = simple.gaugeProperties(0);

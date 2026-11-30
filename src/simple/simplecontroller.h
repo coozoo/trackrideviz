@@ -126,6 +126,8 @@ public:
     bool modified() const { return m_modified; }
     bool canSave() const { return !m_demo && (!m_project.videoPath.isEmpty() || !m_project.telemetryPath.isEmpty()); }
     QUrl projectFolder() const;
+    // What saving it offers: in that folder, named after it (or its video or data), with .rtvproj.
+    Q_INVOKABLE QUrl suggestedProjectFile() const;
     QVariantList laps() const;
     bool hasLine() const { return m_project.startFinish.isValid(); }
     QStringList channelIds() const;
@@ -158,6 +160,8 @@ public:
 
     // Whatever they are: a project (then only it), a video, data, music.
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
+    // One of them is a project, by its name or by what it holds.
+    Q_INVOKABLE bool hasProject(const QList<QUrl> &urls) const;
     // The videos offered for joining, made one beside the first and opened, the breaks between
     // them kept for the data; stopped (its file removed); or not wanted.
     Q_INVOKABLE void startJoin();

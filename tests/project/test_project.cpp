@@ -431,6 +431,21 @@ private slots:
         QCOMPARE(project.overlay.first().height, 0.3);
     }
 
+    // A project saved without its ending (Android's picker does so) is known by what it holds.
+    void projectKnownWithoutItsEnding()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(ProjectFile::save(dir.filePath("1"), Project()));
+        QVERIFY(ProjectFile::isProject(dir.filePath("1")));
+        QFile other(dir.filePath("ride"));
+        QVERIFY(other.open(QIODevice::WriteOnly));
+        other.write(R"({"format": "something else"})");
+        other.close();
+        QVERIFY(!ProjectFile::isProject(dir.filePath("ride")));
+        QVERIFY(!ProjectFile::isProject(dir.filePath("missing")));
+    }
+
     void saveAndLoadFile()
     {
         QTemporaryDir dir;

@@ -429,6 +429,19 @@ bool ProjectFile::save(const QString &path, const Project &project, QString *err
     return true;
 }
 
+bool ProjectFile::isProject(const QString &path)
+{
+    // a project is small; anything that does not start as JSON is not read further
+    const qint64 kMostBytes = 4 * 1024 * 1024;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || !file.peek(64).trimmed().startsWith('{'))
+        {
+            return false;
+        }
+    const QJsonDocument json = QJsonDocument::fromJson(file.read(kMostBytes));
+    return json.isObject() && json.object().value("format").toString() == QLatin1String(kFormat);
+}
+
 bool ProjectFile::load(const QString &path, Project *project, QString *error)
 {
     QFile file(path);

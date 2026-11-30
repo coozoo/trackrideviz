@@ -97,6 +97,15 @@ ApplicationWindow {
         afterSaving = action
         discardDialog.open()
     }
+    // the name offered each time, with its ending: Android's picker saves without one otherwise
+    function saveProjectAs() {
+        // settable from Qt 6.3 on: Qt 6.2's dialog opens without a name
+        try {
+            saveDialog.selectedFile = simple.suggestedProjectFile()
+        } catch (e) {
+        }
+        saveDialog.open()
+    }
     function saveThen(action) {
         if (simple.save()) {
             if (action)
@@ -104,10 +113,10 @@ ApplicationWindow {
             return
         }
         afterSaving = action
-        saveDialog.open()
+        window.saveProjectAs()
     }
     function openChosen(urls) {
-        const project = urls.some((url) => url.toString().toLowerCase().endsWith(".rtvproj"))
+        const project = simple.hasProject(urls)
         const open = () => {
             moving = -1
             simple.openFiles(urls)
@@ -215,7 +224,7 @@ ApplicationWindow {
                 Menu {
                     id: moreMenu
                     MenuItem { visible: !window.wide; height: visible ? implicitHeight : 0; text: qsTr("Save"); enabled: window.unsaved; onTriggered: window.saveThen(null) }
-                    MenuItem { text: qsTr("Save as..."); enabled: simple.canSave; onTriggered: saveDialog.open() }
+                    MenuItem { text: qsTr("Save as..."); enabled: simple.canSave; onTriggered: window.saveProjectAs() }
                     Menu {
                         id: recentMenu
                         title: qsTr("Recent")
@@ -297,6 +306,7 @@ ApplicationWindow {
         title: qsTr("Save the project")
         fileMode: FileDialog.SaveFile
         currentFolder: simple.projectFolder
+        defaultSuffix: "rtvproj"
         nameFilters: [qsTr("Projects (*.rtvproj)")]
         onAccepted: {
             if (simple.saveAs(selectedFile) && window.afterSaving)
