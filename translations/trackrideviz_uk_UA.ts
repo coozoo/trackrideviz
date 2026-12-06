@@ -2,6 +2,79 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="uk_UA">
 <context>
+    <name>BackgroundDialog</name>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="16"/>
+        <source>Video without a camera video</source>
+        <translation>Відео без відео з камери</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="17"/>
+        <source>The gauges drawn over a plain color, or over nothing to lay on another video, as long as the data. A map of the route made big makes a video of the ride by itself.</source>
+        <translation>Прилади на однотонному кольорі або ні на чому, щоб накласти на інше відео, завдовжки як дані. Велика мапа маршруту сама робить відео поїздки.</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="25"/>
+        <source>1920 x 1080 (landscape)</source>
+        <translation>1920 x 1080 (горизонтально)</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="26"/>
+        <source>1080 x 1920 (upright, for phones)</source>
+        <translation>1080 x 1920 (вертикально, для телефонів)</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="27"/>
+        <source>1080 x 1080 (square)</source>
+        <translation>1080 x 1080 (квадрат)</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="28"/>
+        <source>3840 x 2160 (4K)</source>
+        <translation>3840 x 2160 (4K)</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="29"/>
+        <source>1280 x 720</source>
+        <translation>1280 x 720</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="44"/>
+        <source>%1 frames per second</source>
+        <translation>%1 кадрів за секунду</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="51"/>
+        <source>See-through: the gauges alone</source>
+        <translation>Прозоро: лише прилади</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="52"/>
+        <source>Exported as a video with transparency (.mov or .webm), to lay over another video in an editor</source>
+        <translation>Експортується як відео з прозорістю (.mov або .webm), щоб накласти на інше відео в редакторі</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="64"/>
+        <source>Size:</source>
+        <translation>Розмір:</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="65"/>
+        <source>Frame rate:</source>
+        <translation>Частота кадрів:</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="66"/>
+        <source>Color:</source>
+        <translation>Колір:</translation>
+    </message>
+    <message>
+        <location filename="../src/backgrounddialog.cpp" line="82"/>
+        <source>Background color</source>
+        <translation>Колір тла</translation>
+    </message>
+</context>
+<context>
     <name>ChannelFormat</name>
     <message>
         <location filename="../src/core/units/units.cpp" line="49"/>
@@ -31,15 +104,17 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="80"/>
-        <location filename="../src/core/units/units.cpp" line="212"/>
-        <location filename="../src/core/units/units.cpp" line="236"/>
+        <location filename="../src/core/units/units.cpp" line="218"/>
+        <location filename="../src/core/units/units.cpp" line="242"/>
+        <location filename="../src/core/units/units.cpp" line="247"/>
         <source>ft</source>
         <translation>ft</translation>
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="81"/>
-        <location filename="../src/core/units/units.cpp" line="212"/>
-        <location filename="../src/core/units/units.cpp" line="236"/>
+        <location filename="../src/core/units/units.cpp" line="218"/>
+        <location filename="../src/core/units/units.cpp" line="242"/>
+        <location filename="../src/core/units/units.cpp" line="247"/>
         <source>m</source>
         <translation>m</translation>
     </message>
@@ -56,13 +131,13 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="89"/>
-        <location filename="../src/core/units/units.cpp" line="240"/>
+        <location filename="../src/core/units/units.cpp" line="251"/>
         <source>mi</source>
         <translation>mi</translation>
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="90"/>
-        <location filename="../src/core/units/units.cpp" line="241"/>
+        <location filename="../src/core/units/units.cpp" line="252"/>
         <source>km</source>
         <translation>km</translation>
     </message>
@@ -168,9 +243,9 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="136"/>
-        <location filename="../src/core/units/units.cpp" line="231"/>
-        <location filename="../src/core/units/units.cpp" line="283"/>
-        <location filename="../src/core/units/units.cpp" line="284"/>
+        <location filename="../src/core/units/units.cpp" line="237"/>
+        <location filename="../src/core/units/units.cpp" line="294"/>
+        <location filename="../src/core/units/units.cpp" line="295"/>
         <source>W</source>
         <translation>W</translation>
     </message>
@@ -231,290 +306,311 @@
         <translation>Кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="180"/>
+        <location filename="../src/core/units/units.cpp" line="181"/>
         <source>Lap time</source>
         <translation>Час кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="181"/>
+        <location filename="../src/core/units/units.cpp" line="182"/>
         <source>Previous lap</source>
         <translation>Попереднє коло</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="181"/>
+        <location filename="../src/core/units/units.cpp" line="183"/>
         <source>Best lap</source>
         <translation>Найкраще коло</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="182"/>
-        <location filename="../src/core/units/units.cpp" line="186"/>
-        <location filename="../src/core/units/units.cpp" line="194"/>
-        <location filename="../src/core/units/units.cpp" line="198"/>
-        <location filename="../src/core/units/units.cpp" line="216"/>
+        <location filename="../src/core/units/units.cpp" line="183"/>
+        <source>Reference lap</source>
+        <translation>Еталонне коло</translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="184"/>
+        <location filename="../src/core/units/units.cpp" line="188"/>
+        <location filename="../src/core/units/units.cpp" line="192"/>
+        <location filename="../src/core/units/units.cpp" line="200"/>
+        <location filename="../src/core/units/units.cpp" line="204"/>
+        <location filename="../src/core/units/units.cpp" line="222"/>
         <source>s</source>
         <translation>s</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="186"/>
+        <location filename="../src/core/units/units.cpp" line="188"/>
         <source>Delta to best lap</source>
         <translation>Різниця з найкращим колом</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="190"/>
+        <location filename="../src/core/units/units.cpp" line="192"/>
+        <source>Delta to reference lap</source>
+        <translation>Різниця з еталонним колом</translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="196"/>
         <source>Sector</source>
         <translation>Сектор</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="194"/>
+        <location filename="../src/core/units/units.cpp" line="200"/>
         <source>Sector time</source>
         <translation>Час сектора</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="194"/>
+        <location filename="../src/core/units/units.cpp" line="200"/>
         <source>Previous sector</source>
         <translation>Попередній сектор</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="198"/>
+        <location filename="../src/core/units/units.cpp" line="204"/>
         <source>Sector against best</source>
         <translation>Сектор проти найкращого</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="202"/>
+        <location filename="../src/core/units/units.cpp" line="208"/>
         <source>Grade angle</source>
         <translation>Кут нахилу</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="206"/>
-        <location filename="../src/core/units/units.cpp" line="207"/>
+        <location filename="../src/core/units/units.cpp" line="212"/>
+        <location filename="../src/core/units/units.cpp" line="213"/>
         <source>Vertical speed</source>
         <translation>Вертикальна швидкість</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="206"/>
+        <location filename="../src/core/units/units.cpp" line="212"/>
         <source>ft/min</source>
         <translation>ft/min</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="207"/>
+        <location filename="../src/core/units/units.cpp" line="213"/>
         <source>m/s</source>
         <translation>m/s</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="211"/>
+        <location filename="../src/core/units/units.cpp" line="217"/>
         <source>Total ascent</source>
         <translation>Загальний підйом</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="211"/>
+        <location filename="../src/core/units/units.cpp" line="217"/>
         <source>Total descent</source>
         <translation>Загальний спуск</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="216"/>
+        <location filename="../src/core/units/units.cpp" line="222"/>
         <source>Running time</source>
         <translation>Час руху</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="221"/>
-        <location filename="../src/core/units/units.cpp" line="222"/>
+        <location filename="../src/core/units/units.cpp" line="227"/>
+        <location filename="../src/core/units/units.cpp" line="228"/>
         <source>Pace</source>
         <translation>Темп</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="221"/>
+        <location filename="../src/core/units/units.cpp" line="227"/>
         <source>/mi</source>
         <translation>/миля</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="222"/>
+        <location filename="../src/core/units/units.cpp" line="228"/>
         <source>/km</source>
         <translation>/km</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="229"/>
+        <location filename="../src/core/units/units.cpp" line="235"/>
         <source>Power, 3 s</source>
         <translation>Потужність, 3 s</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="229"/>
+        <location filename="../src/core/units/units.cpp" line="235"/>
         <source>Power, 30 s</source>
         <translation>Потужність, 30 s</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="230"/>
+        <location filename="../src/core/units/units.cpp" line="236"/>
         <source>Lap average power</source>
         <translation>Середня потужність кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="230"/>
+        <location filename="../src/core/units/units.cpp" line="236"/>
         <source>Power (est.)</source>
         <translation>Потужність (оц.)</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="235"/>
+        <location filename="../src/core/units/units.cpp" line="241"/>
         <source>Highest point</source>
         <translation>Найвища точка</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="235"/>
+        <location filename="../src/core/units/units.cpp" line="241"/>
         <source>Lowest point</source>
         <translation>Найнижча точка</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="240"/>
-        <location filename="../src/core/units/units.cpp" line="241"/>
+        <location filename="../src/core/units/units.cpp" line="246"/>
+        <source>Altitude</source>
+        <translation>Висота над стартом</translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="246"/>
+        <source>From the start</source>
+        <translation>Від старту</translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="252"/>
         <source>Whole distance</source>
         <translation>Уся відстань</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="245"/>
+        <location filename="../src/core/units/units.cpp" line="256"/>
         <source>Lap top speed</source>
         <translation>Найбільша швидкість кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="245"/>
+        <location filename="../src/core/units/units.cpp" line="256"/>
         <source>Lap average speed</source>
         <translation>Середня швидкість кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="250"/>
+        <location filename="../src/core/units/units.cpp" line="261"/>
         <source>Falling speed</source>
         <translation>Швидкість падіння</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="254"/>
+        <location filename="../src/core/units/units.cpp" line="265"/>
         <source>Braking</source>
         <translation>Гальмування</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="258"/>
+        <location filename="../src/core/units/units.cpp" line="269"/>
         <source>Glide ratio</source>
         <translation>Аеродинамічна якість</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="262"/>
+        <location filename="../src/core/units/units.cpp" line="273"/>
         <source>Best lap number</source>
         <translation>Номер найкращого кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="266"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Time of day</source>
         <translation>Час доби</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="266"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="266"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Date and time</source>
         <translation>Дата й час</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="271"/>
+        <location filename="../src/core/units/units.cpp" line="282"/>
         <source>G-force</source>
         <translation>Перевантаження</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="281"/>
+        <location filename="../src/core/units/units.cpp" line="292"/>
         <source>Left/right balance</source>
         <translation>Баланс ліво/право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="282"/>
+        <location filename="../src/core/units/units.cpp" line="293"/>
         <source>Right/left balance</source>
         <translation>Баланс право/ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="283"/>
+        <location filename="../src/core/units/units.cpp" line="294"/>
         <source>Left power</source>
         <translation>Потужність ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="284"/>
+        <location filename="../src/core/units/units.cpp" line="295"/>
         <source>Right power</source>
         <translation>Потужність право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="285"/>
+        <location filename="../src/core/units/units.cpp" line="296"/>
         <source>Left torque effectiveness</source>
         <translation>Ефективність крутного моменту ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="286"/>
+        <location filename="../src/core/units/units.cpp" line="297"/>
         <source>Right torque effectiveness</source>
         <translation>Ефективність крутного моменту право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="287"/>
+        <location filename="../src/core/units/units.cpp" line="298"/>
         <source>Left pedal smoothness</source>
         <translation>Плавність педалювання ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="288"/>
+        <location filename="../src/core/units/units.cpp" line="299"/>
         <source>Right pedal smoothness</source>
         <translation>Плавність педалювання право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="289"/>
+        <location filename="../src/core/units/units.cpp" line="300"/>
         <source>Pedal smoothness</source>
         <translation>Плавність педалювання</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="290"/>
+        <location filename="../src/core/units/units.cpp" line="301"/>
         <source>Left platform offset</source>
         <translation>Зміщення на педалі ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="290"/>
-        <location filename="../src/core/units/units.cpp" line="291"/>
+        <location filename="../src/core/units/units.cpp" line="301"/>
+        <location filename="../src/core/units/units.cpp" line="302"/>
         <source>mm</source>
         <translation>mm</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="291"/>
+        <location filename="../src/core/units/units.cpp" line="302"/>
         <source>Right platform offset</source>
         <translation>Зміщення на педалі право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="292"/>
+        <location filename="../src/core/units/units.cpp" line="303"/>
         <source>Left power phase start</source>
         <translation>Початок фази потужності ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="293"/>
+        <location filename="../src/core/units/units.cpp" line="304"/>
         <source>Left power phase</source>
         <translation>Фаза потужності ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="294"/>
+        <location filename="../src/core/units/units.cpp" line="305"/>
         <source>Left peak phase start</source>
         <translation>Початок пікової фази ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="295"/>
+        <location filename="../src/core/units/units.cpp" line="306"/>
         <source>Left peak phase</source>
         <translation>Пікова фаза ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="296"/>
+        <location filename="../src/core/units/units.cpp" line="307"/>
         <source>Right power phase start</source>
         <translation>Початок фази потужності право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="297"/>
+        <location filename="../src/core/units/units.cpp" line="308"/>
         <source>Right power phase</source>
         <translation>Фаза потужності право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="298"/>
+        <location filename="../src/core/units/units.cpp" line="309"/>
         <source>Right peak phase start</source>
         <translation>Початок пікової фази право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="299"/>
+        <location filename="../src/core/units/units.cpp" line="310"/>
         <source>Right peak phase</source>
         <translation>Пікова фаза право</translation>
     </message>
@@ -548,259 +644,328 @@
     </message>
 </context>
 <context>
+    <name>ColorPicker</name>
+    <message>
+        <location filename="../qml/simple/ColorPicker.qml" line="63"/>
+        <source>Opacity</source>
+        <translation>Непрозорість</translation>
+    </message>
+</context>
+<context>
     <name>CommandLine</name>
     <message>
-        <location filename="../src/commandline.cpp" line="137"/>
+        <location filename="../src/commandline.cpp" line="149"/>
         <source>Export profiles (--profile takes the name in the first column, or the whole name):</source>
         <translation>Профілі експорту (--profile приймає назву з першого стовпця або повну назву):</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="148"/>
+        <location filename="../src/commandline.cpp" line="160"/>
         <source>%1, the best encoder there is for it</source>
         <translation>%1, найкращий кодувальник</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="148"/>
+        <location filename="../src/commandline.cpp" line="160"/>
         <source> or </source>
         <translation> або </translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="152"/>
+        <location filename="../src/commandline.cpp" line="164"/>
         <source>encoder %1</source>
         <translation>кодувальник %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="157"/>
+        <location filename="../src/commandline.cpp" line="169"/>
         <source>* the one the export dialog used last, taken when --profile is not given</source>
         <translation>* той, що останнім використано у вікні експорту; береться, коли --profile не задано</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="163"/>
+        <location filename="../src/commandline.cpp" line="175"/>
         <source>Templates (--template takes the name):</source>
         <translation>Шаблони (--template приймає назву):</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="172"/>
+        <location filename="../src/commandline.cpp" line="184"/>
         <source> (yours)</source>
         <translation> (ваш)</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="183"/>
+        <location filename="../src/commandline.cpp" line="195"/>
         <source>Engine: built in, %1</source>
         <translation>Рушій: вбудований, %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="184"/>
+        <location filename="../src/commandline.cpp" line="196"/>
         <source>Engine: the ffmpeg program, %1</source>
         <translation>Рушій: програма ffmpeg, %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="191"/>
+        <location filename="../src/commandline.cpp" line="203"/>
         <source>Trying the encoders (a short test encode each)...</source>
         <translation>Перевіряю кодувальники (коротке пробне кодування кожним)...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="195"/>
+        <location filename="../src/commandline.cpp" line="207"/>
         <source>ffmpeg could not be run, or has none of the encoders this program knows.</source>
         <translation>Не вдалося запустити ffmpeg, або в ньому немає жодного кодувальника, відомого цій програмі.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="197"/>
+        <location filename="../src/commandline.cpp" line="209"/>
         <source>Encoders that work on this computer (--encoder takes the name in the first column):</source>
         <translation>Кодувальники, що працюють на цьому комп’ютері (--encoder приймає назву з першого стовпця):</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="207"/>
+        <location filename="../src/commandline.cpp" line="219"/>
         <source>quality %1</source>
         <translation>якість %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="208"/>
+        <location filename="../src/commandline.cpp" line="220"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="209"/>
+        <location filename="../src/commandline.cpp" line="221"/>
         <source>%1, %2, %3, sound: %4</source>
         <translation>%1, %2, %3, звук: %4</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="210"/>
+        <location filename="../src/commandline.cpp" line="222"/>
         <source>%1 pixels high</source>
         <translation>%1 пікселів заввишки</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="210"/>
+        <location filename="../src/commandline.cpp" line="222"/>
         <source>size of the video</source>
         <translation>розмір відео</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="252"/>
-        <source>No video: give a project, or --video.</source>
-        <translation>Немає відео: задайте проєкт або --video.</translation>
+        <location filename="../src/commandline.cpp" line="224"/>
+        <source>, %1 times faster, without the camera&apos;s sound</source>
+        <translation>, у %1 раз швидше, без звуку камери</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="256"/>
+        <location filename="../src/commandline.cpp" line="298"/>
+        <source>--background is in place of a video: give one of them.</source>
+        <translation>--background замість відео: вкажіть одне з них.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="302"/>
+        <source>--background wants a size, then a frame rate and a color if wanted: 1920x1080, 1080x1920@60, 1920x1080@30,#202020, 1920x1080,transparent.</source>
+        <translation>--background потребує розміру, далі за бажанням частоти кадрів і кольору: 1920x1080, 1080x1920@60, 1920x1080@30,#202020, 1920x1080,transparent.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="312"/>
+        <source>No video: give a project, --video or --background.</source>
+        <translation>Немає відео: вкажіть проєкт, --video або --background.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="316"/>
+        <source>Without a video the data is needed: it is as long as the data.</source>
+        <translation>Без відео потрібні дані: відео триває стільки, скільки дані.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="320"/>
         <source>The video %1 is not there.</source>
         <translation>Відео %1 немає.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="282"/>
+        <location filename="../src/commandline.cpp" line="347"/>
         <source>There is no template &quot;%1&quot;; --list-templates names them.</source>
         <translation>Шаблону &quot;%1&quot; немає; --list-templates їх перелік.&quot;&quot;</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="306"/>
+        <location filename="../src/commandline.cpp" line="371"/>
         <source>There is no export profile &quot;%1&quot;; --list-profiles names them.</source>
         <translation>Профілю експорту &quot;%1&quot; немає; --list-profiles їх перелік.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="323"/>
+        <location filename="../src/commandline.cpp" line="389"/>
         <source>The folder %1 is not there.</source>
         <translation>Теки %1 немає.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="327"/>
+        <location filename="../src/commandline.cpp" line="394"/>
+        <location filename="../src/commandline.cpp" line="770"/>
         <source>%1 is there already; --overwrite replaces it.</source>
         <translation>%1 вже є; --overwrite його замінює.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="336"/>
+        <location filename="../src/commandline.cpp" line="403"/>
         <source>Reading %1...</source>
         <translation>Читання %1...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="341"/>
+        <location filename="../src/commandline.cpp" line="408"/>
         <source>%1 could not be read.</source>
         <translation>Не вдалося прочитати %1.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="355"/>
+        <location filename="../src/commandline.cpp" line="422"/>
         <source>Waiting for the heights of the terrain and the weather of the ride...</source>
         <translation>Очікування висот рельєфу та погоди поїздки...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="366"/>
+        <location filename="../src/commandline.cpp" line="433"/>
         <source>No data: the gauges show none.</source>
         <translation>Немає даних: індикатори нічого не покажуть.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="376"/>
+        <location filename="../src/commandline.cpp" line="440"/>
+        <source>The data has no length to make a video of.</source>
+        <translation>Дані не мають тривалості, з якої зробити відео.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="453"/>
+        <source>--timelapse wants the seconds of data in a second of video, as 10 or 30.</source>
+        <translation>--timelapse чекає секунд даних в одній секунді відео, як 10 чи 30.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="464"/>
         <source>--offset wants seconds, as 12.5 or -3600.</source>
         <translation>--offset потребує секунд, як-от 12.5 або -3600.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="392"/>
+        <location filename="../src/commandline.cpp" line="478"/>
         <source>The video and the data could not be put in step: %1 Give --offset.</source>
         <translation>Не вдалося узгодити відео й дані: %1 Задайте --offset.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="396"/>
+        <location filename="../src/commandline.cpp" line="482"/>
         <source>In step: %1</source>
         <translation>Узгоджено: %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="405"/>
+        <location filename="../src/commandline.cpp" line="491"/>
         <source>Waiting for the street maps...</source>
         <translation>Очікування вуличних карт...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="424"/>
+        <location filename="../src/commandline.cpp" line="510"/>
         <source>Finding the encoders this computer can use...</source>
         <translation>Пошук кодувальників, якими може користуватися цей комп’ютер...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="430"/>
+        <location filename="../src/commandline.cpp" line="516"/>
         <source>ffmpeg could not be run, or has none of the encoders this program knows: %1</source>
         <translation>Не вдалося запустити ffmpeg, або в ньому немає жодного кодувальника, відомого цій програмі: %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="441"/>
+        <location filename="../src/commandline.cpp" line="527"/>
         <source>No encoder of a graphics card works on this computer.</source>
         <translation>Жоден кодувальник відеокарти не працює на цьому комп’ютері.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="442"/>
+        <location filename="../src/commandline.cpp" line="528"/>
         <source>No encoder for the processor works here.</source>
         <translation>Жоден кодувальник для процесора тут не працює.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="463"/>
+        <location filename="../src/commandline.cpp" line="549"/>
         <source>--%1 wants a whole number from %2 to %3.</source>
         <translation>--%1 потребує цілого числа від %2 до %3.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="490"/>
+        <location filename="../src/commandline.cpp" line="576"/>
         <source>--speed is fast, balanced or small.</source>
         <translation>--speed: fast, balanced або small.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="499"/>
+        <location filename="../src/commandline.cpp" line="585"/>
         <source>--audio is copy, aac, none, opus or vorbis.</source>
         <translation>--audio: copy, aac, none, opus або vorbis.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="516"/>
+        <location filename="../src/commandline.cpp" line="601"/>
+        <source>--faster wants how many times faster, 1 or more, as 4.</source>
+        <translation>--faster чекає, у скільки разів швидше, 1 чи більше, як 4.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="612"/>
         <source>--from and --to want seconds into the video, the end after the start.</source>
         <translation>--from і --to потребують секунд від початку відео, кінець після початку.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="537"/>
+        <location filename="../src/commandline.cpp" line="633"/>
         <source>The export cannot replace a file it is made from (%1).</source>
         <translation>Експорт не може замінити файл, з якого його зроблено (%1).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="542"/>
+        <location filename="../src/commandline.cpp" line="638"/>
         <source>A .%1 file cannot hold a see-through picture: save the gauges as .mov or .webm.</source>
         <translation>Файл .%1 не вміщує прозоре зображення: збережіть індикатори як .mov або .webm.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="546"/>
+        <location filename="../src/commandline.cpp" line="642"/>
         <source>There are no gauges on the video to export.</source>
         <translation>На відео немає приладів для експорту.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="550"/>
+        <location filename="../src/commandline.cpp" line="646"/>
         <source>A .%1 file cannot hold Opus or Vorbis sound: save it as .mkv, or take --audio aac.</source>
         <translation>Файл .%1 не вміщує звук Opus чи Vorbis: збережіть як .mkv або візьміть --audio aac.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="554"/>
+        <location filename="../src/commandline.cpp" line="653"/>
         <source>%1 -&gt; %2</source>
         <translation>%1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="555"/>
+        <location filename="../src/commandline.cpp" line="654"/>
         <source>Profile: %1; %2</source>
         <translation>Профіль: %1; %2</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="555"/>
+        <location filename="../src/commandline.cpp" line="654"/>
         <source>the gauges alone, see-through</source>
         <translation>лише індикатори, прозоро</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="593"/>
+        <location filename="../src/commandline.cpp" line="692"/>
         <source>left</source>
         <translation>лишилося</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="621"/>
+        <location filename="../src/commandline.cpp" line="725"/>
         <source>Done in %1: %2</source>
         <translation>Готово за %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="624"/>
+        <location filename="../src/commandline.cpp" line="728"/>
         <source>Stopped; what was done so far is in %1</source>
         <translation>Зупинено; зроблене досі - у %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="631"/>
+        <location filename="../src/commandline.cpp" line="735"/>
         <source>The export failed.</source>
         <translation>Експорт не вдався.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="690"/>
+        <location filename="../src/commandline.cpp" line="745"/>
+        <source>--laps and --from or --to do not go together: the laps are the parts.</source>
+        <translation>--laps не поєднується з --from чи --to: частини задають кола.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="752"/>
+        <source>The data has no laps: place a start/finish line in the window, or use data whose device recorded laps.</source>
+        <translation>У даних немає кіл: поставте лінію старту/фінішу у вікні або візьміть дані, де пристрій записав кола.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="763"/>
+        <source>The video shows none of these laps.</source>
+        <translation>Відео не показує жодного з цих кіл.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="780"/>
+        <source>Lap %1 (%2 of %3)</source>
+        <translation>Коло %1 (%2 з %3)</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="789"/>
+        <source>%1 videos, one per lap.</source>
+        <translation>Відео: %1, по одному на коло.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="854"/>
         <source>Race Track Visualizer: gauges over a video, exported here without the window.
 
 Examples:
@@ -841,152 +1006,172 @@ Exit codes: 0 done, 1 failed, 2 wrong arguments, 130 stopped (Ctrl+C keeps a pla
 Коди виходу: 0 готово, 1 збій, 2 неправильні аргументи, 130 зупинено (Ctrl+C лишає придатний файл).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="712"/>
+        <location filename="../src/commandline.cpp" line="876"/>
         <source>The project to export (as --project).</source>
         <translation>Проєкт для експорту (як --project).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="715"/>
+        <location filename="../src/commandline.cpp" line="879"/>
         <source>Export a video with the gauges.</source>
         <translation>Експортувати відео з індикаторами.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="716"/>
+        <location filename="../src/commandline.cpp" line="880"/>
         <source>The encoders that work on this computer: of the graphics card and of the processor.</source>
         <translation>Кодувальники, що працюють на цьому комп’ютері: відеокарти й процесора.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="717"/>
+        <location filename="../src/commandline.cpp" line="881"/>
         <source>The export profiles: the program&apos;s and those saved in the export dialog.</source>
         <translation>Профілі експорту: програмні й збережені у вікні експорту.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="718"/>
+        <location filename="../src/commandline.cpp" line="882"/>
         <source>The templates of the library.</source>
         <translation>Шаблони бібліотеки.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="719"/>
+        <location filename="../src/commandline.cpp" line="883"/>
         <source>The project to export.</source>
         <translation>Проєкт для експорту.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="720"/>
+        <location filename="../src/commandline.cpp" line="884"/>
         <source>The video (in place of the project&apos;s).</source>
         <translation>Відео (замість того, що в проєкті).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="721"/>
+        <location filename="../src/commandline.cpp" line="885"/>
+        <source>No video: the gauges over a plain color as long as the data. A size, then a frame rate and a color if wanted: 1920x1080@30,#202020; &quot;transparent&quot; for the gauges alone.</source>
+        <translation>Без відео: прилади на однотонному кольорі, завдовжки як дані. Розмір, далі за бажанням частота кадрів і колір: 1920x1080@30,#202020; &quot;transparent&quot; для самих приладів.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="888"/>
         <source>The data: .fit, .gpx, .tcx, .csv, NMEA, VBO, or a GoPro video&apos;s own (in place of the project&apos;s).</source>
         <translation>Дані: .fit, .gpx, .tcx, .csv, NMEA, VBO або власні дані відео GoPro (замість тих, що в проєкті).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="722"/>
+        <location filename="../src/commandline.cpp" line="889"/>
         <source>The gauges of this template of the library, placed for the video&apos;s shape (in place of the project&apos;s).</source>
         <translation>Індикатори цього шаблону бібліотеки, розставлені під форму відео (замість тих, що в проєкті).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="723"/>
+        <location filename="../src/commandline.cpp" line="890"/>
         <source>Data time = video time + this many seconds (in place of the synchronization).</source>
         <translation>Час даних = час відео + стільки секунд (замість синхронізації).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="724"/>
+        <location filename="../src/commandline.cpp" line="891"/>
+        <source>A time-lapse video: this many seconds of the data in each second of it (10, 30...).</source>
+        <translation>Відео-таймлапс: стільки секунд даних у кожній його секунді (10, 30...).</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="892"/>
         <source>The file to write; its suffix (.mp4, .mkv, .mov, .webm) is the container. Without it: beside the video, named &lt;video&gt;_overlay.&lt;suffix&gt;.</source>
         <translation>Файл для запису; його розширення (.mp4, .mkv, .mov, .webm) задає контейнер. Без нього: поруч із відео, з назвою &lt;відео&gt;_overlay.&lt;розширення&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="726"/>
+        <location filename="../src/commandline.cpp" line="894"/>
         <source>Replace the output file when it is there.</source>
         <translation>Замінити вихідний файл, якщо він уже є.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="727"/>
+        <location filename="../src/commandline.cpp" line="895"/>
         <source>youtube, small, source, or one saved in the export dialog (--list-profiles).</source>
         <translation>youtube, small, source або збережений у вікні експорту (--list-profiles).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="728"/>
+        <location filename="../src/commandline.cpp" line="896"/>
         <source>builtin: FFmpeg&apos;s libraries built into the program; ffmpeg: the ffmpeg program. Without it: as in the settings (built in when the program has it).</source>
         <translation>builtin: бібліотеки FFmpeg, вбудовані в програму; ffmpeg: програма ffmpeg. Без нього: як у налаштуваннях (вбудований, якщо програма його має).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="730"/>
+        <location filename="../src/commandline.cpp" line="898"/>
         <source>This encoder exactly, as --list-encoders names it: libx264, h264_nvenc, hevc_vaapi...</source>
         <translation>Саме цей кодувальник, як його називає --list-encoders: libx264, h264_nvenc, hevc_vaapi...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="731"/>
+        <location filename="../src/commandline.cpp" line="899"/>
         <source>An encoder of the graphics card for the profile&apos;s codec.</source>
         <translation>Кодувальник відеокарти для кодека профілю.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="732"/>
+        <location filename="../src/commandline.cpp" line="900"/>
         <source>An encoder of the processor for the profile&apos;s codec.</source>
         <translation>Кодувальник процесора для кодека профілю.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="733"/>
+        <location filename="../src/commandline.cpp" line="901"/>
         <source>Video bitrate in kbit/s.</source>
         <translation>Бітрейт відео в kbit/s.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="734"/>
+        <location filename="../src/commandline.cpp" line="902"/>
         <source>Constant quality instead of a bitrate, on the encoder&apos;s own scale (lower is better).</source>
         <translation>Стала якість замість бітрейту, за власною шкалою кодувальника (менше - краще).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="735"/>
+        <location filename="../src/commandline.cpp" line="903"/>
         <source>fast, balanced or small: encoding time against file size.</source>
         <translation>fast, balanced або small: час кодування проти розміру файлу.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="736"/>
+        <location filename="../src/commandline.cpp" line="904"/>
         <source>Output height in pixels (never larger than the video); 0: as the video.</source>
         <translation>Висота результату в пікселях (ніколи не більша за відео); 0: як у відео.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="737"/>
+        <location filename="../src/commandline.cpp" line="905"/>
         <source>copy, aac, none, opus or vorbis (opus and vorbis go into .mkv).</source>
         <translation>copy, aac, none, opus або vorbis (opus і vorbis ідуть у .mkv).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="738"/>
+        <location filename="../src/commandline.cpp" line="906"/>
         <source>Sound bitrate in kbit/s, when the sound is encoded again.</source>
         <translation>Бітрейт звуку в kbit/s, коли звук кодується наново.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="739"/>
+        <location filename="../src/commandline.cpp" line="907"/>
         <source>The gauges alone on a see-through background, for another editor: .mov (ProRes 4444) or .webm.</source>
         <translation>Лише індикатори на прозорому тлі, для іншого редактора: .mov (ProRes 4444) або .webm.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="740"/>
+        <location filename="../src/commandline.cpp" line="908"/>
         <source>Start this many seconds into the video.</source>
         <translation>Почати через стільки секунд від початку відео.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="741"/>
+        <location filename="../src/commandline.cpp" line="909"/>
         <source>End this many seconds into the video.</source>
         <translation>Закінчити через стільки секунд від початку відео.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="742"/>
+        <location filename="../src/commandline.cpp" line="910"/>
+        <source>One video per lap, named &lt;output&gt;_lapNN: all, or laps as 3 or 1,4-6.</source>
+        <translation>Окреме відео на коло, з назвою &lt;output&gt;_lapNN: all або кола як 3 чи 1,4-6.</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="911"/>
+        <source>The output plays this many times faster, without the camera&apos;s sound (2, 4, 10...).</source>
+        <translation>Результат грає у стільки разів швидше, без звуку камери (2, 4, 10...).</translation>
+    </message>
+    <message>
+        <location filename="../src/commandline.cpp" line="912"/>
         <source>No progress, only the outcome.</source>
         <translation>Без прогресу, лише результат.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="743"/>
+        <location filename="../src/commandline.cpp" line="913"/>
         <source>Qt&apos;s own messages too, for finding out what goes wrong.</source>
         <translation>Також власні повідомлення Qt, щоб з’ясувати, що йде не так.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="763"/>
+        <location filename="../src/commandline.cpp" line="933"/>
         <source>--engine takes builtin or ffmpeg, not %1.</source>
         <translation>--engine приймає builtin або ffmpeg, а не %1.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="768"/>
+        <location filename="../src/commandline.cpp" line="938"/>
         <source>This build has no engine of its own: it exports with the ffmpeg program.</source>
         <translation>Ця збірка не має власного рушія: експортує програмою ffmpeg.</translation>
     </message>
@@ -994,17 +1179,17 @@ Exit codes: 0 done, 1 failed, 2 wrong arguments, 130 stopped (Ctrl+C keeps a pla
 <context>
     <name>CsvImporter</name>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="654"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="657"/>
         <source>Cannot open %1: %2</source>
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="665"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="668"/>
         <source>%1: there are no data profiles to read CSV files with. Import some first (Library, Import).</source>
         <translation>%1: немає профілів даних, щоб читати файли CSV. Спершу імпортуйте їх (Бібліотека, Імпорт).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="667"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="670"/>
         <source>%1: none of the %n data profile(s) recognizes this file. Profiles for other loggers can be imported (Library, Import).</source>
         <translation>
             <numerusform>%1: жоден із %n профілю даних не розпізнає цей файл. Профілі для інших реєстраторів можна імпортувати (Бібліотека, Імпорт).</numerusform>
@@ -1013,57 +1198,57 @@ Exit codes: 0 done, 1 failed, 2 wrong arguments, 130 stopped (Ctrl+C keeps a pla
         </translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="697"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="700"/>
         <source>The AiM file has no blank line ending its header.</source>
         <translation>У файлі AiM немає порожнього рядка, яким закінчується заголовок.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="705"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="708"/>
         <source>The Racelogic file has no &quot;[column names]&quot; line.</source>
         <translation>У файлі Racelogic немає рядка &quot;[column names]&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="709"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="712"/>
         <source>The Racelogic file has no &quot;Log Rate (Hz)&quot; line.</source>
         <translation>У файлі Racelogic немає рядка &quot;Log Rate (Hz)&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="744"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="747"/>
         <source>The file has no line %1 for the column names.</source>
         <translation>У файлі немає рядка %1 з назвами стовпців.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="751"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="754"/>
         <source>Line %1 does not hold column names.</source>
         <translation>Рядок %1 не містить назв стовпців.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="764"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="767"/>
         <source>The column name lines differ in length.</source>
         <translation>Рядки з назвами стовпців мають різну довжину.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="788"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="791"/>
         <source>The file has no data.</source>
         <translation>У файлі немає даних.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="930"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="933"/>
         <source>The file has no time column the profile knows.</source>
         <translation>У файлі немає стовпця часу, відомого профілю.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="945"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="948"/>
         <source>The time column is empty.</source>
         <translation>Стовпець часу порожній.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="949"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="952"/>
         <source>CSV, data profile &quot;%1&quot;</source>
         <translation>CSV, профіль даних &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="1013"/>
+        <location filename="../src/core/telemetry/csv/csvimporter.cpp" line="1059"/>
         <source>None of the columns this data profile names are in the file.</source>
         <translation>У файлі немає жодного стовпця, названого в цьому профілі даних.</translation>
     </message>
@@ -1071,86 +1256,111 @@ Exit codes: 0 done, 1 failed, 2 wrong arguments, 130 stopped (Ctrl+C keeps a pla
 <context>
     <name>DataPanel</name>
     <message>
-        <location filename="../src/datapanel.cpp" line="121"/>
+        <location filename="../src/datapanel.cpp" line="131"/>
         <source>Taken out</source>
         <translation>Вилучено</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="132"/>
+        <location filename="../src/datapanel.cpp" line="142"/>
         <source>Time</source>
         <translation>Час</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="237"/>
+        <location filename="../src/datapanel.cpp" line="251"/>
         <source>Open data and tick channels to see them</source>
         <translation>Відкрийте дані й позначте канали, щоб їх побачити</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="630"/>
+        <location filename="../src/datapanel.cpp" line="678"/>
         <source>Tick the channels to chart</source>
         <translation>Позначте канали для графіків</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="646"/>
+        <location filename="../src/datapanel.cpp" line="694"/>
         <source>Click to go there, wheel to zoom (Shift+wheel: move).
-Shift+drag over a channel picks samples to take out.</source>
-        <translation>Клацання - перейти туди, коліщатко - масштаб (Shift+коліщатко - зсув).
-Shift+перетягування над каналом вибирає зразки, щоб їх вилучити.</translation>
+Drag over a channel to pick samples; the table shows them.</source>
+        <translation>Клацніть, щоб перейти туди, коліщатко масштабує (Shift+коліщатко: зсув).
+Протягніть по каналу, щоб вибрати зразки; таблиця їх покаже.</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="659"/>
+        <location filename="../src/datapanel.cpp" line="720"/>
         <source>Double-click a sample to go there; select samples to take them out</source>
         <translation>Двічі клацніть зразок, щоб перейти до нього; виберіть зразки, щоб їх вилучити</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="687"/>
+        <location filename="../src/datapanel.cpp" line="768"/>
         <source>Take out</source>
         <translation>Вилучити</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="687"/>
+        <location filename="../src/datapanel.cpp" line="768"/>
         <source>Leave the picked samples out; the channel is read across the gap</source>
         <translation>Не враховувати вибрані зразки; канал читається через проміжок</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="690"/>
+        <location filename="../src/datapanel.cpp" line="771"/>
         <source>Put back</source>
         <translation>Повернути</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="690"/>
+        <location filename="../src/datapanel.cpp" line="771"/>
         <source>Put back samples taken out in the picked stretch</source>
         <translation>Повернути вилучені зразки у вибраному відрізку</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="701"/>
+        <location filename="../src/datapanel.cpp" line="774"/>
+        <source>Cut video</source>
+        <translation>Вирізати відео</translation>
+    </message>
+    <message>
+        <location filename="../src/datapanel.cpp" line="774"/>
+        <source>Leave the video of the picked stretch out of the export, as a cut on the timeline; the data stays whole</source>
+        <translation>Не брати відео вибраного відрізку в експорт, як виріз на шкалі часу; дані лишаються цілими</translation>
+    </message>
+    <message>
+        <location filename="../src/datapanel.cpp" line="789"/>
+        <source>GPS problems</source>
+        <translation>Проблеми GPS</translation>
+    </message>
+    <message>
+        <location filename="../src/datapanel.cpp" line="789"/>
+        <source>Find gaps, jumps and frozen stretches in the positions, and fix them</source>
+        <translation>Знайти в координатах пропуски, стрибки й завислі відрізки та виправити їх</translation>
+    </message>
+    <message>
+        <location filename="../src/datapanel.cpp" line="813"/>
         <source>Table</source>
         <translation>Таблиця</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="701"/>
+        <location filename="../src/datapanel.cpp" line="813"/>
         <source>Show the samples of the channel last clicked</source>
         <translation>Показати зразки каналу, клацнутого останнім</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="804"/>
+        <location filename="../src/datapanel.cpp" line="975"/>
         <source>%1
 Worked out from the other data</source>
         <translation>%1
 Обчислено з інших даних</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="874"/>
+        <location filename="../src/datapanel.cpp" line="1045"/>
         <source>Color of the line</source>
         <translation>Колір лінії</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="1011"/>
+        <location filename="../src/datapanel.cpp" line="1187"/>
+        <source>Mark as surface</source>
+        <translation>Позначити покриття</translation>
+    </message>
+    <message>
+        <location filename="../src/datapanel.cpp" line="1224"/>
         <source>Take out samples</source>
         <translation>Вилучити зразки</translation>
     </message>
     <message>
-        <location filename="../src/datapanel.cpp" line="1025"/>
+        <location filename="../src/datapanel.cpp" line="1238"/>
         <source>Put back samples</source>
         <translation>Повернути зразки</translation>
     </message>
@@ -1373,433 +1583,540 @@ Worked out from the other data</source>
 <context>
     <name>ExportDialog</name>
     <message>
-        <location filename="../src/exportdialog.cpp" line="86"/>
-        <location filename="../src/exportdialog.cpp" line="751"/>
+        <location filename="../src/exportdialog.cpp" line="88"/>
+        <location filename="../src/exportdialog.cpp" line="836"/>
         <source>Export video</source>
         <translation>Експорт відео</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="106"/>
+        <location filename="../src/exportdialog.cpp" line="108"/>
         <source>Reading the video...</source>
         <translation>Читання відео...</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="118"/>
+        <location filename="../src/exportdialog.cpp" line="120"/>
         <source>Fills in the choices below; the bitrate of the built-in ones follows the video. Changing a choice afterwards makes it your own.</source>
         <translation>Заповнює налаштування нижче; бітрейт вбудованих профілів залежить від відео. Зміна будь-якого налаштування після цього робить його вашим власним.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="121"/>
+        <location filename="../src/exportdialog.cpp" line="123"/>
         <source>Save as...</source>
         <translation>Зберегти як...</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="122"/>
+        <location filename="../src/exportdialog.cpp" line="124"/>
         <source>Keep the choices below under a name</source>
         <translation>Зберегти налаштування нижче під назвою</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="124"/>
+        <location filename="../src/exportdialog.cpp" line="126"/>
         <source>Delete</source>
         <translation>Видалити</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="132"/>
+        <location filename="../src/exportdialog.cpp" line="134"/>
         <source>Browse...</source>
         <translation>Огляд...</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="309"/>
+        <location filename="../src/exportdialog.cpp" line="246"/>
+        <source>all laps</source>
+        <translation>усі кола</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="247"/>
+        <source>Which laps: empty for all, or numbers as 3 or 1, 4-6</source>
+        <translation>Які кола: порожньо для всіх або номери як 3 чи 1, 4-6</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="357"/>
         <source>MP4</source>
         <translation>MP4</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="310"/>
+        <location filename="../src/exportdialog.cpp" line="358"/>
         <source>MKV (Matroska)</source>
         <translation>MKV (Matroska)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="311"/>
+        <location filename="../src/exportdialog.cpp" line="359"/>
         <source>MOV (QuickTime)</source>
         <translation>MOV (QuickTime)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="312"/>
+        <location filename="../src/exportdialog.cpp" line="360"/>
         <source>MP4 plays everywhere and is what most sites want. MKV holds any sound, Opus and Vorbis too.</source>
         <translation>MP4 відтворюється всюди, і його хоче більшість сайтів. MKV вміщує будь-який звук, зокрема Opus і Vorbis.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="147"/>
-        <location filename="../src/exportdialog.cpp" line="244"/>
+        <location filename="../src/exportdialog.cpp" line="152"/>
+        <location filename="../src/exportdialog.cpp" line="286"/>
         <source>Looking for encoders...</source>
         <translation>Пошук кодувальників...</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="112"/>
+        <location filename="../src/exportdialog.cpp" line="114"/>
         <source>Video with gauges</source>
         <translation>Відео з приладами</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="113"/>
+        <location filename="../src/exportdialog.cpp" line="115"/>
         <source>Only the gauges, on transparent</source>
         <translation>Лише прилади, на прозорому</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="114"/>
+        <location filename="../src/exportdialog.cpp" line="116"/>
         <source>Only the gauges: a video with a see-through background, to lay over the camera&apos;s video in another editor. It has no sound.</source>
         <translation>Лише прилади: відео з прозорим тлом, щоб накласти його на відео з камери в іншому редакторі. Без звуку.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="152"/>
+        <location filename="../src/exportdialog.cpp" line="157"/>
         <source>Constant quality</source>
         <translation>Стала якість</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="153"/>
+        <location filename="../src/exportdialog.cpp" line="158"/>
         <source>Bitrate</source>
         <translation>Бітрейт</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="160"/>
+        <location filename="../src/exportdialog.cpp" line="165"/>
         <source>Lower is better and bigger. 18-23 is hard to tell from the original; each step of 6 roughly halves or doubles the file.</source>
         <translation>Менше значення - краща якість і більший файл. 18-23 важко відрізнити від оригіналу; кожен крок на 6 приблизно вдвічі зменшує або збільшує файл.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="166"/>
+        <location filename="../src/exportdialog.cpp" line="171"/>
         <source> Mbit/s</source>
         <translation> Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="179"/>
+        <location filename="../src/exportdialog.cpp" line="184"/>
         <source>Fast, bigger file</source>
         <translation>Швидко, більший файл</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="180"/>
+        <location filename="../src/exportdialog.cpp" line="185"/>
         <source>Balanced</source>
         <translation>Збалансовано</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="181"/>
+        <location filename="../src/exportdialog.cpp" line="186"/>
         <source>Slow, smaller file</source>
         <translation>Повільно, менший файл</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="185"/>
+        <location filename="../src/exportdialog.cpp" line="190"/>
         <source>Same as the video</source>
         <translation>Як у відео</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="195"/>
+        <location filename="../src/exportdialog.cpp" line="200"/>
         <source>Keep the original sound</source>
         <translation>Залишити оригінальний звук</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="195"/>
+        <location filename="../src/exportdialog.cpp" line="200"/>
         <source>Mix with the music, as AAC</source>
         <translation>Змішати з музикою, як AAC</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="197"/>
+        <location filename="../src/exportdialog.cpp" line="202"/>
         <source>Convert to AAC</source>
         <translation>Перетворити на AAC</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="198"/>
+        <location filename="../src/exportdialog.cpp" line="203"/>
         <source>Convert to Opus (MKV)</source>
         <translation>Перетворити на Opus (MKV)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="199"/>
+        <location filename="../src/exportdialog.cpp" line="204"/>
         <source>Convert to Vorbis (MKV)</source>
         <translation>Перетворити на Vorbis (MKV)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="200"/>
+        <location filename="../src/exportdialog.cpp" line="205"/>
         <source>No sound</source>
         <translation>Без звуку</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="217"/>
+        <location filename="../src/exportdialog.cpp" line="222"/>
         <source>Only a part:</source>
         <translation>Лише частину:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="239"/>
+        <location filename="../src/exportdialog.cpp" line="242"/>
+        <source>One video per lap:</source>
+        <translation>Окреме відео на коло:</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="243"/>
+        <source>Each lap its own file, named with the lap&apos;s number</source>
+        <translation>Кожне коло окремим файлом, з номером кола в назві</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="270"/>
+        <source>Plays this many times faster: a long, slow recording made short. The camera&apos;s sound is left out then; music plays as usual.</source>
+        <translation>Грає у стільки разів швидше: довгий повільний запис стає коротким. Звук камери тоді не потрапляє; музика грає як завжди.</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="281"/>
         <source>Picture:</source>
         <translation>Зображення:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="240"/>
+        <location filename="../src/exportdialog.cpp" line="282"/>
         <source>Profile:</source>
         <translation>Профіль:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="241"/>
+        <location filename="../src/exportdialog.cpp" line="283"/>
         <source>Save as:</source>
         <translation>Зберегти як:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="242"/>
+        <location filename="../src/exportdialog.cpp" line="284"/>
         <source>Encoder:</source>
         <translation>Кодувальник:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="246"/>
+        <location filename="../src/exportdialog.cpp" line="288"/>
         <source>Engine:</source>
         <translation>Рушій:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="247"/>
+        <location filename="../src/exportdialog.cpp" line="289"/>
         <source>Quality:</source>
         <translation>Якість:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="248"/>
+        <location filename="../src/exportdialog.cpp" line="290"/>
         <source>Speed:</source>
         <translation>Швидкість:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="249"/>
+        <location filename="../src/exportdialog.cpp" line="291"/>
         <source>Size:</source>
         <translation>Розмір:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="250"/>
+        <location filename="../src/exportdialog.cpp" line="292"/>
         <source>Sound:</source>
         <translation>Звук:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="251"/>
+        <location filename="../src/exportdialog.cpp" line="293"/>
         <source>Range:</source>
         <translation>Діапазон:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="258"/>
+        <location filename="../src/exportdialog.cpp" line="295"/>
+        <source>Laps:</source>
+        <translation>Кола:</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="299"/>
+        <source>Faster:</source>
+        <translation>Швидше:</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="306"/>
         <source>Export</source>
         <translation>Експорт</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="261"/>
-        <location filename="../src/exportdialog.cpp" line="867"/>
+        <location filename="../src/exportdialog.cpp" line="309"/>
+        <location filename="../src/exportdialog.cpp" line="1026"/>
         <source>Close</source>
         <translation>Закрити</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="302"/>
+        <location filename="../src/exportdialog.cpp" line="350"/>
         <source>MOV (ProRes 4444)</source>
         <translation>MOV (ProRes 4444)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="303"/>
+        <location filename="../src/exportdialog.cpp" line="351"/>
         <source>WebM (VP9)</source>
         <translation>WebM (VP9)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="304"/>
+        <location filename="../src/exportdialog.cpp" line="352"/>
         <source>ProRes is what most editors take with transparency; its files are big. WebM is small, and read by Kdenlive, Shotcut and browsers.</source>
         <translation>ProRes з прозорістю приймає більшість редакторів; файли великі. WebM малий, його читають Kdenlive, Shotcut і браузери.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="358"/>
+        <location filename="../src/exportdialog.cpp" line="406"/>
         <source>Custom</source>
         <translation>Власні</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="460"/>
+        <location filename="../src/exportdialog.cpp" line="508"/>
         <source>Save profile</source>
         <translation>Збереження профілю</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="460"/>
+        <location filename="../src/exportdialog.cpp" line="508"/>
         <source>Name:</source>
         <translation>Назва:</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="474"/>
+        <location filename="../src/exportdialog.cpp" line="522"/>
         <source>A profile called %1 is there already. Replace it?</source>
         <translation>Профіль із назвою %1 уже є. Замінити його?</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="495"/>
+        <location filename="../src/exportdialog.cpp" line="543"/>
         <source>Delete the profile %1?</source>
         <translation>Видалити профіль %1?</translation>
     </message>
     <message>
+        <location filename="../src/exportdialog.cpp" line="623"/>
+        <source>No video: %1 x %2, %3 fps, %4, over %5</source>
+        <translation>Без відео: %1 x %2, %3 fps, %4, на %5</translation>
+    </message>
+    <message>
         <location filename="../src/exportdialog.cpp" line="626"/>
+        <source>nothing (see-through)</source>
+        <translation>нічому (прозоро)</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="627"/>
+        <source>Gauges over the background</source>
+        <translation>Прилади на тлі</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="695"/>
         <source>%1: %2 x %3, %4 fps, %5</source>
         <translation>%1: %2 x %3, %4 кадр/с, %5</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="664"/>
+        <location filename="../src/exportdialog.cpp" line="733"/>
         <source>Built in: %1</source>
         <translation>Вбудований: %1</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="664"/>
+        <location filename="../src/exportdialog.cpp" line="733"/>
         <source>ffmpeg program: %1</source>
         <translation>Програма ffmpeg: %1</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="667"/>
+        <location filename="../src/exportdialog.cpp" line="736"/>
         <source>None found</source>
         <translation>Нічого не знайдено</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="668"/>
+        <location filename="../src/exportdialog.cpp" line="737"/>
         <source>None</source>
         <translation>Немає</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="669"/>
+        <location filename="../src/exportdialog.cpp" line="738"/>
         <source>ffmpeg could not be run (%1). Install it, or set its location in the settings.</source>
         <translation>Не вдалося запустити ffmpeg (%1). Встановіть його або вкажіть розташування в налаштуваннях.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="733"/>
+        <location filename="../src/exportdialog.cpp" line="811"/>
+        <source>the video will be %1 long</source>
+        <translation>відео триватиме %1</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="818"/>
         <source>about %1 GB</source>
         <translation>близько %1 ГБ</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="734"/>
+        <location filename="../src/exportdialog.cpp" line="819"/>
         <source>about %1 MB</source>
         <translation>близько %1 МБ</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="736"/>
+        <location filename="../src/exportdialog.cpp" line="821"/>
         <source>%1; the video itself is %2 Mbit/s</source>
         <translation>%1; саме відео - %2 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="747"/>
+        <location filename="../src/exportdialog.cpp" line="832"/>
         <source>WebM video (*.webm)</source>
         <translation>Відео WebM (*.webm)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="792"/>
+        <location filename="../src/exportdialog.cpp" line="879"/>
         <source>The folder to save into does not exist.</source>
         <translation>Тека для збереження не існує.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="813"/>
+        <location filename="../src/exportdialog.cpp" line="904"/>
         <source>A .%1 file cannot hold a see-through picture. Save the gauges as .mov or .webm.</source>
         <translation>Файл .%1 не може містити прозоре зображення. Збережіть прилади як .mov або .webm.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="819"/>
+        <location filename="../src/exportdialog.cpp" line="910"/>
         <source>There are no gauges on the video to export.</source>
         <translation>На відео немає приладів для експорту.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="824"/>
+        <location filename="../src/exportdialog.cpp" line="915"/>
         <source>A .%1 file cannot hold Opus or Vorbis sound. Save it as .mkv, or convert the sound to AAC.</source>
         <translation>Файл .%1 не може містити звук Opus чи Vorbis. Збережіть його як .mkv або перетворіть звук на AAC.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="830"/>
+        <location filename="../src/exportdialog.cpp" line="921"/>
         <source>The end of the range has to be after its start.</source>
         <translation>Кінець діапазону має бути після його початку.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="834"/>
+        <location filename="../src/exportdialog.cpp" line="932"/>
+        <source>None of these laps is in the video.</source>
+        <translation>Жодного з цих кіл немає у відео.</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="941"/>
+        <source>Lap %1</source>
+        <translation>Коло %1</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="957"/>
         <source>%1 already exists. Replace it?</source>
         <translation>%1 вже існує. Замінити?</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="858"/>
+        <location filename="../src/exportdialog.cpp" line="958"/>
+        <source>%1 files already exist (%2...). Replace them?</source>
+        <translation>Файлів, що вже є: %1 (%2...). Замінити їх?</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="979"/>
+        <source>%1 of %2</source>
+        <translation>%1 з %2</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="994"/>
         <source>Starting...</source>
         <translation>Запуск...</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="867"/>
+        <location filename="../src/exportdialog.cpp" line="994"/>
+        <source>%1: starting...</source>
+        <translation>%1: початок...</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="1026"/>
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="918"/>
+        <location filename="../src/exportdialog.cpp" line="1044"/>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="1075"/>
+        <source>Saved %1 videos in %2</source>
+        <translation>Збережено відео: %1, у %2</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="1079"/>
+        <source>%1 videos, one per lap, were exported to
+%2</source>
+        <translation>Відео, по одному на коло (%1), експортовано до
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="1094"/>
         <source>Stopped. The part exported so far was saved as %1</source>
         <translation>Зупинено. Експортовану частину збережено як %1</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="922"/>
+        <location filename="../src/exportdialog.cpp" line="1095"/>
+        <source>Stopped. %1 videos were saved, and the part of the next one exported so far as %2</source>
+        <translation>Зупинено. Збережено відео: %1, а вже готову частину наступного як %2</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="1100"/>
         <source>Stopped before anything could be saved.</source>
         <translation>Зупинено до того, як вдалося щось зберегти.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="938"/>
+        <location filename="../src/exportdialog.cpp" line="1104"/>
+        <source>The export of %1 failed; %2 videos were saved before it.</source>
+        <translation>Експорт: %1 не вдався; перед ним збережено відео: %2.</translation>
+    </message>
+    <message>
+        <location filename="../src/exportdialog.cpp" line="1117"/>
         <source>Stop the export? The part done so far is kept as a playable video.</source>
         <translation>Зупинити експорт? Уже зроблена частина залишиться як відео, яке можна відтворити.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="941"/>
+        <location filename="../src/exportdialog.cpp" line="1120"/>
         <source>Stopping: finishing the file...</source>
         <translation>Зупинка: завершення файлу...</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="879"/>
+        <location filename="../src/exportdialog.cpp" line="1038"/>
         <source>Frame %1 of %2, %3 frames per second</source>
         <translation>Кадр %1 з %2, %3 кадрів за секунду</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="202"/>
+        <location filename="../src/exportdialog.cpp" line="207"/>
         <source>Keeping the sound is exact and instant. Convert it if the export fails because the chosen file type cannot hold the camera&apos;s sound format. Opus sounds best for its size; the sound is only a small part of a video file, though.</source>
         <translation>Збереження звуку точне й миттєве. Перетворіть його, якщо експорт не вдається, бо обраний тип файлу не може містити звуковий формат камери. Opus звучить найкраще для свого розміру, хоча звук - лише невелика частина відеофайлу.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="208"/>
+        <location filename="../src/exportdialog.cpp" line="213"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="748"/>
+        <location filename="../src/exportdialog.cpp" line="833"/>
         <source>MP4 video (*.mp4)</source>
         <translation>Відео MP4 (*.mp4)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="748"/>
+        <location filename="../src/exportdialog.cpp" line="833"/>
         <source>Matroska video (*.mkv)</source>
         <translation>Відео Matroska (*.mkv)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="747"/>
-        <location filename="../src/exportdialog.cpp" line="748"/>
+        <location filename="../src/exportdialog.cpp" line="832"/>
+        <location filename="../src/exportdialog.cpp" line="833"/>
         <source>QuickTime video (*.mov)</source>
         <translation>Відео QuickTime (*.mov)</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="805"/>
+        <location filename="../src/exportdialog.cpp" line="896"/>
         <source>The export cannot replace a file it is made from (%1). Choose another name.</source>
         <translation>Експорт не може замінити файл, з якого його зроблено (%1). Виберіть іншу назву.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="883"/>
+        <location filename="../src/exportdialog.cpp" line="1042"/>
         <source>, about %1 left</source>
         <translation>, залишилося близько %1</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="903"/>
+        <location filename="../src/exportdialog.cpp" line="1077"/>
         <source>Saved %1</source>
         <translation>Збережено %1</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="905"/>
+        <location filename="../src/exportdialog.cpp" line="1081"/>
         <source>The video was exported to
 %1</source>
         <translation>Відео експортовано до
 %1</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="907"/>
+        <location filename="../src/exportdialog.cpp" line="1083"/>
         <source>Open folder</source>
         <translation>Відкрити теку</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="925"/>
+        <location filename="../src/exportdialog.cpp" line="1103"/>
         <source>The export failed.</source>
         <translation>Експорт не вдався.</translation>
     </message>
     <message>
-        <location filename="../src/exportdialog.cpp" line="926"/>
+        <location filename="../src/exportdialog.cpp" line="1105"/>
         <source>The export failed.
 
 %1</source>
@@ -1811,31 +2128,31 @@ Worked out from the other data</source>
 <context>
     <name>ExportJob</name>
     <message>
-        <location filename="../src/core/video/exportjob.cpp" line="94"/>
+        <location filename="../src/core/video/exportjob.cpp" line="108"/>
         <source>The video engine could not start: %1</source>
         <translation>Відеорушій не зміг почати: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/video/exportjob.cpp" line="239"/>
+        <location filename="../src/core/video/exportjob.cpp" line="274"/>
         <source>The video engine reported:
 %1</source>
         <translation>Відеорушій повідомив:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/video/exportjob.cpp" line="346"/>
+        <location filename="../src/core/video/exportjob.cpp" line="402"/>
         <source>ffmpeg stopped with an error and gave no explanation.</source>
         <translation>ffmpeg завершився з помилкою без пояснень.</translation>
     </message>
     <message>
-        <location filename="../src/core/video/exportjob.cpp" line="347"/>
+        <location filename="../src/core/video/exportjob.cpp" line="403"/>
         <source>ffmpeg reported:
 %1</source>
         <translation>ffmpeg повідомив:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/core/video/exportjob.cpp" line="413"/>
+        <location filename="../src/core/video/exportjob.cpp" line="469"/>
         <source>ffmpeg could not be started (%1). Install it, or set its location in the settings.</source>
         <translation>Не вдалося запустити ffmpeg (%1). Встановіть його або вкажіть розташування в налаштуваннях.</translation>
     </message>
@@ -1856,6 +2173,11 @@ Worked out from the other data</source>
         <location filename="../src/core/video/exportprofile.cpp" line="102"/>
         <source>Like the video</source>
         <translation>Як у відео</translation>
+    </message>
+    <message>
+        <location filename="../src/core/video/exportprofile.cpp" line="108"/>
+        <source>Fast</source>
+        <translation>Швидко</translation>
     </message>
 </context>
 <context>
@@ -3151,7 +3473,7 @@ Worked out from the other data</source>
     <message>
         <location filename="../src/gaugeeditor.cpp" line="2227"/>
         <location filename="../src/gaugeeditor.cpp" line="2265"/>
-        <location filename="../src/gaugeeditor.cpp" line="2306"/>
+        <location filename="../src/gaugeeditor.cpp" line="2322"/>
         <source>Corners rounded by:</source>
         <translation>Заокруглення кутів:</translation>
     </message>
@@ -3246,47 +3568,118 @@ Worked out from the other data</source>
         <translation>Напрямок руху вгору (крупний план)</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2310"/>
+        <location filename="../src/gaugeeditor.cpp" line="2306"/>
+        <source>Ghost of the reference lap</source>
+        <translation>Привид еталонного кола</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2307"/>
+        <source>The rider of the reference lap too, faint, as far into their lap; not in 3D</source>
+        <translation>Ще й гонщик еталонного кола, блідо, на тій самій миті свого кола; не в 3D</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2308"/>
+        <source>3D flyover</source>
+        <translation>3D-проліт</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2309"/>
+        <source>The land in 3D, seen from behind the rider</source>
+        <translation>Місцевість у 3D, видима з-за спини райдера</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2312"/>
+        <source>3D camera tilt, °:</source>
+        <translation>Нахил 3D-камери, °:</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2315"/>
+        <source>3D camera height, m:</source>
+        <translation>Висота 3D-камери, m:</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2317"/>
+        <source>Above the rider; the camera is behind them as far as its tilt takes it</source>
+        <translation>Над райдером; камера позаду нього настільки, наскільки дозволяє нахил</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2314"/>
+        <source>From looking straight down: more looks further ahead, towards the horizon</source>
+        <translation>Від погляду прямо вниз: більше дивиться далі вперед, до обрію</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2318"/>
+        <source>3D hills, times their height:</source>
+        <translation>3D-пагорби, у скільки разів вищі:</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2320"/>
+        <source>Hills higher than they are: true ones look flat from above</source>
+        <translation>Пагорби вищі, ніж є: справжні згори виглядають пласкими</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2336"/>
         <source>Seconds before now:</source>
         <translation>Секунд до поточного моменту:</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2311"/>
+        <location filename="../src/gaugeeditor.cpp" line="2331"/>
+        <location filename="../src/gaugeeditor.cpp" line="2337"/>
         <source>Both 0: the whole recording</source>
         <translation>Обидва 0: увесь запис</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2312"/>
+        <location filename="../src/gaugeeditor.cpp" line="2326"/>
+        <source>Along the distance</source>
+        <translation>Уздовж відстані</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2327"/>
+        <source>Across the distance ridden, not the time: an elevation profile; stops take no room</source>
+        <translation>За пройденою відстанню, не за часом: профіль висоти; зупинки не займають місця</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2330"/>
+        <source>Meters before now:</source>
+        <translation>Метрів до поточного моменту:</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2332"/>
+        <source>Meters after now:</source>
+        <translation>Метрів після поточного моменту:</translation>
+    </message>
+    <message>
+        <location filename="../src/gaugeeditor.cpp" line="2338"/>
         <source>Seconds after now:</source>
         <translation>Секунд після поточного моменту:</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2315"/>
+        <location filename="../src/gaugeeditor.cpp" line="2342"/>
         <source>The parts under it in the list are drawn at the current point, their place counted from it: X 0, Y 0 is the point itself.</source>
         <translation>Частини під нею у списку малюються в поточній точці, їхнє місце відлічується від неї: X 0, Y 0 - сама точка.</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2317"/>
+        <location filename="../src/gaugeeditor.cpp" line="2344"/>
         <source>The parts under its headings in the list are drawn where these say, their place counted from there: X 0, Y 0 is the point itself.</source>
         <translation>Частини під її заголовками у списку малюються там, де кажуть заголовки, а їхнє місце відлічується звідти: X 0, Y 0 - сама точка.</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2329"/>
+        <location filename="../src/gaugeeditor.cpp" line="2356"/>
         <source>Movement</source>
         <translation>Рух</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2329"/>
+        <location filename="../src/gaugeeditor.cpp" line="2356"/>
         <source>Movement %1</source>
         <translation>Рух %1</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2334"/>
+        <location filename="../src/gaugeeditor.cpp" line="2361"/>
         <source>Add another movement</source>
         <translation>Додати ще один рух</translation>
     </message>
     <message>
-        <location filename="../src/gaugeeditor.cpp" line="2335"/>
+        <location filename="../src/gaugeeditor.cpp" line="2362"/>
         <source>Applied after the ones above: a needle that turns and slides, an arc that fills and turns with the heading</source>
         <translation>Застосовується після тих, що вище: стрілка, що обертається й зсувається, дуга, що заповнюється й обертається за курсом</translation>
     </message>
@@ -3294,42 +3687,42 @@ Worked out from the other data</source>
 <context>
     <name>GaugeFile</name>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="718"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="741"/>
         <source>This is not a gauge file: %1</source>
         <translation>Це не файл приладу: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="723"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="746"/>
         <source>This is not a Race Track Visualizer gauge file.</source>
         <translation>Це не файл приладу Race Track Visualizer.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="727"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="750"/>
         <source>The gauge was saved by a newer version of the program (file version %1).</source>
         <translation>Прилад збережено новішою версією програми (версія файлу %1).</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="745"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="768"/>
         <source>The gauge has no size.</source>
         <translation>Прилад не має розміру.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="759"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="782"/>
         <source>Cannot open %1: %2</source>
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="806"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="829"/>
         <source>Cannot create the folder %1.</source>
         <translation>Не вдалося створити теку %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="846"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="869"/>
         <source>Cannot write %1.</source>
         <translation>Не вдалося записати %1.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/gaugefile.cpp" line="851"/>
+        <location filename="../src/core/gauge/gaugefile.cpp" line="874"/>
         <source>Cannot write %1: %2</source>
         <translation>Не вдалося записати %1: %2</translation>
     </message>
@@ -3691,6 +4084,266 @@ Comes with the program; it cannot be deleted.</source>
     </message>
 </context>
 <context>
+    <name>GaugeSheet</name>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="88"/>
+        <source>Color</source>
+        <translation>Колір</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="106"/>
+        <source>Shows</source>
+        <translation>Показує</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="112"/>
+        <source>Units</source>
+        <translation>Одиниці</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="114"/>
+        <source>As in the settings</source>
+        <translation>Як у налаштуваннях</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="114"/>
+        <source>Metric (km/h, m, °C)</source>
+        <translation>Метричні (km/h, m, °C)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="114"/>
+        <source>Imperial (mph, ft, °F)</source>
+        <translation>Імперські (mph, ft, °F)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="119"/>
+        <location filename="../qml/simple/GaugeSheet.qml" line="120"/>
+        <source>Size</source>
+        <translation>Розмір</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="120"/>
+        <source>Height</source>
+        <translation>Висота</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="129"/>
+        <source>Keep the gauge&apos;s shape</source>
+        <translation>Зберігати форму індикатора</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="136"/>
+        <source>Set free, its width is its own. Round parts become oval.</source>
+        <translation>Звільнений, має власну ширину. Круглі частини стають овальними.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="138"/>
+        <source>Width</source>
+        <translation>Ширина</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="146"/>
+        <source>Letters</source>
+        <translation>Текст</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="153"/>
+        <source>Opacity</source>
+        <translation>Непрозорість</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="161"/>
+        <source>Colors</source>
+        <translation>Кольори</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="163"/>
+        <source>Own colors</source>
+        <translation>Власні кольори</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="169"/>
+        <source>These colors are this gauge&apos;s alone.</source>
+        <translation>Ці кольори лише цього приладу.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="170"/>
+        <source>These colors are those of all gauges.</source>
+        <translation>Ці кольори спільні для всіх приладів.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="178"/>
+        <source>Text and numbers</source>
+        <translation>Текст і цифри</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="178"/>
+        <source>Plates behind the gauges</source>
+        <translation>Підкладки під приладами</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="178"/>
+        <source>Needles, bars and highlights</source>
+        <translation>Стрілки, смуги і виділення</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="179"/>
+        <source>Scales, units and labels</source>
+        <translation>Шкали, одиниці і підписи</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="235"/>
+        <source>Scale ends at (0: by the ride)</source>
+        <translation>Шкала до (0: за поїздкою)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="251"/>
+        <source>Graph along the distance</source>
+        <translation>Графік уздовж відстані</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="258"/>
+        <source>Across the distance ridden, stops taking no room; otherwise across the time</source>
+        <translation>За пройденою відстанню, зупинки не займають місця; інакше за часом</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="262"/>
+        <source>Route</source>
+        <translation>Маршрут</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="265"/>
+        <source>Street map</source>
+        <translation>Карта вулиць</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="269"/>
+        <source>Map</source>
+        <translation>Карта</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="276"/>
+        <source>Close-up</source>
+        <translation>Крупний план</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="279"/>
+        <source>Off: the whole route</source>
+        <translation>Вимкнено: весь маршрут</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="279"/>
+        <source>300 m</source>
+        <translation>300 m</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="279"/>
+        <source>600 m</source>
+        <translation>600 m</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="279"/>
+        <source>1 km</source>
+        <translation>1 km</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="279"/>
+        <source>2 km</source>
+        <translation>2 km</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="280"/>
+        <source>5 km</source>
+        <translation>5 km</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="280"/>
+        <source>Other</source>
+        <translation>Інше</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="280"/>
+        <source>Dynamic, by speed</source>
+        <translation>Динамічно, за швидкістю</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="305"/>
+        <source>At this speed or slower:</source>
+        <translation>За цієї швидкості або повільніше:</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="318"/>
+        <location filename="../qml/simple/GaugeSheet.qml" line="348"/>
+        <source>Shows across:</source>
+        <translation>Показує впоперек:</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="333"/>
+        <source>At this speed or faster:</source>
+        <translation>За цієї швидкості або швидше:</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="366"/>
+        <source>The second speed has to be above the first.</source>
+        <translation>Друга швидкість має бути більшою за першу.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="367"/>
+        <source>The data has no speed.</source>
+        <translation>У даних немає швидкості.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="368"/>
+        <source>Closer when slow, wider when fast</source>
+        <translation>Ближче, коли повільно, ширше, коли швидко</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="373"/>
+        <source>The way ahead up</source>
+        <translation>Напрямок руху вгору</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="379"/>
+        <source>3D flyover</source>
+        <translation>3D-проліт</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="386"/>
+        <source>The land in 3D, seen from behind the rider; the close-up sets how much of it</source>
+        <translation>Місцевість у 3D, видима з-за спини райдера; наближення задає, скільки її видно</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="391"/>
+        <source>Tilt: %1°</source>
+        <translation>Нахил: %1°</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="404"/>
+        <source>Height above the rider</source>
+        <translation>Висота над райдером</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="422"/>
+        <source>Hills: x %1</source>
+        <translation>Пагорби: x %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="437"/>
+        <source>As the gauge has it</source>
+        <translation>Як у приладі</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="443"/>
+        <source>Ghost of the reference lap</source>
+        <translation>Привид еталонного кола</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/GaugeSheet.qml" line="452"/>
+        <source>Remove this gauge</source>
+        <translation>Вилучити цей прилад</translation>
+    </message>
+</context>
+<context>
     <name>Gears</name>
     <message>
         <location filename="../src/core/telemetry/gears.cpp" line="149"/>
@@ -3781,7 +4434,7 @@ Comes with the program; it cannot be deleted.</source>
 <context>
     <name>GpmfImporter</name>
     <message>
-        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="523"/>
+        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="534"/>
         <source>Cannot open %1: %2</source>
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
@@ -3801,18 +4454,106 @@ Comes with the program; it cannot be deleted.</source>
         <translation>У відео немає власних даних. Координати у свої відео записують лише камери GoPro.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="534"/>
+        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="545"/>
         <source>The camera had no satellite fix while this video was recorded: there are no positions in it.</source>
         <translation>Під час запису цього відео камера не мала сигналу супутників: координат у ньому немає.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="593"/>
+        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="604"/>
         <source>GoPro, %n chapter(s) from %1</source>
         <translation>
             <numerusform>GoPro, %n частина від %1</numerusform>
             <numerusform>GoPro, %n частини від %1</numerusform>
             <numerusform>GoPro, %n частин від %1</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>GpsProblemsDialog</name>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="25"/>
+        <source>GPS problems</source>
+        <translation>Проблеми GPS</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="31"/>
+        <source>Time</source>
+        <translation>Час</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="31"/>
+        <source>Problem</source>
+        <translation>Проблема</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="31"/>
+        <source>What it is</source>
+        <translation>Що це</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="44"/>
+        <source>Fix</source>
+        <translation>Виправити</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="45"/>
+        <source>Take the selected wrong positions out: the track goes straight across</source>
+        <translation>Прибрати вибрані хибні координати: трек іде прямо через них</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="47"/>
+        <source>Fix all</source>
+        <translation>Виправити все</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="75"/>
+        <source>Gap</source>
+        <translation>Пропуск</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="76"/>
+        <source>No position for %1 s over %2 m: the track goes straight across</source>
+        <translation>Немає координат %1 s на %2 m: трек іде прямо</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="80"/>
+        <source>Jump</source>
+        <translation>Стрибок</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="81"/>
+        <source>Positions up to %1 m off the way</source>
+        <translation>Координати до %1 m убік від шляху</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="84"/>
+        <source>Frozen</source>
+        <translation>Зависання</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="85"/>
+        <source>The position stood still for %1 s while the speed sensor went on</source>
+        <translation>Координати стояли %1 s, хоча датчик швидкості показував рух</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="100"/>
+        <source>The positions look right: no gaps, jumps or frozen stretches.</source>
+        <translation>Координати виглядають правильно: без пропусків, стрибків і зависань.</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="101"/>
+        <source>Found: %1, to fix: %2. Select one to go there.</source>
+        <translation>Знайдено: %1, виправити: %2. Виберіть, щоб перейти туди.</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="120"/>
+        <source>Fix all GPS problems</source>
+        <translation>Виправити всі проблеми GPS</translation>
+    </message>
+    <message>
+        <location filename="../src/gpsproblemsdialog.cpp" line="120"/>
+        <source>Fix GPS problems</source>
+        <translation>Виправити проблеми GPS</translation>
     </message>
 </context>
 <context>
@@ -3911,53 +4652,48 @@ Comes with the program; it cannot be deleted.</source>
         <translation>Об’єднати</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="160"/>
+        <location filename="../src/joindialog.cpp" line="159"/>
         <source>Add videos</source>
         <translation>Додати відео</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="162"/>
-        <location filename="../src/joindialog.cpp" line="213"/>
+        <location filename="../src/joindialog.cpp" line="161"/>
+        <location filename="../src/joindialog.cpp" line="212"/>
         <source>Videos (%1)</source>
         <translation>Відео (%1)</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="212"/>
+        <location filename="../src/joindialog.cpp" line="211"/>
         <source>Save joined video</source>
         <translation>Зберегти об’єднане відео</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="241"/>
+        <location filename="../src/joindialog.cpp" line="240"/>
         <source>Choose two or more videos.</source>
         <translation>Виберіть два або більше відео.</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="251"/>
+        <location filename="../src/joindialog.cpp" line="250"/>
         <source>Choose a new file to save the joined video in.</source>
         <translation>Виберіть новий файл для об’єднаного відео.</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="255"/>
+        <location filename="../src/joindialog.cpp" line="254"/>
         <source>%1 exists. Replace it?</source>
         <translation>%1 вже існує. Замінити?</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="261"/>
+        <location filename="../src/joindialog.cpp" line="260"/>
         <source>Reading the videos...</source>
         <translation>Читання відео...</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="317"/>
-        <source>A temporary file could not be written.</source>
-        <translation>Не вдалося записати тимчасовий файл.</translation>
-    </message>
-    <message>
-        <location filename="../src/joindialog.cpp" line="322"/>
+        <location filename="../src/joindialog.cpp" line="314"/>
         <source>Joining...</source>
         <translation>Об’єднання...</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="329"/>
+        <location filename="../src/joindialog.cpp" line="321"/>
         <source>%1
 
 They can be joined by encoding them again. That takes a while; the joined video gets the size and the frame rate of the first one (%2×%3, %4 frames per second), the others scaled into it. Encode them?</source>
@@ -3966,17 +4702,17 @@ They can be joined by encoding them again. That takes a while; the joined video 
 Їх можна об’єднати, закодувавши заново. Це займе певний час; об’єднане відео отримає розмір і частоту кадрів першого (%2×%3, %4 кадрів за секунду), інші буде вписано в нього. Кодувати?</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="335"/>
+        <location filename="../src/joindialog.cpp" line="327"/>
         <source>The camera&apos;s data in the videos does not come along: open it from the videos themselves.</source>
         <translation>Дані камери з цих відео не переносяться: відкрийте їх із самих відео.</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="350"/>
+        <location filename="../src/joindialog.cpp" line="342"/>
         <source>Encoding...</source>
         <translation>Кодування...</translation>
     </message>
     <message>
-        <location filename="../src/joindialog.cpp" line="371"/>
+        <location filename="../src/joindialog.cpp" line="363"/>
         <source>Joining failed: %1</source>
         <translation>Об’єднати не вдалося: %1</translation>
     </message>
@@ -4020,44 +4756,52 @@ They can be joined by encoding them again. That takes a while; the joined video 
     </message>
 </context>
 <context>
+    <name>LapExport</name>
+    <message>
+        <location filename="../src/core/video/lapexport.cpp" line="42"/>
+        <source>Laps are numbers from 1 to %1, as 3 or 1, 4-6.</source>
+        <translation>Кола задаються номерами від 1 до %1, як 3 чи 1, 4-6.</translation>
+    </message>
+</context>
+<context>
     <name>LapsPanel</name>
     <message>
-        <location filename="../src/lapspanel.cpp" line="96"/>
+        <location filename="../src/lapspanel.cpp" line="99"/>
         <source>Clear all</source>
         <translation>Прибрати всі</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="99"/>
+        <location filename="../src/lapspanel.cpp" line="102"/>
         <source>Takes the surface picked in the table off the route</source>
         <translation>Знімає з маршруту покриття, вибране в таблиці</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="111"/>
+        <location filename="../src/lapspanel.cpp" line="114"/>
         <source>Surface</source>
         <translation>Покриття</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="111"/>
+        <location filename="../src/lapspanel.cpp" line="114"/>
         <source>From</source>
         <translation>Від</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="111"/>
+        <location filename="../src/lapspanel.cpp" line="114"/>
         <source>To</source>
         <translation>До</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="111"/>
+        <location filename="../src/lapspanel.cpp" line="114"/>
         <source>Length</source>
         <translation>Довжина</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="118"/>
+        <location filename="../src/lapspanel.cpp" line="121"/>
         <source>What each stretch is ridden on and where it begins and ends along the ride; where two overlap, the lower one in the list counts</source>
         <translation>По чому їдуть на кожному відрізку та де він починається й закінчується вздовж поїздки; де два накладаються, діє нижчий у списку</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="371"/>
+        <location filename="../src/lapspanel.cpp" line="441"/>
         <source>Click on the route where laps begin</source>
         <translation>Клацніть на маршруті там, де починаються кола</translation>
     </message>
@@ -4073,7 +4817,7 @@ They can be joined by encoding them again. That takes a while; the joined video 
     </message>
     <message>
         <location filename="../src/lapspanel.cpp" line="81"/>
-        <location filename="../src/lapspanel.cpp" line="98"/>
+        <location filename="../src/lapspanel.cpp" line="101"/>
         <source>Remove</source>
         <translation>Вилучити</translation>
     </message>
@@ -4083,129 +4827,154 @@ They can be joined by encoding them again. That takes a while; the joined video 
         <translation>Натомість брати кола, записані пристроєм</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="84"/>
+        <location filename="../src/lapspanel.cpp" line="85"/>
+        <source>Moves the start/finish line placed to where, near it, the route gives the most whole laps</source>
+        <translation>Пересуває поставлену лінію старту/фінішу туди, де поруч маршрут дає найбільше цілих кіл</translation>
+    </message>
+    <message>
+        <location filename="../src/lapspanel.cpp" line="87"/>
         <source>Add sector</source>
         <translation>Додати сектор</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="86"/>
+        <location filename="../src/lapspanel.cpp" line="89"/>
         <source>Then click on the map where a sector ends: each line splits the lap once more</source>
         <translation>Потім клацніть на карті там, де закінчується сектор: кожна лінія ділить коло ще раз</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="88"/>
+        <location filename="../src/lapspanel.cpp" line="91"/>
         <source>Clear sectors</source>
         <translation>Прибрати сектори</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="91"/>
+        <location filename="../src/lapspanel.cpp" line="94"/>
         <source>Mark surface</source>
         <translation>Позначити покриття</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="93"/>
+        <location filename="../src/lapspanel.cpp" line="96"/>
         <source>Then click on the map where a stretch begins and where it ends, and choose what it is ridden on: the power estimate counts it in</source>
         <translation>Потім клацніть на мапі, де відрізок починається і де закінчується, та оберіть, по чому там їдуть: оцінка потужності це врахує</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="126"/>
+        <location filename="../src/lapspanel.cpp" line="129"/>
         <source>Street map</source>
         <translation>Карта вулиць</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="129"/>
+        <location filename="../src/lapspanel.cpp" line="132"/>
         <source>The map here and under the gauges that show one</source>
         <translation>Карта тут і під приладами, які її показують</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="221"/>
+        <location filename="../src/lapspanel.cpp" line="249"/>
         <source>Own server</source>
         <translation>Власний сервер</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="154"/>
+        <location filename="../src/lapspanel.cpp" line="157"/>
         <source>Double-click a lap to go to its start; select several to compare them</source>
         <translation>Двічі клацніть коло, щоб перейти до його початку; виберіть кілька, щоб порівняти</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="196"/>
+        <location filename="../src/lapspanel.cpp" line="84"/>
+        <source>Find laps</source>
+        <translation>Знайти кола</translation>
+    </message>
+    <message>
+        <location filename="../src/lapspanel.cpp" line="183"/>
+        <source>Use lap %1 as the reference</source>
+        <translation>Зробити коло %1 еталонним</translation>
+    </message>
+    <message>
+        <location filename="../src/lapspanel.cpp" line="185"/>
+        <source>The fastest lap as the reference</source>
+        <translation>Найшвидше коло як еталон</translation>
+    </message>
+    <message>
+        <location filename="../src/lapspanel.cpp" line="224"/>
         <source>Laps</source>
         <translation>Кола</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="197"/>
+        <location filename="../src/lapspanel.cpp" line="225"/>
         <source>Surfaces</source>
         <translation>Покриття</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="258"/>
+        <location filename="../src/lapspanel.cpp" line="287"/>
         <source>Lap</source>
         <translation>Коло</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="258"/>
+        <location filename="../src/lapspanel.cpp" line="287"/>
         <source>Time</source>
         <translation>Час</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="261"/>
+        <location filename="../src/lapspanel.cpp" line="290"/>
         <source>S%1</source>
         <translation>С%1</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="263"/>
+        <location filename="../src/lapspanel.cpp" line="292"/>
         <source>To best</source>
         <translation>До найкращого</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="309"/>
+        <location filename="../src/lapspanel.cpp" line="340"/>
         <source>best</source>
         <translation>найкраще</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="324"/>
+        <location filename="../src/lapspanel.cpp" line="355"/>
         <source>The fastest of this sector</source>
         <translation>Найшвидший у цьому секторі</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="372"/>
+        <location filename="../src/lapspanel.cpp" line="364"/>
+        <source>The reference lap; right-click to choose another</source>
+        <translation>Еталонне коло; клацніть правою кнопкою, щоб вибрати інше</translation>
+    </message>
+    <message>
+        <location filename="../src/lapspanel.cpp" line="442"/>
         <source>Click on the route where a sector ends</source>
         <translation>Клацніть на маршруті там, де закінчується сектор</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="373"/>
+        <location filename="../src/lapspanel.cpp" line="443"/>
         <source>Click on the route where the surface begins</source>
         <translation>Клацніть на маршруті, де покриття починається</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="384"/>
+        <location filename="../src/lapspanel.cpp" line="454"/>
         <source>Click on the route where this surface ends</source>
         <translation>Клацніть на маршруті, де це покриття закінчується</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="390"/>
-        <location filename="../src/lapspanel.cpp" line="457"/>
-        <location filename="../src/lapspanel.cpp" line="462"/>
+        <location filename="../src/lapspanel.cpp" line="460"/>
+        <location filename="../src/lapspanel.cpp" line="527"/>
+        <location filename="../src/lapspanel.cpp" line="532"/>
         <source>%1 (×%2)</source>
         <translation>%1 (×%2)</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="438"/>
+        <location filename="../src/lapspanel.cpp" line="508"/>
         <source> km</source>
         <translation> km</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="438"/>
+        <location filename="../src/lapspanel.cpp" line="508"/>
         <source> mi</source>
         <translation> милі</translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="530"/>
+        <location filename="../src/lapspanel.cpp" line="600"/>
         <source>Open data to see its laps.</source>
         <translation>Відкрийте дані, щоб побачити їхні кола.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/lapspanel.cpp" line="536"/>
+        <location filename="../src/lapspanel.cpp" line="606"/>
         <source>%n lap(s) between crossings of the start/finish line.</source>
         <translation>
             <numerusform>%n коло між перетинами лінії старту/фінішу.</numerusform>
@@ -4214,12 +4983,12 @@ They can be joined by encoding them again. That takes a while; the joined video 
         </translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="537"/>
+        <location filename="../src/lapspanel.cpp" line="607"/>
         <source>The route crosses the start/finish line only once. For a ride from one place to another add a sector line where the stretch ends: the last one is the finish.</source>
         <translation>Маршрут перетинає лінію старту/фінішу лише раз. Для поїздки з одного місця в інше додайте лінію сектора там, де відрізок закінчується: остання з них - фініш.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/lapspanel.cpp" line="542"/>
+        <location filename="../src/lapspanel.cpp" line="612"/>
         <source>%n lap(s) as the device recorded them. Place a start/finish line to time laps on a track.</source>
         <translation>
             <numerusform>%n коло, як його записав пристрій. Поставте лінію старту/фінішу, щоб засікати кола на треку.</numerusform>
@@ -4228,56 +4997,148 @@ They can be joined by encoding them again. That takes a while; the joined video 
         </translation>
     </message>
     <message>
-        <location filename="../src/lapspanel.cpp" line="544"/>
+        <location filename="../src/lapspanel.cpp" line="614"/>
         <source>No laps. Place a start/finish line to time laps on a track.</source>
         <translation>Кіл немає. Поставте лінію старту/фінішу, щоб засікати кола на треку.</translation>
     </message>
 </context>
 <context>
+    <name>LapsSheet</name>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="38"/>
+        <source>Laps</source>
+        <translation>Кола</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="50"/>
+        <source>Tap the route where the start/finish line goes</source>
+        <translation>Торкніться маршруту там, де має бути лінія старт/фініш</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="91"/>
+        <source>Tap on the route itself.</source>
+        <translation>Торкніться самого маршруту.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="104"/>
+        <source>Whole route</source>
+        <translation>Увесь маршрут</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="116"/>
+        <source>Map</source>
+        <translation>Карта</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="151"/>
+        <source>Laps between crossings of the start/finish line.</source>
+        <translation>Кола між перетинами лінії старт/фініш.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="152"/>
+        <source>The laps the device recorded. For your own: place the start/finish line on the map, or where the picture is.</source>
+        <translation>Кола, записані пристроєм. Для власних: поставте лінію старт/фініш на карті або там, де зараз кадр.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="163"/>
+        <source>Place on the map</source>
+        <translation>Поставити на карті</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="168"/>
+        <source>Start/finish here</source>
+        <translation>Старт/фініш тут</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="169"/>
+        <source>The direction of travel is not known there.</source>
+        <translation>Напрямок руху там невідомий.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="174"/>
+        <source>Best place nearby</source>
+        <translation>Найкраще місце поруч</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="175"/>
+        <source>No place nearby gives a lap.</source>
+        <translation>Жодне місце поруч не дає кола.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="181"/>
+        <source>No line</source>
+        <translation>Без лінії</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="219"/>
+        <source>Lap %1</source>
+        <translation>Коло %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="239"/>
+        <source>Ghost</source>
+        <translation>Привид</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="245"/>
+        <source>Export</source>
+        <translation>Експорт</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="260"/>
+        <source>No laps.</source>
+        <translation>Кіл немає.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/LapsSheet.qml" line="269"/>
+        <source>Ghost: the lap the others are measured against, ridden on route maps that show the ghost (Properties of a map). None chosen: the fastest.</source>
+        <translation>Привид: коло, з яким порівнюються інші; його видно на картах маршруту, де увімкнено привида (Властивості карти). Якщо не вибрано: найшвидше.</translation>
+    </message>
+</context>
+<context>
     <name>LibavExport</name>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="289"/>
-        <location filename="../src/core/video/libav.cpp" line="401"/>
-        <location filename="../src/core/video/libavexport.cpp" line="191"/>
-        <location filename="../src/core/video/libavexport.cpp" line="198"/>
+        <location filename="../src/core/video/libav.cpp" line="446"/>
+        <location filename="../src/core/video/libavexport.cpp" line="255"/>
+        <location filename="../src/core/video/libavexport.cpp" line="262"/>
         <source>%1 cannot be read: %2</source>
         <translation>%1 не вдається прочитати: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libavexport.cpp" line="233"/>
+        <location filename="../src/core/video/libavexport.cpp" line="327"/>
         <source>No decoder for %1</source>
         <translation>Немає декодера для %1</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libavexport.cpp" line="353"/>
+        <location filename="../src/core/video/libavexport.cpp" line="457"/>
         <source>%1 has no sound</source>
         <translation>%1 не має звуку</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="334"/>
-        <location filename="../src/core/video/libavexport.cpp" line="354"/>
+        <location filename="../src/core/video/libav.cpp" line="544"/>
+        <location filename="../src/core/video/libavexport.cpp" line="458"/>
         <source>%1 has no picture</source>
         <translation>%1 не має зображення</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libavexport.cpp" line="416"/>
+        <location filename="../src/core/video/libavexport.cpp" line="544"/>
         <source>No sound encoder %1 in this build</source>
         <translation>У цій збірці немає кодувальника звуку %1</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libavexport.cpp" line="520"/>
+        <location filename="../src/core/video/libavexport.cpp" line="648"/>
         <source>No encoder %1 in this build</source>
         <translation>У цій збірці немає кодувальника %1</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="340"/>
-        <location filename="../src/core/video/libavexport.cpp" line="601"/>
+        <location filename="../src/core/video/libav.cpp" line="551"/>
+        <location filename="../src/core/video/libavexport.cpp" line="729"/>
         <source>%1 cannot be written: %2</source>
         <translation>%1 не вдається записати: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="414"/>
-        <location filename="../src/core/video/libavexport.cpp" line="950"/>
+        <location filename="../src/core/video/libav.cpp" line="663"/>
+        <location filename="../src/core/video/libavexport.cpp" line="1113"/>
         <source>Built without FFmpeg&apos;s libraries</source>
         <translation>Зібрано без бібліотек FFmpeg</translation>
     </message>
@@ -4332,322 +5193,718 @@ They can be joined by encoding them again. That takes a while; the joined video 
     </message>
 </context>
 <context>
+    <name>Main</name>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="17"/>
+        <location filename="../qml/simple/Main.qml" line="211"/>
+        <source>Race Track Visualizer</source>
+        <translation>Race Track Visualizer</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="201"/>
+        <source>Full interface</source>
+        <translation>Повний інтерфейс</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="219"/>
+        <location filename="../qml/simple/Main.qml" line="354"/>
+        <location filename="../qml/simple/Main.qml" line="416"/>
+        <source>Open</source>
+        <translation>Відкрити</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="220"/>
+        <location filename="../qml/simple/Main.qml" line="257"/>
+        <source>Save</source>
+        <translation>Зберегти</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="221"/>
+        <location filename="../qml/simple/Main.qml" line="708"/>
+        <location filename="../qml/simple/Main.qml" line="953"/>
+        <source>Dash</source>
+        <translation>Панель</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="222"/>
+        <location filename="../qml/simple/Main.qml" line="307"/>
+        <location filename="../qml/simple/Main.qml" line="709"/>
+        <location filename="../qml/simple/Main.qml" line="977"/>
+        <source>Add gauge</source>
+        <translation>Додати прилад</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="223"/>
+        <location filename="../qml/simple/Main.qml" line="308"/>
+        <location filename="../qml/simple/Main.qml" line="710"/>
+        <source>Laps</source>
+        <translation>Кола</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="224"/>
+        <location filename="../qml/simple/Main.qml" line="309"/>
+        <location filename="../qml/simple/Main.qml" line="711"/>
+        <source>Music</source>
+        <translation>Музика</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="226"/>
+        <location filename="../qml/simple/Main.qml" line="1284"/>
+        <source>Export</source>
+        <translation>Експорт</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="235"/>
+        <source>More</source>
+        <translation>Більше</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="254"/>
+        <source>Get version %1</source>
+        <translation>Отримати версію %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="258"/>
+        <source>Save as...</source>
+        <translation>Зберегти як...</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="261"/>
+        <location filename="../qml/simple/Main.qml" line="446"/>
+        <source>Recent</source>
+        <translation>Недавні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="279"/>
+        <source>Timings</source>
+        <translation>Заміри часу</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="287"/>
+        <source>Copy log</source>
+        <translation>Копіювати журнал</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="291"/>
+        <source>Rider and power...</source>
+        <translation>Райдер і потужність...</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="296"/>
+        <source>Weather from the internet</source>
+        <translation>Погода з інтернету</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="302"/>
+        <source>Graph under the video</source>
+        <translation>Графік під відео</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="310"/>
+        <source>Hide the top bar</source>
+        <translation>Сховати верхню панель</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="313"/>
+        <source>New</source>
+        <translation>Новий</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="357"/>
+        <source>Videos, ride data, music, projects (*.mp4 *.MP4 *.mov *.MOV *.mkv *.avi *.insv *.lrv *.fit *.FIT *.gpx *.tcx *.csv *.nmea *.vbo *.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav *.rtvproj)</source>
+        <translation>Відео, дані поїздки, музика, проєкти (*.mp4 *.MP4 *.mov *.MOV *.mkv *.avi *.insv *.lrv *.fit *.FIT *.gpx *.tcx *.csv *.nmea *.vbo *.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav *.rtvproj)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="363"/>
+        <source>Save the project</source>
+        <translation>Зберегти проєкт</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="367"/>
+        <source>Projects (*.rtvproj)</source>
+        <translation>Проєкти (*.rtvproj)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="379"/>
+        <source>Save the changes?</source>
+        <translation>Зберегти зміни?</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="384"/>
+        <source>The project has changes that are not saved yet.</source>
+        <translation>У проєкті є незбережені зміни.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="423"/>
+        <source>Demo</source>
+        <translation>Демо</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="432"/>
+        <source>A video, the ride&apos;s data (FIT, GPX...), or both at once; a GoPro keeps its data in the video. With data alone the route is shown in 3D.</source>
+        <translation>Відео, дані поїздки (FIT, GPX...) або все разом; GoPro зберігає дані у відео. Лише з даними маршрут показано в 3D.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="466"/>
+        <source>Project</source>
+        <translation>Проєкт</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="466"/>
+        <source>Video</source>
+        <translation>Відео</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="466"/>
+        <source>Data</source>
+        <translation>Дані</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="542"/>
+        <source>Nothing measured yet.</source>
+        <translation>Ще нічого не виміряно.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="691"/>
+        <source>Move/resize</source>
+        <translation>Перемістити/змінити розмір</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="726"/>
+        <source>Ratio</source>
+        <translation>Пропорції</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="728"/>
+        <source>Kept: the gauge grows and shrinks as a whole. Off: the corners change its width and height each.</source>
+        <translation>Збережено: прилад більшає й меншає цілком. Вимкнено: кути змінюють його ширину й висоту окремо.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="358"/>
+        <source>All files (*)</source>
+        <translation>Усі файли (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="408"/>
+        <source>Gauges over your ride video</source>
+        <translation>Прилади поверх відео вашої поїздки</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="698"/>
+        <source>Properties</source>
+        <translation>Властивості</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="704"/>
+        <source>Remove</source>
+        <translation>Вилучити</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="746"/>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="885"/>
+        <source>Pause</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="885"/>
+        <source>Play</source>
+        <translation>Відтворити</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1037"/>
+        <source>Join the chapters of the recording?</source>
+        <translation>Об’єднати частини запису?</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1037"/>
+        <source>Join the videos?</source>
+        <translation>Об’єднати відео?</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1076"/>
+        <source>Move up</source>
+        <translation>Вище</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1084"/>
+        <source>Move down</source>
+        <translation>Нижче</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1094"/>
+        <source>In order of their names. The breaks between them come from when each was recorded (the time in its name, or the file&apos;s own); if the data does not follow after joining, move it with Sync.</source>
+        <translation>За порядком назв. Перерви між ними беруться з часу запису кожного (час у назві або дата самого файлу); якщо після об’єднання дані не збігаються, зсуньте їх через Синхр.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1114"/>
+        <source>Join</source>
+        <translation>Об’єднати</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1120"/>
+        <source>Only this one</source>
+        <translation>Лише це</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1131"/>
+        <source>Stop</source>
+        <translation>Зупинити</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1131"/>
+        <source>Cancel</source>
+        <translation>Скасувати</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1155"/>
+        <source>Exporting the video: %1%</source>
+        <translation>Експорт відео: %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1172"/>
+        <source>Export the video</source>
+        <translation>Експорт відео</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1203"/>
+        <source>Only the gauges, see-through (.webm)</source>
+        <translation>Лише прилади, на прозорому (.webm)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1211"/>
+        <source>For laying over the video in an editor: only the gauges are made, the video is left as it is.</source>
+        <translation>Щоб накласти на відео в редакторі: створюються лише прилади, саме відео лишається як є.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1217"/>
+        <source>Only a part</source>
+        <translation>Лише частину</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1237"/>
+        <source>From %1</source>
+        <translation>Від %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1239"/>
+        <source>to %1</source>
+        <translation>до %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1241"/>
+        <source>From here</source>
+        <translation>Звідси</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1246"/>
+        <source>To here</source>
+        <translation>Досюди</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1255"/>
+        <source>Use all processor cores</source>
+        <translation>Використовувати всі ядра процесора</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1292"/>
+        <source>Stop, keep what is done</source>
+        <translation>Зупинити, зберегти зроблене</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="1299"/>
+        <source>Play it</source>
+        <translation>Відтворити</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="585"/>
+        <location filename="../src/mainwindow.cpp" line="630"/>
         <source>Play / pause (Space)</source>
         <translation>Відтворення / пауза (Пробіл)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="605"/>
+        <location filename="../src/mainwindow.cpp" line="652"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="607"/>
+        <location filename="../src/mainwindow.cpp" line="2726"/>
         <source>Time in the data at the first frame of the video.
 Increase it if the gauges are late compared to the picture.</source>
         <translation>Час у даних, що відповідає першому кадру відео.
 Збільште, якщо прилади запізнюються відносно зображення.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="612"/>
+        <location filename="../src/mainwindow.cpp" line="657"/>
         <source>Auto</source>
         <translation>Авто</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="613"/>
+        <location filename="../src/mainwindow.cpp" line="2728"/>
         <source>Set the offset from the recording time of the video and the data</source>
         <translation>Визначити зсув за часом запису відео та даних</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="629"/>
+        <location filename="../src/mainwindow.cpp" line="688"/>
         <source>Data offset:</source>
         <translation>Зсув даних:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="643"/>
+        <location filename="../src/mainwindow.cpp" line="670"/>
+        <source>Seconds of the data in one second of the video: 1 for an ordinary video,
+the camera&apos;s speed-up for a time-lapse (10, 30...).</source>
+        <translation>Секунд даних в одній секунді відео: 1 для звичайного відео,
+прискорення камери для таймлапсу (10, 30...).</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="691"/>
+        <source>Time-lapse:</source>
+        <translation>Таймлапс:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="704"/>
         <source>Sources</source>
         <translation>Джерела</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="644"/>
+        <location filename="../src/mainwindow.cpp" line="705"/>
         <source>Gauge library</source>
         <translation>Бібліотека приладів</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="645"/>
+        <location filename="../src/mainwindow.cpp" line="706"/>
         <source>Properties</source>
         <translation>Властивості</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="646"/>
+        <location filename="../src/mainwindow.cpp" line="707"/>
         <source>Timeline</source>
         <translation>Шкала часу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="647"/>
+        <location filename="../src/mainwindow.cpp" line="708"/>
         <source>Laps</source>
         <translation>Кола</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="659"/>
+        <location filename="../src/mainwindow.cpp" line="720"/>
         <source>Compare laps</source>
         <translation>Порівняння кіл</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="664"/>
+        <location filename="../src/mainwindow.cpp" line="725"/>
         <source>Data</source>
         <translation>Дані</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="685"/>
+        <location filename="../src/mainwindow.cpp" line="748"/>
         <source>Music</source>
         <translation>Музика</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="703"/>
+        <location filename="../src/mainwindow.cpp" line="766"/>
         <source>Diagnostics</source>
         <translation>Діагностика</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="715"/>
+        <location filename="../src/mainwindow.cpp" line="782"/>
+        <source>Use lap %1 as the reference</source>
+        <translation>Зробити коло %1 еталонним</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="782"/>
+        <source>The fastest lap as the reference</source>
+        <translation>Найшвидше коло як еталон</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="793"/>
         <source>Remove start/finish line</source>
         <translation>Вилучити лінію старту/фінішу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="720"/>
+        <location filename="../src/mainwindow.cpp" line="804"/>
+        <location filename="../src/mainwindow.cpp" line="820"/>
+        <source>Find laps</source>
+        <translation>Знайти кола</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="805"/>
+        <source>Look for the place giving the most laps this far around the line, m:</source>
+        <translation>Шукати місце з найбільшою кількістю кіл на такій відстані навколо лінії, m:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="817"/>
+        <source>No place within %1 m of the line gives a lap.</source>
+        <translation>Жодне місце в межах %1 m від лінії не дає кола.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="825"/>
         <source>Remove sector lines</source>
         <translation>Прибрати лінії секторів</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="725"/>
+        <location filename="../src/mainwindow.cpp" line="830"/>
         <source>Change surfaces</source>
         <translation>Змінити покриття</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="729"/>
+        <location filename="../src/mainwindow.cpp" line="834"/>
         <source>Clear surfaces</source>
         <translation>Прибрати покриття</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="760"/>
+        <location filename="../src/mainwindow.cpp" line="860"/>
         <source>Channel</source>
         <translation>Канал</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="760"/>
+        <location filename="../src/mainwindow.cpp" line="860"/>
         <source>Now</source>
         <translation>Зараз</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="760"/>
+        <location filename="../src/mainwindow.cpp" line="860"/>
         <source>Unit</source>
         <translation>Одиниця</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="760"/>
+        <location filename="../src/mainwindow.cpp" line="860"/>
         <source>Min</source>
         <translation>Мін</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="760"/>
+        <location filename="../src/mainwindow.cpp" line="860"/>
         <source>Max</source>
         <translation>Макс</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="766"/>
+        <location filename="../src/mainwindow.cpp" line="866"/>
         <source>&quot;Now&quot; is the value at the video frame on screen</source>
         <translation>&quot;Зараз&quot; - значення для кадру відео на екрані</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="771"/>
+        <location filename="../src/mainwindow.cpp" line="871"/>
         <source>Recorded only</source>
         <translation>Лише записана</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="773"/>
+        <location filename="../src/mainwindow.cpp" line="873"/>
         <source>Where the elevation comes from. The terrain model gives the height of the ground under the route (%1); grade, climb and vertical speed follow it. Its pieces are fetched once, like a map&apos;s.</source>
         <translation>Звідки береться висота. Модель рельєфу дає висоту землі під маршрутом (%1); ухил, набір висоти та вертикальна швидкість обчислюються з неї. Її фрагменти завантажуються один раз, як і фрагменти карти.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="787"/>
+        <location filename="../src/mainwindow.cpp" line="887"/>
         <source>Elevation:</source>
         <translation>Висота:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="793"/>
+        <location filename="../src/mainwindow.cpp" line="893"/>
         <source>By hand:</source>
         <translation>Вручну:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="796"/>
+        <location filename="../src/mainwindow.cpp" line="896"/>
         <source>Where the wind of this ride comes from. Weather history is switched on in the settings (Weather); a wind entered here by hand is the same all along the ride and kept in the project.</source>
         <translation>Звідки береться вітер цієї поїздки. Архів погоди вмикається в налаштуваннях (&quot;Погода&quot;); вітер, введений тут вручну, однаковий уздовж усієї поїздки і зберігається в проєкті.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="801"/>
+        <location filename="../src/mainwindow.cpp" line="901"/>
         <source>The wind&apos;s speed as forecasts give it, 10 m above the ground</source>
         <translation>Швидкість вітру, як її дають прогнози, на висоті 10 m</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="807"/>
+        <location filename="../src/mainwindow.cpp" line="907"/>
         <source>from </source>
         <translation>з </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="809"/>
+        <location filename="../src/mainwindow.cpp" line="909"/>
         <source>Where the wind blows from: 0 north, 90 east, 180 south, 270 west</source>
         <translation>Звідки дме вітер: 0 північ, 90 схід, 180 південь, 270 захід</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="836"/>
+        <location filename="../src/mainwindow.cpp" line="936"/>
         <source>Wind:</source>
         <translation>Вітер:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="876"/>
+        <location filename="../src/mainwindow.cpp" line="976"/>
         <source>&amp;File</source>
         <translation>&amp;Файл</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="877"/>
+        <location filename="../src/mainwindow.cpp" line="977"/>
         <source>Open &amp;video...</source>
         <translation>Відкрити &amp;відео...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="880"/>
+        <location filename="../src/mainwindow.cpp" line="980"/>
         <source>&amp;Recent videos</source>
         <translation>&amp;Останні відео</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="884"/>
+        <location filename="../src/mainwindow.cpp" line="984"/>
         <source>Open &amp;data...</source>
         <translation>Відкрити &amp;дані...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="887"/>
+        <location filename="../src/mainwindow.cpp" line="987"/>
         <source>Recent &amp;data</source>
         <translation>Останні &amp;дані</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="891"/>
+        <location filename="../src/mainwindow.cpp" line="991"/>
         <source>Add data from other &amp;files...</source>
         <translation>Додати дані з інших &amp;файлів...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="894"/>
+        <location filename="../src/mainwindow.cpp" line="994"/>
+        <source>Save data as...</source>
+        <translation>Зберегти дані як...</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="995"/>
+        <source>The data with its corrections, as GPX or CSV</source>
+        <translation>Дані з виправленнями, як GPX чи CSV</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="997"/>
         <source>&amp;Join videos...</source>
         <translation>&amp;Об’єднати відео...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="896"/>
+        <location filename="../src/mainwindow.cpp" line="998"/>
+        <source>&amp;Without a video...</source>
+        <translation>&amp;Без відео...</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="999"/>
+        <source>The gauges over a plain color, or see-through, as long as the data</source>
+        <translation>Прилади на однотонному кольорі або прозоро, завдовжки як дані</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1001"/>
         <source>Open &amp;project...</source>
         <translation>Відкрити &amp;проєкт...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="899"/>
+        <location filename="../src/mainwindow.cpp" line="1004"/>
         <source>Recent pro&amp;jects</source>
         <translation>Останні про&amp;єкти</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="903"/>
+        <location filename="../src/mainwindow.cpp" line="1008"/>
         <source>&amp;Save project</source>
         <translation>&amp;Зберегти проєкт</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="906"/>
+        <location filename="../src/mainwindow.cpp" line="1011"/>
         <source>Save project &amp;as...</source>
         <translation>Зберегти проєкт &amp;як...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="910"/>
+        <location filename="../src/mainwindow.cpp" line="1015"/>
         <source>&amp;Export video...</source>
         <translation>&amp;Експорт відео...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="915"/>
+        <location filename="../src/mainwindow.cpp" line="1020"/>
         <source>Save the &amp;gauges as a template...</source>
         <translation>Зберегти &amp;прилади як шаблон...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="917"/>
+        <location filename="../src/mainwindow.cpp" line="1022"/>
+        <source>Simp&amp;lified interface</source>
+        <translation>Спро&amp;щений інтерфейс</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1023"/>
+        <source>A video, its data, a look and an export, the rest automatic, as on a phone</source>
+        <translation>Відео, його дані, вигляд і експорт, решта автоматично, як на телефоні</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1024"/>
         <source>&amp;Settings...</source>
         <translation>&amp;Налаштування...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="923"/>
+        <location filename="../src/mainwindow.cpp" line="1030"/>
         <source>&amp;Quit</source>
         <translation>&amp;Вийти</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="927"/>
+        <location filename="../src/mainwindow.cpp" line="1034"/>
         <source>&amp;Edit</source>
         <translation>&amp;Зміни</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="928"/>
+        <location filename="../src/mainwindow.cpp" line="1035"/>
         <source>&amp;Undo</source>
         <translation>&amp;Скасувати</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="932"/>
+        <location filename="../src/mainwindow.cpp" line="1039"/>
         <source>&amp;Redo</source>
         <translation>&amp;Повторити</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="937"/>
+        <location filename="../src/mainwindow.cpp" line="1044"/>
         <source>&amp;View</source>
         <translation>&amp;Вигляд</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="948"/>
+        <location filename="../src/mainwindow.cpp" line="1065"/>
         <source>&amp;Reset layout</source>
         <translation>&amp;Скинути розташування</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="959"/>
+        <location filename="../src/mainwindow.cpp" line="1076"/>
         <source>&amp;Help</source>
         <translation>&amp;Довідка</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="960"/>
+        <location filename="../src/mainwindow.cpp" line="1077"/>
         <source>User &amp;manual</source>
         <translation>&amp;Посібник користувача</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="962"/>
+        <location filename="../src/mainwindow.cpp" line="1079"/>
         <source>&amp;About</source>
         <translation>&amp;Про програму</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="963"/>
+        <location filename="../src/mainwindow.cpp" line="1080"/>
         <source>Check for &amp;updates...</source>
         <translation>Перевірити &amp;оновлення...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="967"/>
+        <location filename="../src/mainwindow.cpp" line="1084"/>
         <source>Support &amp;Ukraine</source>
         <translation>Підтримати &amp;Україну</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="969"/>
+        <location filename="../src/mainwindow.cpp" line="1086"/>
         <source>About &amp;Qt</source>
         <translation>Про &amp;Qt</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="975"/>
-        <location filename="../src/mainwindow.cpp" line="989"/>
+        <location filename="../src/mainwindow.cpp" line="1092"/>
+        <location filename="../src/mainwindow.cpp" line="1106"/>
         <source>Open video</source>
         <translation>Відкрити відео</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="976"/>
+        <location filename="../src/mainwindow.cpp" line="1093"/>
         <source>Video files (%1);;All files (*)</source>
         <translation>Відеофайли (%1);;Усі файли (*)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="990"/>
+        <location filename="../src/mainwindow.cpp" line="1107"/>
         <source>%1 is the first of %n parts of one recording. Join them into one video?</source>
         <translation>
             <numerusform>%1 - перша з %n частини одного запису. Об’єднати їх в одне відео?</numerusform>
@@ -4656,23 +5913,23 @@ Increase it if the gauges are late compared to the picture.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1029"/>
+        <location filename="../src/mainwindow.cpp" line="1146"/>
         <source>None</source>
         <translation>Немає</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1033"/>
+        <location filename="../src/mainwindow.cpp" line="1150"/>
         <source>Clear the list</source>
         <translation>Очистити список</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1046"/>
-        <location filename="../src/mainwindow.cpp" line="2180"/>
+        <location filename="../src/mainwindow.cpp" line="1163"/>
+        <location filename="../src/mainwindow.cpp" line="2572"/>
         <source>Open data</source>
         <translation>Відкрити дані</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="1083"/>
+        <location filename="../src/mainwindow.cpp" line="1202"/>
         <source>Joined; the data follows the %n break(s) between the recordings.</source>
         <translation>
             <numerusform>Об’єднано; дані враховують %n перерву між записами.</numerusform>
@@ -4681,24 +5938,89 @@ Increase it if the gauges are late compared to the picture.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1120"/>
+        <location filename="../src/mainwindow.cpp" line="1243"/>
+        <source>3D flyover camera</source>
+        <translation>Камера 3D-прольоту</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1249"/>
+        <source>From looking straight down: more looks further ahead, towards the horizon</source>
+        <translation>Від погляду прямо вниз: більше дивиться далі вперед, до обрію</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1255"/>
+        <source>Above the rider; the camera is behind them as far as its tilt takes it</source>
+        <translation>Над райдером; камера позаду нього настільки, наскільки дозволяє нахил</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1260"/>
+        <source>x </source>
+        <translation>x </translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1262"/>
+        <source>Hills higher than they are: true ones look flat from above</source>
+        <translation>Пагорби вищі, ніж є: справжні згори виглядають пласкими</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1263"/>
+        <source>Tilt:</source>
+        <translation>Нахил:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1264"/>
+        <source>Height:</source>
+        <translation>Висота:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1265"/>
+        <source>Hills:</source>
+        <translation>Пагорби:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1266"/>
+        <source>As the gauge has it</source>
+        <translation>Як у приладі</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1281"/>
+        <source>Set the 3D flyover&apos;s camera</source>
+        <translation>Налаштувати камеру 3D-прольоту</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1292"/>
+        <source>The video %1 is put aside for the background. Go on?</source>
+        <translation>Відео %1 буде відкладено заради тла. Продовжити?</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1301"/>
+        <source>Open the data now: the picture is as long as it.</source>
+        <translation>Тепер відкрийте дані: зображення триває стільки, скільки вони.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1321"/>
+        <source>No video: the gauges follow the data&apos;s own time.</source>
+        <translation>Без відео: прилади йдуть за власним часом даних.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1348"/>
         <source>Loading %1...</source>
         <translation>Завантаження %1...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1180"/>
-        <location filename="../src/mainwindow.cpp" line="1199"/>
-        <location filename="../src/mainwindow.cpp" line="1269"/>
+        <location filename="../src/mainwindow.cpp" line="1408"/>
+        <location filename="../src/mainwindow.cpp" line="1427"/>
+        <location filename="../src/mainwindow.cpp" line="1461"/>
         <source>Open project</source>
         <translation>Відкрити проєкт</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1181"/>
+        <location filename="../src/mainwindow.cpp" line="1409"/>
         <source>Projects (*.%1);;All files (*)</source>
         <translation>Проєкти (*.%1);;Усі файли (*)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1270"/>
+        <location filename="../src/mainwindow.cpp" line="1462"/>
         <source>These files of the project were not found:
 %1
 
@@ -4709,34 +6031,34 @@ Open them again from where they are now and save the project.</source>
 Відкрийте їх знову з теперішнього місця та збережіть проєкт.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1284"/>
-        <location filename="../src/mainwindow.cpp" line="1306"/>
+        <location filename="../src/mainwindow.cpp" line="1523"/>
+        <location filename="../src/mainwindow.cpp" line="1545"/>
         <source>Save project</source>
         <translation>Зберегти проєкт</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1288"/>
+        <location filename="../src/mainwindow.cpp" line="1527"/>
         <source>Project saved.</source>
         <translation>Проєкт збережено.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1307"/>
+        <location filename="../src/mainwindow.cpp" line="1546"/>
         <source>Projects (*.%1)</source>
         <translation>Проєкти (*.%1)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1337"/>
-        <location filename="../src/mainwindow.cpp" line="1348"/>
+        <location filename="../src/mainwindow.cpp" line="1576"/>
+        <location filename="../src/mainwindow.cpp" line="1587"/>
         <source>Export video</source>
         <translation>Експорт відео</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1338"/>
+        <location filename="../src/mainwindow.cpp" line="1577"/>
         <source>Open the data for this video first: without it there is nothing to draw.</source>
         <translation>Спершу відкрийте дані для цього відео: без них нічого малювати.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="1345"/>
+        <location filename="../src/mainwindow.cpp" line="1584"/>
         <source>%n piece(s) of the map under the gauges are still being fetched.</source>
         <translation>
             <numerusform>%n фрагмент карти під приладами ще завантажується.</numerusform>
@@ -4745,634 +6067,833 @@ Open them again from where they are now and save the project.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1346"/>
+        <location filename="../src/mainwindow.cpp" line="1585"/>
         <source>The heights of the terrain are still being fetched.</source>
         <translation>Висоти рельєфу ще завантажуються.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1347"/>
+        <location filename="../src/mainwindow.cpp" line="1586"/>
         <source>The weather of the ride is still being fetched.</source>
         <translation>Погода поїздки ще завантажується.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1349"/>
+        <location filename="../src/mainwindow.cpp" line="1588"/>
         <source>%1
 An export started now would be drawn without them. Export anyway?</source>
         <translation>%1
 Експорт, розпочатий зараз, буде намальовано без них. Усе одно експортувати?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1394"/>
+        <location filename="../src/mainwindow.cpp" line="1643"/>
         <source>Unsaved changes</source>
         <translation>Незбережені зміни</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1395"/>
+        <location filename="../src/mainwindow.cpp" line="1644"/>
         <source>The gauges or the synchronization were changed. Save the project?</source>
         <translation>Прилади або синхронізацію було змінено. Зберегти проєкт?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1444"/>
+        <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Place the gauges for the video&apos;s shape</source>
         <translation>Розставити індикатори під форму відео</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1480"/>
+        <location filename="../src/mainwindow.cpp" line="1729"/>
         <source>Add gauge</source>
         <translation>Додати прилад</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1495"/>
+        <location filename="../src/mainwindow.cpp" line="1744"/>
         <source>Apply template</source>
         <translation>Застосувати шаблон</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1502"/>
-        <location filename="../src/mainwindow.cpp" line="1521"/>
-        <location filename="../src/mainwindow.cpp" line="1545"/>
-        <location filename="../src/mainwindow.cpp" line="1558"/>
+        <location filename="../src/mainwindow.cpp" line="1751"/>
+        <location filename="../src/mainwindow.cpp" line="1770"/>
+        <location filename="../src/mainwindow.cpp" line="1794"/>
+        <location filename="../src/mainwindow.cpp" line="1807"/>
         <source>Save as template</source>
         <translation>Зберегти як шаблон</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1502"/>
+        <location filename="../src/mainwindow.cpp" line="1751"/>
         <source>There are no gauges on the video to save.</source>
         <translation>На відео немає приладів для збереження.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1534"/>
+        <location filename="../src/mainwindow.cpp" line="1783"/>
         <source>Name:</source>
         <translation>Назва:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1535"/>
+        <location filename="../src/mainwindow.cpp" line="1784"/>
         <source>Category:</source>
         <translation>Категорія:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1536"/>
+        <location filename="../src/mainwindow.cpp" line="1785"/>
         <source>The gauges on the video, where they are and their colors.
 It appears among the templates in the library.</source>
         <translation>Прилади на відео, їхнє розташування та кольори.
 Шаблон з&apos;явиться серед шаблонів у бібліотеці.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1545"/>
+        <location filename="../src/mainwindow.cpp" line="1794"/>
         <source>There is a template &quot;%1&quot; already. Replace it?</source>
         <translation>Шаблон &quot;%1&quot; уже існує. Замінити його?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1562"/>
+        <location filename="../src/mainwindow.cpp" line="1811"/>
         <source>Template &quot;%1&quot; saved to the library</source>
         <translation>Шаблон &quot;%1&quot; збережено до бібліотеки</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1574"/>
-        <location filename="../src/mainwindow.cpp" line="1847"/>
+        <location filename="../src/mainwindow.cpp" line="1823"/>
+        <location filename="../src/mainwindow.cpp" line="2239"/>
         <source>Remove gauge</source>
         <translation>Вилучити прилад</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1589"/>
+        <location filename="../src/mainwindow.cpp" line="1838"/>
         <source>Move gauge</source>
         <translation>Перемістити прилад</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1589"/>
+        <location filename="../src/mainwindow.cpp" line="1838"/>
         <source>Change a gauge&apos;s shape</source>
         <translation>Змінити форму індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1605"/>
-        <location filename="../src/mainwindow.cpp" line="1626"/>
+        <location filename="../src/mainwindow.cpp" line="1854"/>
+        <location filename="../src/mainwindow.cpp" line="1875"/>
         <source>Change what a gauge shows</source>
         <translation>Змінити показник приладу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1638"/>
+        <location filename="../src/mainwindow.cpp" line="1887"/>
         <source>Change a gauge&apos;s scale</source>
         <translation>Змінити шкалу індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1649"/>
+        <location filename="../src/mainwindow.cpp" line="1898"/>
         <source>Show the street map</source>
         <translation>Показати карту вулиць</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1649"/>
+        <location filename="../src/mainwindow.cpp" line="1898"/>
         <source>Hide the street map</source>
         <translation>Сховати карту вулиць</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1660"/>
+        <location filename="../src/mainwindow.cpp" line="1910"/>
+        <source>Widen the close-up with the speed</source>
+        <translation>Розширювати наближення зі швидкістю</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1911"/>
         <source>Show the route close up</source>
         <translation>Показати маршрут крупним планом</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1660"/>
+        <location filename="../src/mainwindow.cpp" line="1911"/>
         <source>Show the whole route</source>
         <translation>Показати весь маршрут</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1682"/>
+        <location filename="../src/mainwindow.cpp" line="1924"/>
+        <source>Close-up by speed</source>
+        <translation>Наближення за швидкістю</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1253"/>
+        <location filename="../src/mainwindow.cpp" line="1931"/>
+        <source> m</source>
+        <translation> m</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1956"/>
+        <source>The map shows less of the route when slow and more when fast, in proportion between the two speeds.</source>
+        <translation>Мапа показує менше маршруту, коли повільно, і більше, коли швидко, пропорційно між двома швидкостями.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1960"/>
+        <source>At this speed or slower:</source>
+        <translation>За цієї швидкості або повільніше:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1961"/>
+        <location filename="../src/mainwindow.cpp" line="1963"/>
+        <location filename="../src/mainwindow.cpp" line="1967"/>
+        <source>Shows across:</source>
+        <translation>Показує впоперек:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1962"/>
+        <source>At this speed or faster:</source>
+        <translation>За цієї швидкості або швидше:</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="1985"/>
+        <source>The second speed has to be above the first.</source>
+        <translation>Друга швидкість має бути більшою за першу.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2011"/>
         <source>Show</source>
         <translation>Показувати</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1697"/>
+        <location filename="../src/mainwindow.cpp" line="2043"/>
         <source>Street map</source>
         <translation>Карта вулиць</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1705"/>
+        <location filename="../src/mainwindow.cpp" line="2051"/>
+        <source>3D flyover</source>
+        <translation>3D-проліт</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2052"/>
+        <source>The land in 3D, seen from behind the rider; the close-up sets how much of it</source>
+        <translation>Місцевість у 3D, видима з-за спини райдера; наближення задає, скільки її видно</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2061"/>
+        <source>Show the route in 3D</source>
+        <translation>Показати маршрут у 3D</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2061"/>
+        <source>Show the route flat</source>
+        <translation>Показати маршрут пласким</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2083"/>
         <source>Map</source>
         <translation>Карта</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1729"/>
+        <location filename="../src/mainwindow.cpp" line="2107"/>
         <source>Choose a gauge&apos;s map</source>
         <translation>Вибрати карту індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1738"/>
+        <location filename="../src/mainwindow.cpp" line="1924"/>
+        <location filename="../src/mainwindow.cpp" line="2116"/>
         <source>Close-up</source>
         <translation>Крупний план</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1742"/>
+        <location filename="../src/mainwindow.cpp" line="2120"/>
         <source>Off: the whole route</source>
         <translation>Вимкнено: весь маршрут</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1742"/>
+        <location filename="../src/mainwindow.cpp" line="2120"/>
         <source>300 m</source>
         <translation>300 m</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1742"/>
+        <location filename="../src/mainwindow.cpp" line="2120"/>
         <source>600 m</source>
         <translation>600 m</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1743"/>
+        <location filename="../src/mainwindow.cpp" line="2121"/>
         <source>1 km</source>
         <translation>1 km</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1743"/>
+        <location filename="../src/mainwindow.cpp" line="2121"/>
         <source>2 km</source>
         <translation>2 km</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1743"/>
+        <location filename="../src/mainwindow.cpp" line="2121"/>
         <source>5 km</source>
         <translation>5 km</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1757"/>
+        <location filename="../src/mainwindow.cpp" line="2149"/>
         <source>The way ahead up</source>
         <translation>Напрямок руху вгору</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1758"/>
+        <location filename="../src/mainwindow.cpp" line="2150"/>
         <source>Turns the close-up so that the direction of travel points up; north is up otherwise</source>
         <translation>Повертає крупний план так, щоб напрямок руху був угорі; інакше вгорі північ</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1768"/>
+        <location filename="../src/mainwindow.cpp" line="2160"/>
         <source>Turn the map to the way ahead</source>
         <translation>Повернути карту за напрямком руху</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1768"/>
+        <location filename="../src/mainwindow.cpp" line="2160"/>
         <source>Turn the map north up</source>
         <translation>Повернути карту північчю вгору</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1773"/>
+        <location filename="../src/mainwindow.cpp" line="2165"/>
         <source>Units</source>
         <translation>Одиниці</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1707"/>
-        <location filename="../src/mainwindow.cpp" line="1776"/>
+        <location filename="../src/mainwindow.cpp" line="2085"/>
+        <location filename="../src/mainwindow.cpp" line="2168"/>
         <source>As in the settings</source>
         <translation>Як у налаштуваннях</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="296"/>
+        <location filename="../src/mainwindow.cpp" line="341"/>
         <source>Version %1 is available</source>
         <translation>Доступна версія %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="298"/>
+        <location filename="../src/mainwindow.cpp" line="343"/>
         <source>Update to version %1...</source>
         <translation>Оновити до версії %1...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="310"/>
-        <location filename="../src/mainwindow.cpp" line="319"/>
-        <location filename="../src/mainwindow.cpp" line="2852"/>
+        <location filename="../src/mainwindow.cpp" line="355"/>
+        <location filename="../src/mainwindow.cpp" line="364"/>
+        <location filename="../src/mainwindow.cpp" line="3354"/>
         <source>Check for updates</source>
         <translation>Перевірка оновлень</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="311"/>
+        <location filename="../src/mainwindow.cpp" line="356"/>
         <source>This is the latest version, %1.</source>
         <translation>Це найновіша версія, %1.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="319"/>
+        <location filename="../src/mainwindow.cpp" line="364"/>
         <source>Could not find out about newer versions: %1</source>
         <translation>Не вдалося дізнатися про новіші версії: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="324"/>
+        <location filename="../src/mainwindow.cpp" line="369"/>
         <source>What is new, and how to get it</source>
         <translation>Що нового і як це отримати</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="769"/>
+        <location filename="../src/mainwindow.cpp" line="869"/>
         <source>Recorded / terrain model</source>
         <translation>Записана / модель рельєфу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="770"/>
+        <location filename="../src/mainwindow.cpp" line="870"/>
         <source>Terrain model</source>
         <translation>Модель рельєфу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="792"/>
+        <location filename="../src/mainwindow.cpp" line="892"/>
         <source>Weather history</source>
         <translation>Архів погоди</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1776"/>
+        <location filename="../src/mainwindow.cpp" line="2027"/>
+        <location filename="../src/mainwindow.cpp" line="2037"/>
+        <source>Graph along the distance</source>
+        <translation>Графік уздовж відстані</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2028"/>
+        <source>Across the distance ridden, stops taking no room; otherwise across the time</source>
+        <translation>За пройденою відстанню, зупинки не займають місця; інакше за часом</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2037"/>
+        <source>Graph over the time</source>
+        <translation>Графік за часом</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2065"/>
+        <source>Ghost of the reference lap</source>
+        <translation>Привид еталонного кола</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2066"/>
+        <source>The rider of the reference lap too, faint, as far into their lap; not in 3D</source>
+        <translation>Ще й гонщик еталонного кола, блідо, на тій самій миті свого кола; не в 3D</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2076"/>
+        <source>Show the ghost of the reference lap</source>
+        <translation>Показати привид еталонного кола</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2076"/>
+        <source>Hide the ghost of the reference lap</source>
+        <translation>Сховати привид еталонного кола</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2079"/>
+        <source>3D flyover camera...</source>
+        <translation>Камера 3D-прольоту...</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2138"/>
+        <source>Custom: %1 m...</source>
+        <translation>Власне: %1 m...</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2138"/>
+        <source>Custom...</source>
+        <translation>Власне...</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2142"/>
+        <source>Dynamic, by speed...</source>
+        <translation>Динамічне, за швидкістю...</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2143"/>
+        <source>Closer when slow, wider when fast</source>
+        <translation>Ближче, коли повільно, ширше, коли швидко</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2168"/>
         <source>Metric (km/h, m, °C)</source>
         <translation>Метричні (km/h, m, °C)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1777"/>
+        <location filename="../src/mainwindow.cpp" line="2169"/>
         <source>Imperial (mph, ft, °F)</source>
         <translation>Імперські (mph, ft, °F)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1791"/>
+        <location filename="../src/mainwindow.cpp" line="2183"/>
         <source>Change a gauge&apos;s units</source>
         <translation>Змінити одиниці приладу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1796"/>
+        <location filename="../src/mainwindow.cpp" line="2188"/>
         <source>Keep the gauge&apos;s shape</source>
         <translation>Зберігати форму індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1799"/>
+        <location filename="../src/mainwindow.cpp" line="2191"/>
         <source>Off: handles on the right and bottom edges change only the width or the height. Round parts become oval.</source>
         <translation>Вимкнено: маркери на правому й нижньому краях змінюють лише ширину або висоту. Круглі частини стають овальними.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1810"/>
+        <location filename="../src/mainwindow.cpp" line="2202"/>
         <source>Keep a gauge&apos;s shape</source>
         <translation>Зберегти форму індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1810"/>
+        <location filename="../src/mainwindow.cpp" line="2202"/>
         <source>Free a gauge&apos;s shape</source>
         <translation>Звільнити форму індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1814"/>
+        <location filename="../src/mainwindow.cpp" line="2206"/>
         <source>Remove</source>
         <translation>Вилучити</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1825"/>
+        <location filename="../src/mainwindow.cpp" line="2217"/>
         <source>Text and numbers</source>
         <translation>Текст і цифри</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1825"/>
+        <location filename="../src/mainwindow.cpp" line="2217"/>
         <source>Text</source>
         <translation>Текст</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1826"/>
+        <location filename="../src/mainwindow.cpp" line="2218"/>
         <source>Background</source>
         <translation>Тло</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1826"/>
+        <location filename="../src/mainwindow.cpp" line="2218"/>
         <source>Plates behind the gauges</source>
         <translation>Підкладки під приладами</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1828"/>
+        <location filename="../src/mainwindow.cpp" line="2220"/>
         <source>Accent</source>
         <translation>Акцент</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1840"/>
+        <location filename="../src/mainwindow.cpp" line="2232"/>
         <source>The measurement the selected gauge shows</source>
         <translation>Показник, який відображає вибраний прилад</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1861"/>
+        <location filename="../src/mainwindow.cpp" line="2253"/>
         <source>From the data</source>
         <translation>За даними</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1862"/>
+        <location filename="../src/mainwindow.cpp" line="2254"/>
         <source>Where the gauge&apos;s scale ends, in its units. From the data: a round number above the highest value of the recording.</source>
         <translation>Де закінчується шкала індикатора, в його одиницях. За даними: кругле число, більше за найбільше значення запису.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1868"/>
+        <location filename="../src/mainwindow.cpp" line="2260"/>
         <source>Scale up to:</source>
         <translation>Шкала до:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1883"/>
+        <location filename="../src/mainwindow.cpp" line="2275"/>
         <source>The letters and numbers of the selected gauge, larger or smaller than it was made with</source>
         <translation>Літери й цифри вибраного індикатора, більші чи менші, ніж їх зроблено</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1886"/>
+        <location filename="../src/mainwindow.cpp" line="2278"/>
         <source>Change a gauge&apos;s text size</source>
         <translation>Змінити розмір тексту індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1893"/>
+        <location filename="../src/mainwindow.cpp" line="2285"/>
         <source>How much of the selected gauge shows over the video; 100 %: all of it</source>
         <translation>Наскільки вибраний індикатор видно поверх відео; 100 %: повністю</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1896"/>
+        <location filename="../src/mainwindow.cpp" line="2288"/>
         <source>Change a gauge&apos;s opacity</source>
         <translation>Змінити непрозорість індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1898"/>
+        <location filename="../src/mainwindow.cpp" line="2290"/>
         <source>Own colors and font</source>
         <translation>Власні кольори й шрифт</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1899"/>
+        <location filename="../src/mainwindow.cpp" line="2291"/>
         <source>On: the colors and the font below are this gauge&apos;s alone. Off: it looks like all the others.</source>
         <translation>Увімкнено: кольори й шрифт нижче належать лише цьому індикатору. Вимкнено: він виглядає як усі інші.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1904"/>
+        <location filename="../src/mainwindow.cpp" line="2296"/>
         <source>Give a gauge its own look</source>
         <translation>Дати індикатору власний вигляд</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1904"/>
+        <location filename="../src/mainwindow.cpp" line="2296"/>
         <source>Give a gauge the common look</source>
         <translation>Дати індикатору спільний вигляд</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1910"/>
+        <location filename="../src/mainwindow.cpp" line="2302"/>
         <source>Text size:</source>
         <translation>Розмір тексту:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1911"/>
+        <location filename="../src/mainwindow.cpp" line="2303"/>
         <source>Opacity:</source>
         <translation>Непрозорість:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1959"/>
+        <location filename="../src/mainwindow.cpp" line="2351"/>
         <source>Default</source>
         <comment>font weight</comment>
         <translation>Типова</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1987"/>
+        <location filename="../src/mainwindow.cpp" line="2379"/>
         <source>Type to find a font</source>
         <translation>Введіть, щоб знайти шрифт</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2051"/>
+        <location filename="../src/mainwindow.cpp" line="2443"/>
         <source>Change gauge colors</source>
         <translation>Змінити кольори приладів</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2106"/>
+        <location filename="../src/mainwindow.cpp" line="2498"/>
         <source>What the part of the gauge made for %1 shows</source>
         <translation>Що показує частина індикатора, зроблена для &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2135"/>
+        <location filename="../src/mainwindow.cpp" line="2527"/>
         <source>This gauge</source>
         <translation>Цей індикатор</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2136"/>
+        <location filename="../src/mainwindow.cpp" line="2528"/>
         <source>Colors and font of the selected gauge alone</source>
         <translation>Кольори й шрифт лише вибраного індикатора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2267"/>
-        <location filename="../src/mainwindow.cpp" line="2327"/>
+        <location filename="../src/mainwindow.cpp" line="2667"/>
+        <location filename="../src/mainwindow.cpp" line="2755"/>
         <source>Video: %1</source>
         <translation>Відео: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2853"/>
+        <location filename="../src/mainwindow.cpp" line="2749"/>
+        <source>Video: none, the gauges over %1 (%2 x %3, %4 fps)</source>
+        <translation>Відео: немає, прилади на %1 (%2 x %3, %4 fps)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2750"/>
+        <source>nothing</source>
+        <translation>нічому</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2957"/>
+        <source>The rider did not move there: no road to mark.</source>
+        <translation>Там гонщик не рухався: немає дороги, щоб позначити.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3005"/>
+        <source>The video does not show that part of the data.</source>
+        <translation>Відео не показує цієї частини даних.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3008"/>
+        <source>Cut the video</source>
+        <translation>Вирізати відео</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3020"/>
+        <location filename="../src/mainwindow.cpp" line="3023"/>
+        <source>GPX track (*.gpx)</source>
+        <translation>Трек GPX (*.gpx)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3021"/>
+        <location filename="../src/mainwindow.cpp" line="3040"/>
+        <source>Save data</source>
+        <translation>Зберегти дані</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3023"/>
+        <source>CSV, every channel (*.csv)</source>
+        <translation>CSV, усі канали (*.csv)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3040"/>
+        <source>Could not save %1: %2</source>
+        <translation>Не вдалося зберегти %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3043"/>
+        <source>Saved %1</source>
+        <translation>Збережено %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3355"/>
         <source>This copy was not built for a release (it is a development build or a distribution&apos;s package), so it cannot tell how new it is. The releases are &lt;a href=&quot;%1&quot;&gt;here&lt;/a&gt;.</source>
         <translation>Цю копію зібрано не для випуску (це збірка для розробки або пакет дистрибутива), тож вона не може сказати, наскільки вона нова. Випуски - &lt;a href=&quot;%1&quot;&gt;тут&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2872"/>
+        <location filename="../src/mainwindow.cpp" line="3374"/>
         <source>Version %1</source>
         <translation>Версія %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2878"/>
+        <location filename="../src/mainwindow.cpp" line="3380"/>
         <source>Version %1 of %2 is out, made on %3. This one is %4, of %5.</source>
         <translation>Вийшла версія %1 програми %2, зібрана %3. Ця - %4, від %5.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2886"/>
+        <location filename="../src/mainwindow.cpp" line="3388"/>
         <source>No notes came with it.</source>
         <translation>Опису змін немає.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2892"/>
+        <location filename="../src/mainwindow.cpp" line="3394"/>
         <source>Update now</source>
         <translation>Оновити зараз</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2901"/>
+        <location filename="../src/mainwindow.cpp" line="3403"/>
         <source>Open the release page</source>
         <translation>Відкрити сторінку випуску</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2906"/>
+        <location filename="../src/mainwindow.cpp" line="3408"/>
         <source>Skip this version</source>
         <translation>Пропустити цю версію</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2907"/>
+        <location filename="../src/mainwindow.cpp" line="3409"/>
         <source>Later</source>
         <translation>Пізніше</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2938"/>
+        <location filename="../src/mainwindow.cpp" line="3440"/>
+        <location filename="../src/mainwindow.cpp" line="3455"/>
         <source>Update</source>
         <translation>Оновлення</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2938"/>
+        <location filename="../src/mainwindow.cpp" line="3440"/>
         <source>Version %1 is in place. Restart now to use it?</source>
         <translation>Версію %1 встановлено. Перезапустити зараз, щоб нею користуватися?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2941"/>
+        <location filename="../src/mainwindow.cpp" line="3443"/>
         <source>Version %1 starts the next time the program does.</source>
         <translation>Версія %1 запуститься наступного разу, коли запуститься програма.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2955"/>
+        <location filename="../src/mainwindow.cpp" line="3455"/>
+        <source>Could not start %1. Start it by hand, or take the new version from the release page.</source>
+        <translation>Не вдалося запустити %1. Запустіть його вручну або завантажте нову версію зі сторінки випуску.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3498"/>
+        <source>Change the gauges in the simplified interface</source>
+        <translation>Змінити прилади в спрощеному інтерфейсі</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3499"/>
+        <source>Change the music in the simplified interface</source>
+        <translation>Змінити музику в спрощеному інтерфейсі</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3500"/>
+        <source>Change the laps in the simplified interface</source>
+        <translation>Змінити кола в спрощеному інтерфейсі</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3518"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;Version %2&lt;br&gt;&lt;br&gt;Telemetry overlays for action camera video.&lt;br&gt;&lt;br&gt;Author: coozoo&lt;br&gt;&lt;a href=&quot;%3&quot;&gt;%3&lt;/a&gt;&lt;br&gt;Licensed under the GNU GPL v3.&lt;br&gt;&lt;br&gt;&lt;img src=&quot;:/images/icons/flag-ukraine.svg&quot; width=&quot;24&quot; height=&quot;16&quot;&gt; &lt;a href=&quot;%4&quot;&gt;Support Ukraine&lt;/a&gt; in its fight for independence against the empire.</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;Версія %2&lt;br&gt;&lt;br&gt;Накладання телеметрії на відео з екшн-камер.&lt;br&gt;&lt;br&gt;Автор: coozoo&lt;br&gt;&lt;a href=&quot;%3&quot;&gt;%3&lt;/a&gt;&lt;br&gt;Ліцензія GNU GPL v3.&lt;br&gt;&lt;br&gt;&lt;img src=&quot;:/images/icons/flag-ukraine.svg&quot; width=&quot;24&quot; height=&quot;16&quot;&gt; &lt;a href=&quot;%4&quot;&gt;Підтримайте Україну&lt;/a&gt; у боротьбі за незалежність проти імперії.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1256"/>
-        <location filename="../src/mainwindow.cpp" line="2278"/>
+        <location filename="../src/mainwindow.cpp" line="1497"/>
+        <location filename="../src/mainwindow.cpp" line="2678"/>
+        <location filename="../src/mainwindow.cpp" line="3510"/>
         <source>Set by hand.</source>
         <translation>Задано вручну.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="374"/>
+        <location filename="../src/mainwindow.cpp" line="419"/>
         <source>Music: %1</source>
         <translation>Музика: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="558"/>
+        <location filename="../src/mainwindow.cpp" line="603"/>
         <source>Not opened, not something this program reads: %1</source>
         <translation>Не відкрито, ця програма таке не читає: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1938"/>
+        <location filename="../src/mainwindow.cpp" line="2330"/>
         <source>%1 (comes with the program)</source>
         <translation>%1 (постачається з програмою)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1960"/>
+        <location filename="../src/mainwindow.cpp" line="2352"/>
         <source>Light</source>
         <translation>Легка</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1961"/>
+        <location filename="../src/mainwindow.cpp" line="2353"/>
         <source>Regular</source>
         <translation>Звичайна</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1962"/>
+        <location filename="../src/mainwindow.cpp" line="2354"/>
         <source>Medium</source>
         <translation>Середня</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1963"/>
+        <location filename="../src/mainwindow.cpp" line="2355"/>
         <source>Semibold</source>
         <translation>Напівжирна</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1964"/>
+        <location filename="../src/mainwindow.cpp" line="2356"/>
         <source>Bold</source>
         <translation>Жирна</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1967"/>
+        <location filename="../src/mainwindow.cpp" line="2359"/>
         <source>Imported gauges often name a font (Arial...); with this they use the one chosen here too</source>
         <translation>Імпортовані прилади часто задають свій шрифт (Arial...); з цим вони теж використовують вибраний тут</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1973"/>
+        <location filename="../src/mainwindow.cpp" line="2365"/>
         <source>Change gauge font</source>
         <translation>Змінити шрифт приладів</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2006"/>
+        <location filename="../src/mainwindow.cpp" line="2398"/>
         <source>Font:</source>
         <translation>Шрифт:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2007"/>
+        <location filename="../src/mainwindow.cpp" line="2399"/>
         <source>Weight:</source>
         <translation>Насиченість:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2290"/>
+        <location filename="../src/mainwindow.cpp" line="2690"/>
         <source>The data comes from this video: nothing to synchronize.</source>
         <translation>Дані взято з цього відео: синхронізувати нічого.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2303"/>
+        <location filename="../src/mainwindow.cpp" line="2701"/>
         <source>Not synchronized: %1 Set the offset by hand.</source>
         <translation>Не синхронізовано: %1 Задайте зсув вручну.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2327"/>
-        <location filename="../src/mainwindow.cpp" line="2331"/>
+        <location filename="../src/mainwindow.cpp" line="2755"/>
+        <location filename="../src/mainwindow.cpp" line="2760"/>
         <source>none</source>
         <translation>немає</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2331"/>
-        <location filename="../src/mainwindow.cpp" line="2335"/>
+        <location filename="../src/mainwindow.cpp" line="2760"/>
+        <location filename="../src/mainwindow.cpp" line="2764"/>
         <source>Data: %1</source>
         <translation>Дані: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2338"/>
+        <location filename="../src/mainwindow.cpp" line="2767"/>
         <source>  and %1, shifted by %2 s</source>
         <translation>  і %1, зсув %2 s</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2344"/>
+        <location filename="../src/mainwindow.cpp" line="2773"/>
         <source>Start: %1 UTC</source>
         <translation>Початок: %1 UTC</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2346"/>
+        <location filename="../src/mainwindow.cpp" line="2775"/>
         <source>Duration: %1</source>
         <translation>Тривалість: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2347"/>
+        <location filename="../src/mainwindow.cpp" line="2776"/>
         <source>Laps: %1, pauses: %2</source>
         <translation>Кіл: %1, пауз: %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2350"/>
+        <location filename="../src/mainwindow.cpp" line="2779"/>
         <source>Fetching the heights of the terrain...</source>
         <translation>Завантаження висот рельєфу...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2354"/>
+        <location filename="../src/mainwindow.cpp" line="2783"/>
         <source>Fetching the weather of the ride...</source>
         <translation>Завантаження погоди поїздки...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2358"/>
+        <location filename="../src/mainwindow.cpp" line="2787"/>
         <source>Weather: %1</source>
         <translation>Погода: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2363"/>
+        <location filename="../src/mainwindow.cpp" line="2792"/>
         <source>Warnings:</source>
         <translation>Попередження:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2389"/>
+        <location filename="../src/mainwindow.cpp" line="2818"/>
         <source>Not recorded: worked out from the other measurements</source>
         <translation>Не записано: обчислено з інших вимірів</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="2382"/>
+        <location filename="../src/mainwindow.cpp" line="2811"/>
         <source>%1: %n samples</source>
         <translation>
             <numerusform>%1: %n відлік</numerusform>
@@ -5381,99 +6902,99 @@ It appears among the templates in the library.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2449"/>
+        <location filename="../src/mainwindow.cpp" line="2879"/>
         <source>Click on the route to place the start/finish line.</source>
         <translation>Клацніть на маршруті, щоб поставити лінію старту/фінішу.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2442"/>
+        <location filename="../src/mainwindow.cpp" line="2872"/>
         <source>The direction of travel is not known there.</source>
         <translation>Напрямок руху там невідомий.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1828"/>
+        <location filename="../src/mainwindow.cpp" line="2220"/>
         <source>Needles, bars and highlights</source>
         <translation>Стрілки, смуги і виділення</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1830"/>
+        <location filename="../src/mainwindow.cpp" line="2222"/>
         <source>2nd accent</source>
         <translation>2-й акцент</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1830"/>
+        <location filename="../src/mainwindow.cpp" line="2222"/>
         <source>Scales, units and labels</source>
         <translation>Шкали, одиниці і підписи</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1872"/>
+        <location filename="../src/mainwindow.cpp" line="2264"/>
         <source>Gauge data:</source>
         <translation>Дані приладу:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1914"/>
-        <location filename="../src/mainwindow.cpp" line="2135"/>
+        <location filename="../src/mainwindow.cpp" line="2306"/>
+        <location filename="../src/mainwindow.cpp" line="2527"/>
         <source>All gauges</source>
         <translation>Усі прилади</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2137"/>
+        <location filename="../src/mainwindow.cpp" line="2529"/>
         <source>Colors and font of every gauge on the video</source>
         <translation>Кольори і шрифт кожного приладу на відео</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1936"/>
-        <location filename="../src/mainwindow.cpp" line="1955"/>
+        <location filename="../src/mainwindow.cpp" line="2328"/>
+        <location filename="../src/mainwindow.cpp" line="2347"/>
         <source>The font of the gauges&apos; texts; Default: as each gauge is designed</source>
         <translation>Шрифт текстів приладів; &quot;Типовий&quot;: як задумано в кожному приладі</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1937"/>
+        <location filename="../src/mainwindow.cpp" line="2329"/>
         <source>Default</source>
         <translation>Типовий</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1965"/>
+        <location filename="../src/mainwindow.cpp" line="2357"/>
         <source>One weight for every text; Default keeps each gauge&apos;s bold values and lighter labels</source>
         <translation>Одна насиченість для всіх текстів; &quot;Типова&quot; лишає жирні значення і легші підписи кожного приладу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="1966"/>
+        <location filename="../src/mainwindow.cpp" line="2358"/>
         <source>Override own fonts</source>
         <translation>Замінити власні шрифти</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2452"/>
+        <location filename="../src/mainwindow.cpp" line="2882"/>
         <source>Place start/finish line</source>
         <translation>Поставити лінію старту/фінішу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2458"/>
+        <location filename="../src/mainwindow.cpp" line="2888"/>
         <source>Click on the route to place the sector line.</source>
         <translation>Клацніть на маршруті, щоб поставити лінію сектора.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2461"/>
+        <location filename="../src/mainwindow.cpp" line="2891"/>
         <source>Add sector line</source>
         <translation>Додати лінію сектора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2507"/>
+        <location filename="../src/mainwindow.cpp" line="2937"/>
         <source>Click on the route to mark a surface.</source>
         <translation>Клацніть на маршруті, щоб позначити покриття.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2521"/>
+        <location filename="../src/mainwindow.cpp" line="2962"/>
         <source>Mark surface</source>
         <translation>Позначити покриття</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2705"/>
+        <location filename="../src/mainwindow.cpp" line="3195"/>
         <source>Change the data sources</source>
         <translation>Змінити джерела даних</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2954"/>
+        <location filename="../src/mainwindow.cpp" line="3517"/>
         <source>About</source>
         <translation>Про програму</translation>
     </message>
@@ -5481,35 +7002,35 @@ It appears among the templates in the library.</source>
 <context>
     <name>MediaProbe</name>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="138"/>
-        <location filename="../src/core/video/libav.cpp" line="150"/>
+        <location filename="../src/core/video/libav.cpp" line="171"/>
+        <location filename="../src/core/video/libav.cpp" line="183"/>
         <source>The video cannot be read (%1): %2</source>
         <translation>Відео не вдається прочитати (%1): %2</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="202"/>
-        <location filename="../src/core/video/mediainfo.cpp" line="103"/>
+        <location filename="../src/core/video/libav.cpp" line="246"/>
+        <location filename="../src/core/video/mediainfo.cpp" line="109"/>
         <source>The file has no video.</source>
         <translation>Файл не містить відео.</translation>
     </message>
     <message>
-        <location filename="../src/core/video/libav.cpp" line="216"/>
-        <location filename="../src/core/video/mediainfo.cpp" line="118"/>
+        <location filename="../src/core/video/libav.cpp" line="260"/>
+        <location filename="../src/core/video/mediainfo.cpp" line="124"/>
         <source>The size or the frame rate of the video could not be read.</source>
         <translation>Не вдалося прочитати розмір або частоту кадрів відео.</translation>
     </message>
     <message>
-        <location filename="../src/core/video/mediainfo.cpp" line="177"/>
+        <location filename="../src/core/video/mediainfo.cpp" line="183"/>
         <source>ffprobe took too long to read %1. Is it on a slow drive, or damaged?</source>
         <translation>ffprobe читав %1 надто довго. Можливо, файл на повільному диску або пошкоджений?</translation>
     </message>
     <message>
-        <location filename="../src/core/video/mediainfo.cpp" line="186"/>
+        <location filename="../src/core/video/mediainfo.cpp" line="192"/>
         <source>ffprobe could not be started (%1). It is installed together with ffmpeg; its location can be set in the settings.</source>
         <translation>Не вдалося запустити ffprobe (%1). Його встановлюють разом із ffmpeg; розташування можна вказати в налаштуваннях.</translation>
     </message>
     <message>
-        <location filename="../src/core/video/mediainfo.cpp" line="195"/>
+        <location filename="../src/core/video/mediainfo.cpp" line="201"/>
         <source>ffprobe cannot read the video: %1</source>
         <translation>ffprobe не може прочитати відео: %1</translation>
     </message>
@@ -5735,6 +7256,59 @@ It appears among the templates in the library.</source>
     </message>
 </context>
 <context>
+    <name>MusicSheet</name>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="17"/>
+        <source>Choose music</source>
+        <translation>Виберіть музику</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="18"/>
+        <source>Music (*.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav)</source>
+        <translation>Музика (*.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="18"/>
+        <source>All files (*)</source>
+        <translation>Усі файли (*)</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="28"/>
+        <source>Music</source>
+        <translation>Музика</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="48"/>
+        <source>Remove</source>
+        <translation>Вилучити</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="59"/>
+        <source>No music: the video keeps its own sound.</source>
+        <translation>Без музики: у відео лишається власний звук.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="59"/>
+        <source>No music: the export is silent.</source>
+        <translation>Без музики: експорт буде без звуку.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="67"/>
+        <source>Add music</source>
+        <translation>Додати музику</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="70"/>
+        <source>The video&apos;s sound: %1 %</source>
+        <translation>Звук відео: %1 %</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/MusicSheet.qml" line="82"/>
+        <source>The music: %1 %</source>
+        <translation>Музика: %1 %</translation>
+    </message>
+</context>
+<context>
     <name>NmeaImporter</name>
     <message>
         <location filename="../src/core/telemetry/nmeaimporter.cpp" line="120"/>
@@ -5759,27 +7333,27 @@ It appears among the templates in the library.</source>
 <context>
     <name>ProjectFile</name>
     <message>
-        <location filename="../src/core/project/project.cpp" line="221"/>
+        <location filename="../src/core/project/project.cpp" line="252"/>
         <source>This is not a project file: %1</source>
         <translation>Це не файл проєкту: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/project/project.cpp" line="226"/>
+        <location filename="../src/core/project/project.cpp" line="257"/>
         <source>This is not a Race Track Visualizer project file.</source>
         <translation>Це не файл проєкту Race Track Visualizer.</translation>
     </message>
     <message>
-        <location filename="../src/core/project/project.cpp" line="230"/>
+        <location filename="../src/core/project/project.cpp" line="261"/>
         <source>The project was saved by a newer version of the program (file version %1).</source>
         <translation>Проєкт збережено новішою версією програми (версія файлу %1).</translation>
     </message>
     <message>
-        <location filename="../src/core/project/project.cpp" line="380"/>
+        <location filename="../src/core/project/project.cpp" line="425"/>
         <source>Cannot write %1: %2</source>
         <translation>Не вдалося записати %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/project/project.cpp" line="394"/>
+        <location filename="../src/core/project/project.cpp" line="452"/>
         <source>Cannot open %1: %2</source>
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
@@ -5793,10 +7367,128 @@ It appears among the templates in the library.</source>
     </message>
 </context>
 <context>
+    <name>RiderSheet</name>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="15"/>
+        <source>Road, fast</source>
+        <translation>Шосейні, швидкі</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="16"/>
+        <source>Road, typical</source>
+        <translation>Шосейні, звичайні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="17"/>
+        <source>Road, slow</source>
+        <translation>Шосейні, повільні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="18"/>
+        <source>Gravel, fast</source>
+        <translation>Гравійні, швидкі</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="19"/>
+        <source>Gravel, typical</source>
+        <translation>Гравійні, звичайні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="20"/>
+        <source>Gravel, slow</source>
+        <translation>Гравійні, повільні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="21"/>
+        <source>Mountain bike, fast</source>
+        <translation>Гірські, швидкі</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="22"/>
+        <source>Mountain bike, typical</source>
+        <translation>Гірські, звичайні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="23"/>
+        <source>Mountain bike, slow</source>
+        <translation>Гірські, повільні</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="26"/>
+        <source>Road bike, hands on the tops</source>
+        <translation>Шосейний, руки зверху на кермі</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="27"/>
+        <source>Road bike, hands on the hoods</source>
+        <translation>Шосейний, руки на гальмівних ручках</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="28"/>
+        <source>Road bike, in the drops</source>
+        <translation>Шосейний, нижній хват</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="29"/>
+        <source>On aero bars</source>
+        <translation>На лежаку</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="30"/>
+        <source>Upright: mountain or city bike</source>
+        <translation>Прямо: гірський або міський велосипед</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="34"/>
+        <source>My own value</source>
+        <translation>Власне значення</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="55"/>
+        <source>Rider and power</source>
+        <translation>Райдер і потужність</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="63"/>
+        <source>For rides without a power meter: the power is worked out from the speed, the climb and who rides what. With the weather on, the wind is counted too.</source>
+        <translation>Для поїздок без вимірювача потужності: потужність обчислюється зі швидкості, підйому та того, хто на чому їде. З увімкненою погодою враховується й вітер.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="67"/>
+        <source>Estimate the power</source>
+        <translation>Оцінювати потужність</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="72"/>
+        <source>Rider&apos;s weight, kg</source>
+        <translation>Вага райдера, kg</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="82"/>
+        <source>Rider&apos;s height, cm</source>
+        <translation>Зріст райдера, cm</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="92"/>
+        <source>Bike&apos;s weight, kg</source>
+        <translation>Вага велосипеда, kg</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="103"/>
+        <source>Tires</source>
+        <translation>Шини</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/RiderSheet.qml" line="115"/>
+        <source>Riding position</source>
+        <translation>Посадка</translation>
+    </message>
+</context>
+<context>
     <name>SettingsDialog</name>
     <message>
         <location filename="../src/settingsdialog.cpp" line="65"/>
-        <location filename="../src/settingsdialog.cpp" line="972"/>
+        <location filename="../src/settingsdialog.cpp" line="965"/>
         <source>Settings</source>
         <translation>Налаштування</translation>
     </message>
@@ -5873,11 +7565,6 @@ It appears among the templates in the library.</source>
         <translation>Немає</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="178"/>
-        <source>How many of the videos, data files and projects opened lately the File menu lists</source>
-        <translation>Скільки нещодавно відкритих відео, файлів даних і проєктів показує меню &quot;Файл&quot;</translation>
-    </message>
-    <message>
         <location filename="../src/settingsdialog.cpp" line="181"/>
         <source>Style:</source>
         <translation>Стиль:</translation>
@@ -5888,658 +7575,837 @@ It appears among the templates in the library.</source>
         <translation>Кольори:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="183"/>
-        <source>Light and dark colors look right with the Fusion style; other styles may follow them only in part.</source>
-        <translation>Світлі й темні кольори коректно виглядають зі стилем Fusion; інші стилі можуть дотримуватися їх лише частково.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="185"/>
+        <location filename="../src/settingsdialog.cpp" line="184"/>
         <source>Language:</source>
         <translation>Мова:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="186"/>
+        <location filename="../src/settingsdialog.cpp" line="185"/>
         <source>The language changes after a restart.</source>
         <translation>Мова зміниться після перезапуску.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="188"/>
+        <location filename="../src/settingsdialog.cpp" line="187"/>
         <source>Recent files:</source>
         <translation>Останні файли:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="189"/>
+        <location filename="../src/settingsdialog.cpp" line="188"/>
         <source>Look for a newer version once a day</source>
         <translation>Шукати новішу версію раз на день</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="190"/>
-        <source>Asks the project&apos;s page on GitHub, quietly; a newer version is shown in the status bar, nothing pops up. Help &gt; Check for updates asks at once.</source>
-        <translation>Тихо запитує сторінку проєкту на GitHub; новіша версія з’являється в рядку стану, нічого не вискакує. Довідка &gt; Перевірити оновлення запитує одразу.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="200"/>
+        <location filename="../src/settingsdialog.cpp" line="199"/>
         <source>Decode video on the graphics card when possible</source>
         <translation>Декодувати відео на відеокарті, коли це можливо</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="201"/>
+        <location filename="../src/settingsdialog.cpp" line="200"/>
         <source>Uses far less processor time. Turn it off if the picture is wrong or missing.</source>
         <translation>Значно менше навантажує процесор. Вимкніть, якщо зображення спотворене або відсутнє.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="204"/>
+        <location filename="../src/settingsdialog.cpp" line="203"/>
         <source>Automatic</source>
         <translation>Автоматично</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="209"/>
+        <location filename="../src/settingsdialog.cpp" line="208"/>
         <source>Which decoder is tried first. The others are still used if it is not available.</source>
         <translation>Який декодер пробувати першим. Якщо він недоступний, буде використано інші.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="215"/>
+        <location filename="../src/settingsdialog.cpp" line="214"/>
         <source>Preferred decoder:</source>
         <translation>Бажаний декодер:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="220"/>
+        <location filename="../src/settingsdialog.cpp" line="219"/>
         <source>Decoding changes after a restart.</source>
         <translation>Декодування зміниться після перезапуску.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="223"/>
-        <source>These settings are overridden now: the environment variable QT_FFMPEG_DECODING_HW_DEVICE_TYPES is set.</source>
-        <translation>Зараз ці налаштування перевизначено: задано змінну середовища QT_FFMPEG_DECODING_HW_DEVICE_TYPES.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="234"/>
+        <location filename="../src/settingsdialog.cpp" line="232"/>
         <source>Kilometers per hour (km/h)</source>
         <translation>Кілометри за годину (km/h)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="235"/>
+        <location filename="../src/settingsdialog.cpp" line="233"/>
         <source>Miles per hour (mph)</source>
         <translation>Милі за годину (mph)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="238"/>
+        <location filename="../src/settingsdialog.cpp" line="236"/>
         <source>Metric (m, km)</source>
         <translation>Метрична (m, km)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="239"/>
+        <location filename="../src/settingsdialog.cpp" line="237"/>
         <source>Imperial (ft, mi)</source>
         <translation>Імперська (ft, mi)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="242"/>
+        <location filename="../src/settingsdialog.cpp" line="240"/>
         <source>Celsius (°C)</source>
         <translation>Цельсій (°C)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="243"/>
+        <location filename="../src/settingsdialog.cpp" line="241"/>
         <source>Fahrenheit (°F)</source>
         <translation>Фаренгейт (°F)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="246"/>
+        <location filename="../src/settingsdialog.cpp" line="244"/>
         <source>Speed:</source>
         <translation>Швидкість:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="247"/>
+        <location filename="../src/settingsdialog.cpp" line="245"/>
         <source>Distance and elevation:</source>
         <translation>Відстань і висота:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="248"/>
+        <location filename="../src/settingsdialog.cpp" line="246"/>
         <source>Temperature:</source>
         <translation>Температура:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="249"/>
+        <location filename="../src/settingsdialog.cpp" line="247"/>
         <source>Used in the data tables and by the built-in gauges.</source>
         <translation>Використовується в таблицях даних і вбудованих приладах.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="258"/>
+        <location filename="../src/settingsdialog.cpp" line="256"/>
         <source>Found automatically</source>
         <translation>Знаходиться автоматично</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="260"/>
-        <location filename="../src/settingsdialog.cpp" line="282"/>
+        <location filename="../src/settingsdialog.cpp" line="258"/>
+        <location filename="../src/settingsdialog.cpp" line="280"/>
         <source>Browse...</source>
         <translation>Огляд...</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="263"/>
+        <location filename="../src/settingsdialog.cpp" line="261"/>
         <source>Locate ffmpeg</source>
         <translation>Вказати ffmpeg</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="270"/>
+        <location filename="../src/settingsdialog.cpp" line="268"/>
         <source>Check</source>
         <translation>Перевірити</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="280"/>
+        <location filename="../src/settingsdialog.cpp" line="278"/>
         <source>Next to the source video</source>
         <translation>Поруч із вихідним відео</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="285"/>
+        <location filename="../src/settingsdialog.cpp" line="283"/>
         <source>Folder for exported videos</source>
         <translation>Тека для експортованих відео</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="298"/>
+        <location filename="../src/settingsdialog.cpp" line="296"/>
         <source>Built in (%1)</source>
         <translation>Вбудований (%1)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="300"/>
+        <location filename="../src/settingsdialog.cpp" line="298"/>
         <source>ffmpeg program</source>
         <translation>Програма ffmpeg</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="304"/>
+        <location filename="../src/settingsdialog.cpp" line="302"/>
         <source>Video engine:</source>
         <translation>Відеорушій:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="306"/>
+        <location filename="../src/settingsdialog.cpp" line="304"/>
         <source>The built-in engine needs no ffmpeg program. The program is used when chosen here, or when the built-in engine has no encoder that works.</source>
         <translation>Вбудованому рушію не потрібна програма ffmpeg. Програма використовується, коли її вибрано тут або коли вбудований рушій не має робочого кодувальника.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="308"/>
+        <location filename="../src/settingsdialog.cpp" line="306"/>
         <source>This build has no engine of its own: it exports with the ffmpeg program.</source>
         <translation>Ця збірка не має власного рушія: експортує програмою ffmpeg.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="309"/>
+        <location filename="../src/settingsdialog.cpp" line="307"/>
         <source>ffmpeg program:</source>
         <translation>Програма ffmpeg:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="311"/>
+        <location filename="../src/settingsdialog.cpp" line="309"/>
         <source>Save videos to:</source>
         <translation>Зберігати відео до:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="312"/>
-        <source>Encoder, quality and size are chosen in the export window and remembered from the last export.</source>
-        <translation>Кодувальник, якість і розмір вибирають у вікні експорту; вони запам’ятовуються з останнього експорту.</translation>
+        <location filename="../src/settingsdialog.cpp" line="310"/>
+        <source>Draw on all processor cores</source>
+        <translation>Малювати на всіх ядрах процесора</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="319"/>
+        <location filename="../src/settingsdialog.cpp" line="312"/>
+        <source>An export draws its frames on half of the cores unless chosen here: a little slower, and the computer stays usable meanwhile.</source>
+        <translation>Експорт малює кадри на половині ядер, якщо тут не вибрано інше: трохи повільніше, зате комп&apos;ютером можна користуватися.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="321"/>
         <source>Download street maps for gauges that show one</source>
         <translation>Завантажувати карти вулиць для приладів, які їх показують</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="763"/>
+        <location filename="../src/settingsdialog.cpp" line="613"/>
+        <source>Surfaces a stretch of a ride can be marked as (Laps panel, &quot;Mark surface&quot;). The number is how much harder tires roll there than on asphalt. Stretches already marked keep their number.</source>
+        <translation>Покриття, якими можна позначити відрізок поїздки (панель кіл, &quot;Позначити покриття&quot;). Число показує, наскільки важче там котяться шини, ніж по асфальту. Уже позначені відрізки зберігають своє число.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="643"/>
+        <source>Fetch each ride&apos;s wind and air from weather history</source>
+        <translation>Брати вітер і повітря кожної поїздки з архіву погоди</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="644"/>
+        <source>Wind, temperature and pressure along the ride, hour by hour. The service is sent those places and the date.</source>
+        <translation>Вітер, температура й тиск уздовж поїздки, щогодини. Сервісу надсилаються ці місця й дата.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="649"/>
+        <source>Measured 10 m up; near the ground about 60 % is left in the open, less among houses and trees.</source>
+        <translation>Виміряний на висоті 10 m; біля землі на відкритому місці лишається близько 60 %, серед будинків і дерев менше.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="754"/>
         <source>Own server</source>
         <translation>Власний сервер</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="353"/>
+        <location filename="../src/settingsdialog.cpp" line="355"/>
         <source>Show the map&apos;s credit on the gauge</source>
         <translation>Показувати підпис авторства карти на приладі</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="358"/>
-        <source>The map pieces around a route are fetched once and kept on this computer; after that the gauge and the export work without a connection. The server learns which area the route is in.</source>
-        <translation>Фрагменти карти довкола маршруту завантажуються один раз і зберігаються на цьому комп’ютері; після цього прилад і експорт працюють без з’єднання. Сервер дізнається, у якій місцевості пролягає маршрут.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="361"/>
+        <location filename="../src/settingsdialog.cpp" line="362"/>
         <source>Map:</source>
         <translation>Карта:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="689"/>
+        <location filename="../src/settingsdialog.cpp" line="681"/>
         <source>Key:</source>
         <translation>Ключ:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="366"/>
+        <location filename="../src/settingsdialog.cpp" line="367"/>
         <source>Tile server:</source>
         <translation>Сервер плиток:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="367"/>
+        <location filename="../src/settingsdialog.cpp" line="368"/>
         <source>An address with {z}, {x} and {y} in it.</source>
         <translation>Адреса з {z}, {x} та {y}.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="368"/>
+        <location filename="../src/settingsdialog.cpp" line="369"/>
         <source>Its credit:</source>
         <translation>Його підпис авторства:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="370"/>
-        <source>Deletes the map pieces and terrain heights kept on this computer. They are fetched again when a gauge needs them.</source>
-        <translation>Видаляє фрагменти карт і висоти рельєфу, збережені на цьому комп&apos;ютері. Вони завантажаться знову, коли знадобляться приладу.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="380"/>
-        <source>The makers of these maps ask to be named wherever the map is shown. Switch the credit off only when the video names them elsewhere, in its end credits or its description.</source>
-        <translation>Автори цих карт просять згадувати їх усюди, де показано карту. Вимикайте підпис лише тоді, коли відео згадує їх деінде: у фінальних титрах або в описі.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="395"/>
+        <location filename="../src/settingsdialog.cpp" line="394"/>
         <source>With everything on it: bottles, bags, tools. The same as on the Power page.</source>
         <translation>З усім, що на ньому: фляги, сумки, інструменти. Те саме, що на сторінці &quot;Потужність&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="398"/>
+        <location filename="../src/settingsdialog.cpp" line="397"/>
         <source>700x25, 29x2.25, 26x1.95, 40-622...</source>
         <translation>700x25, 29x2.25, 26x1.95, 40-622...</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="399"/>
-        <source>The size printed on the tire: it gives the wheel&apos;s circumference, and on the Power page it picks road, gravel or mountain bike tires by its width</source>
-        <translation>Розмір, надрукований на шині: з нього визначається обвід колеса, а на сторінці &quot;Потужність&quot; за шириною обираються шосейні, гравійні чи гірські шини</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="405"/>
+        <location filename="../src/settingsdialog.cpp" line="403"/>
         <source> mm</source>
         <translation> mm</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="406"/>
+        <location filename="../src/settingsdialog.cpp" line="404"/>
         <source>from the tire size</source>
         <translation>за розміром шини</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="407"/>
-        <source>How far the bike goes in one turn of the wheel. Measured by rolling it once along the ground with the rider on, it is more exact than from the tire size.</source>
-        <translation>Скільки проїжджає велосипед за один оберт колеса. Виміряне прокочуванням колеса по землі з райдером на велосипеді, воно точніше, ніж за розміром шини.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="413"/>
+        <location filename="../src/settingsdialog.cpp" line="411"/>
         <source>From the tire size: %1 mm</source>
         <translation>За розміром шини: %1 mm</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="415"/>
+        <location filename="../src/settingsdialog.cpp" line="413"/>
         <source>Without a tire size: %1 mm, a usual road wheel</source>
         <translation>Без розміру шини: %1 mm, звичайне шосейне колесо</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="416"/>
+        <location filename="../src/settingsdialog.cpp" line="414"/>
         <source>This tire size cannot be read; a usual road wheel is taken</source>
         <translation>Цей розмір шини не вдається прочитати; береться звичайне шосейне колесо</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="426"/>
+        <location filename="../src/settingsdialog.cpp" line="424"/>
         <source>Usual</source>
         <translation>Звичайні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="441"/>
+        <location filename="../src/settingsdialog.cpp" line="439"/>
         <source>teeth of each ring: 34 or 50, 34</source>
         <translation>зуби кожної зірки: 34 або 50, 34</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="442"/>
+        <location filename="../src/settingsdialog.cpp" line="440"/>
         <source>teeth of each sprocket: 11, 13, 15, ...</source>
         <translation>зуби кожної зірочки: 11, 13, 15, ...</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="446"/>
-        <location filename="../src/settingsdialog.cpp" line="565"/>
+        <location filename="../src/settingsdialog.cpp" line="444"/>
+        <location filename="../src/settingsdialog.cpp" line="560"/>
         <source>Tire size:</source>
         <translation>Розмір шини:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="447"/>
+        <location filename="../src/settingsdialog.cpp" line="445"/>
         <source>Wheel circumference:</source>
         <translation>Обвід колеса:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="449"/>
+        <location filename="../src/settingsdialog.cpp" line="447"/>
         <source>Chainrings:</source>
         <translation>Передні зірки:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="450"/>
+        <location filename="../src/settingsdialog.cpp" line="448"/>
         <source>Sprockets:</source>
         <translation>Касета:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="459"/>
+        <location filename="../src/settingsdialog.cpp" line="457"/>
         <source>Estimate the power of rides recorded without a power meter</source>
         <translation>Оцінювати потужність у поїздках, записаних без вимірювача потужності</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="394"/>
+        <location filename="../src/settingsdialog.cpp" line="393"/>
+        <location filename="../src/settingsdialog.cpp" line="468"/>
         <location filename="../src/settingsdialog.cpp" line="470"/>
-        <location filename="../src/settingsdialog.cpp" line="472"/>
         <source> kg</source>
         <translation> kg</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="339"/>
+        <location filename="../src/settingsdialog.cpp" line="341"/>
         <source>Get a key</source>
         <translation>Отримати ключ</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="362"/>
+        <location filename="../src/settingsdialog.cpp" line="363"/>
         <source>Keys</source>
         <translation>Ключі</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="363"/>
-        <source>Some map services want a key of your own (most have a free allowance). Their maps are offered once the key is entered.</source>
-        <translation>Деякі картографічні сервіси вимагають власного ключа (більшість має безкоштовний ліміт). Їхні карти з&apos;являються у виборі, щойно ключ введено.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="471"/>
+        <location filename="../src/settingsdialog.cpp" line="469"/>
         <source> cm</source>
         <translation> cm</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="501"/>
+        <location filename="../src/settingsdialog.cpp" line="475"/>
+        <source>Picks road, gravel or mountain bike tires by width. The same as on the Bike page.</source>
+        <translation>Вибирає шосейні, гравійні чи гірські шини за шириною. Те саме, що на сторінці &quot;Велосипед&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="498"/>
         <source>Road, fast</source>
         <translation>Шосейні, швидкі</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="502"/>
+        <location filename="../src/settingsdialog.cpp" line="499"/>
         <source>Road, typical</source>
         <translation>Шосейні, звичайні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="503"/>
+        <location filename="../src/settingsdialog.cpp" line="500"/>
         <source>Road, slow</source>
         <translation>Шосейні, повільні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="504"/>
+        <location filename="../src/settingsdialog.cpp" line="501"/>
         <source>Gravel, fast</source>
         <translation>Гравійні, швидкі</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="505"/>
+        <location filename="../src/settingsdialog.cpp" line="502"/>
         <source>Gravel, typical</source>
         <translation>Гравійні, звичайні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="506"/>
+        <location filename="../src/settingsdialog.cpp" line="503"/>
         <source>Gravel, slow</source>
         <translation>Гравійні, повільні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="507"/>
+        <location filename="../src/settingsdialog.cpp" line="504"/>
         <source>Mountain bike, fast</source>
         <translation>Гірські, швидкі</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="508"/>
+        <location filename="../src/settingsdialog.cpp" line="505"/>
         <source>Mountain bike, typical</source>
         <translation>Гірські, звичайні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="509"/>
+        <location filename="../src/settingsdialog.cpp" line="506"/>
         <source>Mountain bike, slow</source>
         <translation>Гірські, повільні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="510"/>
-        <location filename="../src/settingsdialog.cpp" line="542"/>
+        <location filename="../src/settingsdialog.cpp" line="507"/>
+        <location filename="../src/settingsdialog.cpp" line="539"/>
         <source>My own value</source>
         <translation>Власне значення</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="511"/>
+        <location filename="../src/settingsdialog.cpp" line="508"/>
         <source>Fast: racing tires, pumped hard. Slow: thick, puncture-proof or knobby ones.</source>
         <translation>Швидкі: гоночні шини, туго накачані. Повільні: товсті, з захистом від проколів або з шипами.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="537"/>
+        <location filename="../src/settingsdialog.cpp" line="534"/>
         <source>Road bike, hands on the tops</source>
         <translation>Шосейний, руки зверху на кермі</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="538"/>
+        <location filename="../src/settingsdialog.cpp" line="535"/>
         <source>Road bike, hands on the hoods</source>
         <translation>Шосейний, руки на гальмівних ручках</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="539"/>
+        <location filename="../src/settingsdialog.cpp" line="536"/>
         <source>Road bike, in the drops</source>
         <translation>Шосейний, нижній хват</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="540"/>
+        <location filename="../src/settingsdialog.cpp" line="537"/>
         <source>On aero bars</source>
         <translation>На лежаку</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="541"/>
+        <location filename="../src/settingsdialog.cpp" line="538"/>
         <source>Upright: mountain or city bike</source>
         <translation>Прямо: гірський або міський велосипед</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="543"/>
+        <location filename="../src/settingsdialog.cpp" line="540"/>
         <source> m²</source>
         <translation> m²</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="555"/>
-        <location filename="../src/settingsdialog.cpp" line="655"/>
+        <location filename="../src/settingsdialog.cpp" line="552"/>
+        <location filename="../src/settingsdialog.cpp" line="648"/>
         <source> %</source>
         <translation> %</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="571"/>
-        <source>Worked out from the speed, the grade and the elevation. A recorded power is never replaced: the estimate is then listed beside it as &quot;Power (est.)&quot;, to compare the two. Without the weather of the day (see the Weather page) the wind is not known: a headwind reads low and a tailwind high.</source>
-        <translation>Обчислюється зі швидкості, ухилу та висоти. Записану потужність ніколи не замінює: оцінка тоді стоїть поруч як &quot;Потужність (оц.)&quot;, щоб їх порівняти. Без погоди дня (див. сторінку &quot;Погода&quot;) вітер невідомий: із зустрічним оцінка занижена, з попутним - завищена.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="582"/>
+        <location filename="../src/settingsdialog.cpp" line="576"/>
         <source>Surface</source>
         <translation>Покриття</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="590"/>
+        <location filename="../src/settingsdialog.cpp" line="584"/>
         <source>Add</source>
         <translation>Додати</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="595"/>
+        <location filename="../src/settingsdialog.cpp" line="589"/>
         <source>New surface</source>
         <translation>Нове покриття</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="600"/>
+        <location filename="../src/settingsdialog.cpp" line="594"/>
         <source>Remove</source>
         <translation>Вилучити</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="608"/>
+        <location filename="../src/settingsdialog.cpp" line="602"/>
         <source>Restore the usual ones</source>
         <translation>Відновити звичайні</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="619"/>
-        <source>What a stretch of a ride can be marked as in the Laps panel (&quot;Mark surface&quot;). The number is how much harder the tires roll there than on typical asphalt: the power estimate multiplies their rolling resistance by it. Stretches marked already keep the number they were marked with.</source>
-        <translation>Чим можна позначити відрізок поїздки на панелі &quot;Кола&quot; (&quot;Позначити покриття&quot;). Число показує, наскільки важче там котяться шини, ніж на звичайному асфальті: оцінка потужності множить на нього їхній опір коченню. Уже позначені відрізки зберігають число, з яким їх позначено.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="664"/>
+        <location filename="../src/settingsdialog.cpp" line="656"/>
         <source>%1 (with a key of your own)</source>
         <translation>%1 (з власним ключем)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="665"/>
+        <location filename="../src/settingsdialog.cpp" line="657"/>
         <source>%1 (no key needed)</source>
         <translation>%1 (ключ не потрібен)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="668"/>
+        <location filename="../src/settingsdialog.cpp" line="660"/>
         <source>from the service&apos;s website, after signing up</source>
         <translation>з сайту сервісу, після реєстрації</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="688"/>
+        <location filename="../src/settingsdialog.cpp" line="680"/>
         <source>Service:</source>
         <translation>Сервіс:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="692"/>
-        <source>The wind&apos;s speed and direction, the wind against the rider and the air&apos;s density are then measurements of the ride like any other: for gauges, for the data viewer, and counted in by the power estimate. Kept on disk: a ride asked about once needs no connection again.</source>
-        <translation>Швидкість і напрямок вітру, зустрічний вітер та густина повітря стають тоді такими ж вимірюваннями поїздки, як і решта: для приладів, для перегляду даних, і враховуються в оцінці потужності. Зберігається на диску: для поїздки, про яку вже питали, з’єднання більше не потрібне.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="696"/>
-        <source>Deletes the weather of rides kept on this computer. It is fetched again when a ride asks for it.</source>
-        <translation>Видаляє погоду поїздок, збережену на цьому комп’ютері. Її буде завантажено знову, коли поїздка її потребуватиме.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="729"/>
+        <location filename="../src/settingsdialog.cpp" line="720"/>
         <source>Delete the stored weather (%1)</source>
         <translation>Видалити збережену погоду (%1)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="651"/>
-        <source>Asks a weather service for the wind, the temperature and the pressure at places along the ride, hour by hour. Sent to it: those places and the date.</source>
-        <translation>Запитує в сервісу погоди вітер, температуру й тиск у точках уздовж маршруту, година за годиною. Йому надсилаються ці точки й дата.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="653"/>
+        <location filename="../src/settingsdialog.cpp" line="646"/>
         <source> km</source>
         <translation> km</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="654"/>
+        <location filename="../src/settingsdialog.cpp" line="647"/>
         <source>The weather services know places 10-25 km apart: closer than that brings little</source>
         <translation>Сервіси погоди знають точки за 10-25 km одна від одної: частіше майже нічого не дає</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="656"/>
-        <source>The wind is measured 10 m above the ground. Near it about 60 % is left in the open, less between houses and trees.</source>
-        <translation>Вітер вимірюють на висоті 10 m. Біля землі на відкритому місці лишається близько 60 %, між будинками й деревами менше.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="562"/>
+        <location filename="../src/settingsdialog.cpp" line="557"/>
         <source>Rider&apos;s weight:</source>
         <translation>Вага райдера:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="451"/>
-        <source>Fill in your chainrings and sprockets, and the gear is estimated from speed and cadence. Gears recorded by electronic shifting are used as they are.</source>
-        <translation>Заповніть передні зірки й касету, і передача визначатиметься зі швидкості та каденсу. Передачі, записані електронним перемиканням, використовуються як є.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="473"/>
+        <location filename="../src/settingsdialog.cpp" line="471"/>
         <source>With everything on it: bottles, bags, tools. The same as on the Bike page.</source>
         <translation>З усім, що на ньому: фляги, сумки, інструменти. Те саме, що на сторінці &quot;Велосипед&quot;.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="477"/>
-        <source>The size printed on the tire picks road, gravel or mountain bike tires by its width. The same as on the Bike page.</source>
-        <translation>Розмір, надрукований на шині, за шириною обирає шосейні, гравійні чи гірські шини. Те саме, що на сторінці &quot;Велосипед&quot;.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="556"/>
-        <source>What the chain and the bearings take of the power that drives the wheel: 2-3 % when clean, more when worn or dirty. Turning the cranks costs a few watts more even when the wheel needs nothing, as on a descent.</source>
-        <translation>Що забирають ланцюг і підшипники від потужності, яка рухає колесо: 2-3 % у чистих, більше у зношених чи брудних. Обертання шатунів коштує ще кілька ватів, навіть коли колесу нічого не треба, як на спуску.</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="563"/>
+        <location filename="../src/settingsdialog.cpp" line="558"/>
         <source>Rider&apos;s height:</source>
         <translation>Зріст райдера:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="445"/>
-        <location filename="../src/settingsdialog.cpp" line="564"/>
+        <location filename="../src/settingsdialog.cpp" line="443"/>
+        <location filename="../src/settingsdialog.cpp" line="559"/>
         <source>Bike&apos;s weight:</source>
         <translation>Вага велосипеда:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="566"/>
+        <location filename="../src/settingsdialog.cpp" line="178"/>
+        <source>How many recent videos, data files and projects the File menu lists</source>
+        <translation>Скільки нещодавніх відео, файлів даних і проєктів показує меню &quot;Файл&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="183"/>
+        <source>Light and dark colors suit the Fusion style best.</source>
+        <translation>Світлі й темні кольори найкраще пасують до стилю Fusion.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="189"/>
+        <source>Once a day, quietly: a newer version shows in the status bar. Help &gt; Check for updates asks at once.</source>
+        <translation>Раз на день, непомітно: нова версія з’являється в рядку стану. Довідка &gt; Перевірити оновлення питає одразу.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="222"/>
+        <source>Overridden now by the environment variable QT_FFMPEG_DECODING_HW_DEVICE_TYPES.</source>
+        <translation>Зараз їх замінює змінна середовища QT_FFMPEG_DECODING_HW_DEVICE_TYPES.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="314"/>
+        <source>Encoder, quality and size are chosen in the export window.</source>
+        <translation>Кодувальник, якість і розмір вибираються у вікні експорту.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="360"/>
+        <source>Map pieces around a route are fetched once and kept here; then the gauges and exports work offline. The map server sees which area the route is in.</source>
+        <translation>Фрагменти мапи навколо маршруту завантажуються один раз і зберігаються тут; далі прилади й експорт працюють без мережі. Сервер мап бачить, у якій місцевості маршрут.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="364"/>
+        <source>Some map services need a key of your own, most of them free. Their maps appear once it is entered.</source>
+        <translation>Деякі сервіси мап потребують власного ключа, здебільшого безкоштовного. Їхні мапи з’являються, щойно ключ введено.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="371"/>
+        <source>Deletes the kept map pieces and terrain heights; they are fetched again when needed.</source>
+        <translation>Видаляє збережені фрагменти мап і висоти рельєфу; за потреби вони завантажуються знову.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="380"/>
+        <source>Map makers ask to be named where their map is shown. Switch it off only if the video names them elsewhere.</source>
+        <translation>Автори мап просять згадувати їх там, де показано мапу. Вимикайте лише тоді, коли відео згадує їх деінде.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="398"/>
+        <source>As printed on the tire: sets the wheel size, and the tire type on the Power page</source>
+        <translation>Як написано на шині: задає розмір колеса, а на сторінці &quot;Потужність&quot; тип шин</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="405"/>
+        <source>Distance of one wheel turn. Rolled out once with the rider on, it is more exact than the tire size.</source>
+        <translation>Відстань за один оберт колеса. Виміряна прокатуванням із райдером, точніша за розмір шини.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="449"/>
+        <source>With your chainrings and sprockets, the gear is estimated from speed and cadence. Electronic shifting&apos;s recorded gears are used as they are.</source>
+        <translation>З вашими зірками передачу оцінюють за швидкістю й каденсом. Записані електронними перемикачами передачі беруться як є.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="553"/>
+        <source>Power lost in the chain and bearings: 2-3 % when clean, more when worn or dirty.</source>
+        <translation>Потужність, утрачена в ланцюзі й підшипниках: 2-3 % у чистих, більше у зношених чи брудних.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="561"/>
         <source>Tires:</source>
         <translation>Шини:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="567"/>
+        <location filename="../src/settingsdialog.cpp" line="562"/>
         <source>Rolling resistance:</source>
         <translation>Опір коченню:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="568"/>
+        <location filename="../src/settingsdialog.cpp" line="563"/>
         <source>Riding position:</source>
         <translation>Посадка:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="569"/>
+        <location filename="../src/settingsdialog.cpp" line="564"/>
         <source>Drag area (CdA):</source>
         <translation>Площа опору (CdA):</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="570"/>
+        <location filename="../src/settingsdialog.cpp" line="565"/>
         <source>Drivetrain loss:</source>
         <translation>Втрати в трансмісії:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="582"/>
+        <location filename="../src/settingsdialog.cpp" line="566"/>
+        <source>Estimated from speed, grade and elevation. A recorded power is kept; the estimate shows beside it as &quot;Power (est.)&quot;. Without the day&apos;s weather (Weather page) a headwind reads low and a tailwind high.</source>
+        <translation>Оцінюється за швидкістю, ухилом і висотою. Записана потужність лишається; оцінка показується поруч як &quot;Потужність (оц.)&quot;. Без погоди того дня (сторінка &quot;Погода&quot;) зустрічний вітер дає занижене значення, а попутний завищене.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="576"/>
         <source>Rolling resistance ×</source>
         <translation>Опір коченню ×</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="650"/>
-        <source>Fetch the wind and the air of the day of each ride from weather history</source>
-        <translation>Завантажувати вітер і повітря дня кожної поїздки з архіву погоди</translation>
-    </message>
-    <message>
-        <location filename="../src/settingsdialog.cpp" line="690"/>
+        <location filename="../src/settingsdialog.cpp" line="682"/>
         <source>A place every:</source>
         <translation>Точка кожні:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="691"/>
+        <location filename="../src/settingsdialog.cpp" line="683"/>
         <source>Wind reaching the rider:</source>
         <translation>Вітер, що доходить до райдера:</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="736"/>
+        <location filename="../src/settingsdialog.cpp" line="684"/>
+        <source>Wind, headwind and air density then become measurements like any other: for gauges, the data viewer and the power estimate. Kept on disk once fetched.</source>
+        <translation>Вітер, зустрічний вітер і густина повітря стають вимірюваннями, як усі інші: для приладів, переглядача даних і оцінки потужності. Після завантаження зберігаються на диску.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="687"/>
+        <source>Deletes the kept weather of rides; it is fetched again when needed.</source>
+        <translation>Видаляє збережену погоду поїздок; за потреби вона завантажується знову.</translation>
+    </message>
+    <message>
+        <location filename="../src/settingsdialog.cpp" line="727"/>
         <source>Delete the stored maps (%1)</source>
         <translation>Видалити збережені карти (%1)</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="778"/>
+        <location filename="../src/settingsdialog.cpp" line="769"/>
         <source>Not found, or it cannot be run. Videos cannot be exported without it.</source>
         <translation>Не знайдено або не вдається запустити. Без нього експорт відео неможливий.</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="828"/>
-        <location filename="../src/settingsdialog.cpp" line="831"/>
+        <location filename="../src/settingsdialog.cpp" line="820"/>
+        <location filename="../src/settingsdialog.cpp" line="823"/>
         <source> lb</source>
         <translation> фунтів</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="836"/>
+        <location filename="../src/settingsdialog.cpp" line="828"/>
         <source> in</source>
         <translation> in</translation>
     </message>
     <message>
-        <location filename="../src/settingsdialog.cpp" line="973"/>
+        <location filename="../src/settingsdialog.cpp" line="966"/>
         <source>Language and decoding changes take effect the next time the program starts.</source>
         <translation>Зміни мови та декодування набудуть чинності після наступного запуску програми.</translation>
     </message>
 </context>
 <context>
+    <name>SimpleController</name>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="624"/>
+        <source>Opening %1...</source>
+        <translation>Відкриття %1...</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1350"/>
+        <source>Reading %1...</source>
+        <translation>Читання %1...</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1389"/>
+        <source>This video has no data of its own: open the file of the ride.</source>
+        <translation>У цьому відео немає власних даних: відкрийте файл поїздки.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1390"/>
+        <source>%1 could not be read.</source>
+        <translation>Не вдалося прочитати %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1497"/>
+        <source>The data comes from this video.</source>
+        <translation>Дані взято з цього відео.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1503"/>
+        <source>In step by the clocks.</source>
+        <translation>Синхронізовано за годинниками.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1507"/>
+        <source>Not in step: move the data until the gauges match the picture.</source>
+        <translation>Не синхронізовано: зсувайте дані, доки прилади не збігатимуться із зображенням.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1327"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1530"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1539"/>
+        <source>Moved by hand.</source>
+        <translation>Зсунуто вручну.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="335"/>
+        <source>Demo ride</source>
+        <translation>Демо-поїздка</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="782"/>
+        <source>Reading the videos...</source>
+        <translation>Читання відео...</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/simple/simplecontroller.cpp" line="851"/>
+        <source>%n videos, %1 long, copied one after another into %2: quick, and nothing is lost.</source>
+        <translation>
+            <numerusform>%n відео, %1 завдовжки, скопійовано одне за одним у %2: швидко і без втрат.</numerusform>
+            <numerusform>%n відео, %1 завдовжки, скопійовано одне за одним у %2: швидко і без втрат.</numerusform>
+            <numerusform>%n відео, %1 завдовжки, скопійовано одне за одним у %2: швидко і без втрат.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="857"/>
+        <source>They can be joined by encoding them again into %1. That takes a while; the joined video gets the size and frame rate of the first one (%2×%3), the others scaled into it.</source>
+        <translation>Їх можна об’єднати, закодувавши заново в %1. Це займе час; об’єднане відео отримає розмір і частоту кадрів першого (%2×%3), інші масштабуються до нього.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="865"/>
+        <source>The camera&apos;s data in them does not come along.</source>
+        <translation>Дані камери з них не переносяться.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="901"/>
+        <source>Joining failed: %1</source>
+        <translation>Об’єднати не вдалося: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="917"/>
+        <source>Joining...</source>
+        <translation>Об’єднання...</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="917"/>
+        <source>Encoding...</source>
+        <translation>Кодування...</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1162"/>
+        <source>No video: the gauges follow the data&apos;s own time.</source>
+        <translation>Без відео: прилади йдуть за власним часом даних.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1491"/>
+        <source>The demo ride: open the data of your own to put it in step.</source>
+        <translation>Демо-поїздка: відкрийте власні дані, щоб узгодити їх із відео.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1503"/>
+        <source>In step by the camera&apos;s satellite clock.</source>
+        <translation>Узгоджено за супутниковим годинником камери.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1723"/>
+        <source>As in the settings</source>
+        <translation>Як у налаштуваннях</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1987"/>
+        <source>The end has to be after the start.</source>
+        <translation>Кінець має бути після початку.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2009"/>
+        <source>This lap is not in the video.</source>
+        <translation>Цього кола немає у відео.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2015"/>
+        <source>lap%1</source>
+        <translation>lap%1</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2029"/>
+        <source>Finding the encoders this device can use...</source>
+        <translation>Пошук кодувальників, доступних на цьому пристрої...</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2053"/>
+        <source>No encoder works on this device.</source>
+        <translation>На цьому пристрої не працює жоден кодувальник.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2120"/>
+        <source>Exporting... %1 %</source>
+        <translation>Експорт... %1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2128"/>
+        <source>Starting...</source>
+        <translation>Запуск...</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2159"/>
+        <source>Saved %1</source>
+        <translation>Збережено %1</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2163"/>
+        <source>Stopped: what was done is in %1</source>
+        <translation>Зупинено: зроблене збережено в %1</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2166"/>
+        <source>Canceled.</source>
+        <translation>Скасовано.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="2169"/>
+        <source>The export failed.</source>
+        <translation>Експорт не вдався.</translation>
+    </message>
+</context>
+<context>
     <name>SoundtrackMix</name>
     <message>
-        <location filename="../src/core/video/soundtrack.cpp" line="165"/>
+        <location filename="../src/core/video/soundtrack.cpp" line="167"/>
         <source>Music (*.mp3 *.ogg *.oga *.opus *.flac *.wav *.m4a *.aac *.wma)</source>
         <translation>Музика (*.mp3 *.ogg *.oga *.opus *.flac *.wav *.m4a *.aac *.wma)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/soundtrack.cpp" line="166"/>
+        <location filename="../src/core/video/soundtrack.cpp" line="168"/>
         <source>All files (*)</source>
         <translation>Усі файли (*)</translation>
     </message>
@@ -6593,6 +8459,29 @@ It appears among the templates in the library.</source>
     </message>
 </context>
 <context>
+    <name>SyncControl</name>
+    <message>
+        <location filename="../qml/simple/SyncControl.qml" line="17"/>
+        <source>Sync</source>
+        <translation>Синхр.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/SyncControl.qml" line="95"/>
+        <source>Data offset, seconds</source>
+        <translation>Зсув даних, секунди</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/SyncControl.qml" line="117"/>
+        <source>More when the gauges are late against the picture, less when they are early.</source>
+        <translation>Більше, коли прилади запізнюються відносно зображення, менше, коли поспішають.</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/SyncControl.qml" line="121"/>
+        <source>By the clocks</source>
+        <translation>За годинниками</translation>
+    </message>
+</context>
+<context>
     <name>TcxImporter</name>
     <message>
         <location filename="../src/core/telemetry/tcximporter.cpp" line="142"/>
@@ -6623,7 +8512,7 @@ It appears among the templates in the library.</source>
 <context>
     <name>TelemetryImporter</name>
     <message numerus="yes">
-        <location filename="../src/core/telemetry/telemetryimporter.cpp" line="95"/>
+        <location filename="../src/core/telemetry/telemetryimporter.cpp" line="129"/>
         <source>%n sample(s) stamped a day or more away from the rest of the recording were left out.</source>
         <translation>
             <numerusform>%n точку з часом, що на день або більше відстоїть від решти запису, пропущено.</numerusform>
@@ -6632,40 +8521,48 @@ It appears among the templates in the library.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/telemetryimporter.cpp" line="121"/>
+        <location filename="../src/core/telemetry/telemetryimporter.cpp" line="155"/>
         <source>Telemetry files (%1);;All files (*)</source>
         <translation>Файли телеметрії (%1);;Усі файли (*)</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/telemetryimporter.cpp" line="167"/>
+        <location filename="../src/core/telemetry/telemetryimporter.cpp" line="206"/>
         <source>%1: unsupported file type. Supported: %2.</source>
         <translation>%1: непідтримуваний тип файлу. Підтримуються: %2.</translation>
     </message>
 </context>
 <context>
+    <name>TelemetryWriter</name>
+    <message>
+        <location filename="../src/core/telemetry/telemetrywriter.cpp" line="207"/>
+        <source>The data has no positions: a GPX file would be empty. Save it as CSV.</source>
+        <translation>У даних немає координат: файл GPX був би порожнім. Збережіть як CSV.</translation>
+    </message>
+</context>
+<context>
     <name>TemplateFile</name>
     <message>
-        <location filename="../src/core/overlay/gaugetemplate.cpp" line="173"/>
+        <location filename="../src/core/overlay/gaugetemplate.cpp" line="197"/>
         <source>This is not a template file: %1</source>
         <translation>Це не файл шаблону: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/overlay/gaugetemplate.cpp" line="178"/>
+        <location filename="../src/core/overlay/gaugetemplate.cpp" line="202"/>
         <source>This is not a Race Track Visualizer template file.</source>
         <translation>Це не файл шаблону Race Track Visualizer.</translation>
     </message>
     <message>
-        <location filename="../src/core/overlay/gaugetemplate.cpp" line="182"/>
+        <location filename="../src/core/overlay/gaugetemplate.cpp" line="206"/>
         <source>The template was saved by a newer version of the program (file version %1).</source>
         <translation>Шаблон збережено новішою версією програми (версія файлу %1).</translation>
     </message>
     <message>
-        <location filename="../src/core/overlay/gaugetemplate.cpp" line="240"/>
+        <location filename="../src/core/overlay/gaugetemplate.cpp" line="275"/>
         <source>Cannot write %1: %2</source>
         <translation>Не вдалося записати %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/overlay/gaugetemplate.cpp" line="254"/>
+        <location filename="../src/core/overlay/gaugetemplate.cpp" line="289"/>
         <source>Cannot open %1: %2</source>
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
@@ -6711,92 +8608,92 @@ It appears among the templates in the library.</source>
         <translation>Коло %1  %2</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="600"/>
+        <location filename="../src/timelinepanel.cpp" line="601"/>
         <source>The measurement drawn along the timeline</source>
         <translation>Вимірювання, що малюється вздовж шкали часу</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="616"/>
+        <location filename="../src/timelinepanel.cpp" line="617"/>
         <source>Click to go there, wheel to zoom, Ctrl+drag to slide the data against the video.
 Shift+drag marks a part; right-click a cut part to keep it again.</source>
         <translation>Клацання - перейти туди, коліщатко - масштаб, Ctrl+перетягування - зсунути дані відносно відео.
 Shift+перетягування позначає частину; клацання правою кнопкою на вирізаній частині повертає її.</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="621"/>
-        <location filename="../src/timelinepanel.cpp" line="664"/>
+        <location filename="../src/timelinepanel.cpp" line="622"/>
+        <location filename="../src/timelinepanel.cpp" line="665"/>
         <source>Keep part again</source>
         <translation>Повернути частину</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="634"/>
+        <location filename="../src/timelinepanel.cpp" line="635"/>
         <source>A</source>
         <translation>A</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="634"/>
+        <location filename="../src/timelinepanel.cpp" line="635"/>
         <source>Mark the start of a part here ([)</source>
         <translation>Позначити тут початок частини ([)</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="635"/>
+        <location filename="../src/timelinepanel.cpp" line="636"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="635"/>
+        <location filename="../src/timelinepanel.cpp" line="636"/>
         <source>Mark the end of a part here (])</source>
         <translation>Позначити тут кінець частини (])</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="643"/>
+        <location filename="../src/timelinepanel.cpp" line="644"/>
         <source>Cut A-B</source>
         <translation>Вирізати A-B</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="643"/>
+        <location filename="../src/timelinepanel.cpp" line="644"/>
         <source>Leave the part between A and B out of the export (Delete)</source>
         <translation>Не включати в експорт частину між A і B (Delete)</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="650"/>
+        <location filename="../src/timelinepanel.cpp" line="651"/>
         <source>Cut part</source>
         <translation>Вирізати частину</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="657"/>
+        <location filename="../src/timelinepanel.cpp" line="658"/>
         <source>Keep A-B</source>
         <translation>Залишити A-B</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="657"/>
+        <location filename="../src/timelinepanel.cpp" line="658"/>
         <source>Put the part between A and B back</source>
         <translation>Повернути частину між A і B</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="667"/>
-        <location filename="../src/timelinepanel.cpp" line="794"/>
+        <location filename="../src/timelinepanel.cpp" line="668"/>
+        <location filename="../src/timelinepanel.cpp" line="795"/>
         <source>Cut stops</source>
         <translation>Вирізати зупинки</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="667"/>
+        <location filename="../src/timelinepanel.cpp" line="668"/>
         <source>Leave out every stop of 10 s or more, keeping 2 s at each end</source>
         <translation>Вирізати кожну зупинку від 10 s, залишивши по 2 s з кожного боку</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="669"/>
+        <location filename="../src/timelinepanel.cpp" line="670"/>
         <source>Keep all</source>
         <translation>Залишити все</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="669"/>
-        <location filename="../src/timelinepanel.cpp" line="671"/>
+        <location filename="../src/timelinepanel.cpp" line="670"/>
+        <location filename="../src/timelinepanel.cpp" line="672"/>
         <source>Remove all cuts</source>
         <translation>Прибрати всі вирізання</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/timelinepanel.cpp" line="773"/>
+        <location filename="../src/timelinepanel.cpp" line="774"/>
         <source>%n part(s) cut, %1 of %2 kept</source>
         <translation>
             <numerusform>%n частину вирізано, залишено %1 з %2</numerusform>
@@ -6805,12 +8702,12 @@ Shift+перетягування позначає частину; клацанн
         </translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="786"/>
+        <location filename="../src/timelinepanel.cpp" line="787"/>
         <source>No stops of 10 s or more in the video.</source>
         <translation>У відео немає зупинок від 10 s.</translation>
     </message>
     <message>
-        <location filename="../src/timelinepanel.cpp" line="678"/>
+        <location filename="../src/timelinepanel.cpp" line="679"/>
         <source>Show:</source>
         <translation>Показувати:</translation>
     </message>
@@ -6818,22 +8715,22 @@ Shift+перетягування позначає частину; клацанн
 <context>
     <name>TrackView</name>
     <message>
-        <location filename="../src/trackview.h" line="42"/>
+        <location filename="../src/trackview.h" line="37"/>
         <source>Closer (also the wheel)</source>
         <translation>Ближче (також коліщатком)</translation>
     </message>
     <message>
-        <location filename="../src/trackview.h" line="44"/>
+        <location filename="../src/trackview.h" line="39"/>
         <source>The whole route</source>
         <translation>Весь маршрут</translation>
     </message>
     <message>
-        <location filename="../src/trackview.h" line="50"/>
+        <location filename="../src/trackview.h" line="44"/>
         <source>Farther</source>
         <translation>Далі</translation>
     </message>
     <message>
-        <location filename="../src/trackview.h" line="161"/>
+        <location filename="../src/core/maps/routepainter.cpp" line="73"/>
         <source>No positions in the data</source>
         <translation>У даних немає координат</translation>
     </message>
@@ -6866,17 +8763,22 @@ Shift+перетягування позначає частину; клацанн
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="152"/>
+        <location filename="../src/updater.cpp" line="155"/>
+        <source>nothing came for a minute</source>
+        <translation>хвилину нічого не надходило</translation>
+    </message>
+    <message>
+        <location filename="../src/updater.cpp" line="161"/>
         <source>The download failed: %1</source>
         <translation>Завантаження не вдалося: %1</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="159"/>
+        <location filename="../src/updater.cpp" line="168"/>
         <source>The downloaded file is not the one released (its checksum differs), so it was thrown away. Try again later, or take it from the release page.</source>
         <translation>Завантажений файл не той, що випущено (контрольна сума інша), тому його відкинуто. Спробуйте пізніше або візьміть його зі сторінки випуску.</translation>
     </message>
     <message>
-        <location filename="../src/updater.cpp" line="173"/>
+        <location filename="../src/updater.cpp" line="182"/>
         <source>Could not put the new version in place of %1.</source>
         <translation>Не вдалося поставити нову версію на місце %1.</translation>
     </message>
@@ -6889,17 +8791,17 @@ Shift+перетягування позначає частину; клацанн
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/vboimporter.cpp" line="141"/>
+        <location filename="../src/core/telemetry/vboimporter.cpp" line="148"/>
         <source>Not a VBO file, or one without data.</source>
         <translation>Це не файл VBO, або в ньому немає даних.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/vboimporter.cpp" line="234"/>
+        <location filename="../src/core/telemetry/vboimporter.cpp" line="242"/>
         <source>The VBO file holds no data that could be read.</source>
         <translation>У файлі VBO немає даних, які можна прочитати.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/telemetry/vboimporter.cpp" line="242"/>
+        <location filename="../src/core/telemetry/vboimporter.cpp" line="250"/>
         <source>%n line(s) of data could not be read.</source>
         <translation>
             <numerusform>%n рядок даних не вдалося прочитати.</numerusform>
@@ -6957,17 +8859,22 @@ Shift+перетягування позначає частину; клацанн
 <context>
     <name>VideoCanvas</name>
     <message>
-        <location filename="../src/videocanvas.cpp" line="695"/>
-        <source>Open a video to start</source>
-        <translation>Відкрийте відео, щоб почати</translation>
+        <location filename="../src/videocanvas.cpp" line="729"/>
+        <source>Open a video to start, or File &gt; Without a video</source>
+        <translation>Відкрийте відео, щоб почати, або Файл &gt; Без відео</translation>
     </message>
     <message>
-        <location filename="../src/videocanvas.cpp" line="696"/>
+        <location filename="../src/videocanvas.cpp" line="730"/>
         <source>The video cannot be shown: OpenGL is not available.</source>
         <translation>Неможливо показати відео: OpenGL недоступний.</translation>
     </message>
     <message>
-        <location filename="../src/videocanvas.cpp" line="727"/>
+        <location filename="../src/videocanvas.cpp" line="756"/>
+        <source>No video at this moment of the data</source>
+        <translation>Для цієї миті даних відео немає</translation>
+    </message>
+    <message>
+        <location filename="../src/videocanvas.cpp" line="785"/>
         <source>This gauge is not in the library</source>
         <translation>Цього приладу немає в бібліотеці</translation>
     </message>
@@ -6975,87 +8882,97 @@ Shift+перетягування позначає частину; клацанн
 <context>
     <name>VideoEncoders</name>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="61"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="64"/>
         <source>H.264 (software, x264)</source>
         <translation>H.264 (програмно, x264)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="64"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="67"/>
         <source>H.265 / HEVC (software, x265)</source>
         <translation>H.265 / HEVC (програмно, x265)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="68"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="71"/>
         <source>AV1 (software, SVT-AV1)</source>
         <translation>AV1 (програмно, SVT-AV1)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="72"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="75"/>
         <source>H.264 (graphics card, VA-API)</source>
         <translation>H.264 (відеокарта, VA-API)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="75"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="78"/>
         <source>H.265 / HEVC (graphics card, VA-API)</source>
         <translation>H.265 / HEVC (відеокарта, VA-API)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="78"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="81"/>
         <source>AV1 (graphics card, VA-API)</source>
         <translation>AV1 (відеокарта, VA-API)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="82"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="85"/>
         <source>H.264 (graphics card, NVIDIA)</source>
         <translation>H.264 (відеокарта, NVIDIA)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="83"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="86"/>
         <source>H.265 / HEVC (graphics card, NVIDIA)</source>
         <translation>H.265 / HEVC (відеокарта, NVIDIA)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="84"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="87"/>
         <source>AV1 (graphics card, NVIDIA)</source>
         <translation>AV1 (відеокарта, NVIDIA)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="85"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="88"/>
         <source>H.264 (graphics card, Intel Quick Sync)</source>
         <translation>H.264 (відеокарта, Intel Quick Sync)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="86"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="89"/>
         <source>H.265 / HEVC (graphics card, Intel Quick Sync)</source>
         <translation>H.265 / HEVC (відеокарта, Intel Quick Sync)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="87"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="90"/>
         <source>AV1 (graphics card, Intel Quick Sync)</source>
         <translation>AV1 (відеокарта, Intel Quick Sync)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="88"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="91"/>
         <source>H.264 (graphics card, AMD)</source>
         <translation>H.264 (відеокарта, AMD)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="89"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="92"/>
         <source>H.265 / HEVC (graphics card, AMD)</source>
         <translation>H.265 / HEVC (відеокарта, AMD)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="90"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="93"/>
         <source>AV1 (graphics card, AMD)</source>
         <translation>AV1 (відеокарта, AMD)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="93"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="96"/>
+        <source>H.264 (the device&apos;s own encoder)</source>
+        <translation>H.264 (власний кодувальник пристрою)</translation>
+    </message>
+    <message>
+        <location filename="../src/core/video/videoencoders.cpp" line="99"/>
+        <source>H.265 / HEVC (the device&apos;s own encoder)</source>
+        <translation>H.265 / HEVC (власний кодувальник пристрою)</translation>
+    </message>
+    <message>
+        <location filename="../src/core/video/videoencoders.cpp" line="104"/>
         <source>H.264 (Apple VideoToolbox)</source>
         <translation>H.264 (Apple VideoToolbox)</translation>
     </message>
     <message>
-        <location filename="../src/core/video/videoencoders.cpp" line="96"/>
+        <location filename="../src/core/video/videoencoders.cpp" line="107"/>
         <source>H.265 / HEVC (Apple VideoToolbox)</source>
         <translation>H.265 / HEVC (Apple VideoToolbox)</translation>
     </message>
@@ -7063,6 +8980,7 @@ Shift+перетягування позначає частину; клацанн
 <context>
     <name>VideoJoin</name>
     <message>
+        <location filename="../src/core/video/libav.cpp" line="650"/>
         <location filename="../src/core/video/videojoin.cpp" line="147"/>
         <source>Choose two or more videos.</source>
         <translation>Виберіть два або більше відео.</translation>
@@ -7079,14 +8997,29 @@ Shift+перетягування позначає частину; клацанн
     </message>
     <message>
         <location filename="../src/core/video/videojoin.cpp" line="167"/>
+        <source>%1 was made by another encoder, or with other settings, than the first video: its pictures would not decode after a copy.</source>
+        <translation>%1 створено іншим кодувальником або з іншими налаштуваннями, ніж перше відео: після копіювання його кадри не декодуватимуться.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/video/videojoin.cpp" line="173"/>
         <source>The sound of %1 differs from that of the first video.</source>
         <translation>Звук %1 відрізняється від звуку першого відео.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/video/videojoin.cpp" line="191"/>
+        <source>%1 keeps its times otherwise than the first video (another kind of file): the ffmpeg program cannot copy them together.</source>
+        <translation>%1 зберігає час інакше, ніж перше відео (інший тип файлу): програма ffmpeg не може скопіювати їх разом.</translation>
     </message>
 </context>
 <context>
     <name>VideoJoinJob</name>
     <message>
-        <location filename="../src/core/video/videojoinjob.cpp" line="114"/>
+        <location filename="../src/core/video/videojoinjob.cpp" line="47"/>
+        <source>A temporary file could not be written.</source>
+        <translation>Не вдалося записати тимчасовий файл.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/video/videojoinjob.cpp" line="126"/>
         <source>ffmpeg could not be started; its location can be set in the settings.</source>
         <translation>Не вдалося запустити ffmpeg; його розташування можна вказати в налаштуваннях.</translation>
     </message>
@@ -7094,39 +9027,50 @@ Shift+перетягування позначає частину; клацанн
 <context>
     <name>VideoSync</name>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="48"/>
+        <location filename="../src/core/sync/videosync.cpp" line="51"/>
         <source>The video file name holds no recording time.</source>
         <translation>У назві відеофайлу немає часу запису.</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="53"/>
+        <location filename="../src/core/sync/videosync.cpp" line="56"/>
+        <location filename="../src/core/sync/videosync.cpp" line="124"/>
         <source>The data has no absolute time.</source>
         <translation>Дані не містять абсолютного часу.</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="66"/>
+        <location filename="../src/core/sync/videosync.cpp" line="69"/>
         <source>time zone from the data, %1</source>
         <translation>часовий пояс із даних, %1</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="67"/>
+        <location filename="../src/core/sync/videosync.cpp" line="70"/>
         <source>time zone of this computer, %1</source>
         <translation>часовий пояс цього комп’ютера, %1</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="72"/>
+        <location filename="../src/core/sync/videosync.cpp" line="75"/>
         <source>File name time (%1).</source>
         <translation>Час із назви файлу (%1).</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="88"/>
+        <location filename="../src/core/sync/videosync.cpp" line="91"/>
         <source>File name time (%1) did not overlap the data; shifted by %2 min to make it fit. Check it.</source>
         <translation>Час із назви файлу (%1) не збігався з даними; зсунуто на %2 min, щоб сумістити. Перевірте.</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="95"/>
+        <location filename="../src/core/sync/videosync.cpp" line="98"/>
         <source>The video and the data were not recorded at the same time.</source>
         <translation>Відео та дані записано в різний час.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/sync/videosync.cpp" line="131"/>
+        <source>By the camera&apos;s satellite clock the video was not recorded while the data was.</source>
+        <translation>За супутниковим годинником камери відео знято не тоді, коли записано дані.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/sync/videosync.cpp" line="137"/>
+        <source>The camera&apos;s satellite clock (%1 UTC).</source>
+        <translation>Супутниковий годинник камери (%1 UTC).</translation>
     </message>
 </context>
 <context>
@@ -7234,47 +9178,47 @@ Shift+перетягування позначає частину; клацанн
         <translation>стрижень і слід на графіку перевантажень не показано</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="849"/>
-        <source>a chart over distance is drawn over time</source>
-        <translation>графік за відстанню показано за часом</translation>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="850"/>
+        <source>a chart&apos;s stretch of the distance shows all of it</source>
+        <translation>відрізок відстані графіка показує всю відстань</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="858"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="859"/>
         <source>a chart&apos;s fixed value scale is set from the data</source>
         <translation>сталу шкалу графіка взято з даних</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="862"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="863"/>
         <source>chart axis labels are not drawn</source>
         <translation>підписи осей графіка не показано</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="920"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="921"/>
         <source>This is not an XML gauge: %1</source>
         <translation>Це не прилад XML: %1</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="925"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="926"/>
         <source>This is not an XML gauge.</source>
         <translation>Це не прилад XML.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="931"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="932"/>
         <source>Gauge file version %1 is not supported.</source>
         <translation>Версія файлу приладу %1 не підтримується.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="939"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="940"/>
         <source>The gauge has no size.</source>
         <translation>Прилад не має розміру.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="964"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="965"/>
         <source>The gauge has nothing in it that can be shown.</source>
         <translation>У приладі немає нічого, що можна показати.</translation>
     </message>
     <message>
-        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="979"/>
+        <location filename="../src/core/gauge/xmlgaugeimporter.cpp" line="980"/>
         <source>There is no %1 in %2.</source>
         <translation>У %2 немає %1.</translation>
     </message>

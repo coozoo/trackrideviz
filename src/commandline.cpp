@@ -13,6 +13,7 @@
 #include "telemetry/telemetryimporter.h"
 #include "video/exportjob.h"
 #include "video/exportplan.h"
+#include "video/lapexport.h"
 #include "video/exportprofile.h"
 #include "video/ffmpegtools.h"
 #include "video/libav.h"
@@ -27,10 +28,12 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QTimer>
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <csignal>
 #include <cstdio>
 #include <cstring>
@@ -50,17 +53,26 @@ const char *const kCommands[] = {"--render", "--list-encoders", "--list-profiles
 // how long terrain heights, the weather and map tiles are waited for before the export goes on without them
 const int kWaitForDownloadsMs = 60000;
 
-std::atomic<bool> interrupted{false};
+// Ctrl+C (or the terminal closed) once: stop with what is done; again: at once
+std::atomic<int> interrupted{0};
 
 void onInterrupt(int)
 {
-    interrupted = true;
+    ++interrupted;
 }
 
 void say(const QString &text)
 {
     std::fprintf(stdout, "%s\n", qPrintable(text));
     std::fflush(stdout);
+}
+
+// A number as given on the command line; "nan" and "inf" are numbers to Qt, not to an export.
+double finiteNumber(const QString &text, bool *ok)
+{
+    const double value = text.toDouble(ok);
+    *ok = *ok && std::isfinite(value);
+    return value;
 }
 
 int fail(const QString &text, int code = 1)
@@ -208,13 +220,45 @@ QString describe(const ExportSettings &settings)
                          : QCoreApplication::translate("CommandLine", "%1 kbit/s").arg(settings.bitrateKbps);
     return QCoreApplication::translate("CommandLine", "%1, %2, %3, sound: %4").arg(settings.encoder, rate,
                                             settings.height > 0 ? QCoreApplication::translate("CommandLine", "%1 pixels high").arg(settings.height) : QCoreApplication::translate("CommandLine", "size of the video"),
-                                            word(ExportSettings::AudioWords, settings.audio));
+                                            word(ExportSettings::AudioWords, settings.audio))
+           + (settings.isSpedUp() ? QCoreApplication::translate("CommandLine", ", %1 times faster, without the camera's sound")
+              .arg(settings.speedUp) : QString());
 }
 
 QString hms(double seconds)
 {
     const qint64 whole = qint64(std::max(0.0, seconds));
     return QString("%1:%2:%3").arg(whole / 3600).arg((whole / 60) % 60, 2, 10, QChar('0')).arg(whole % 60, 2, 10, QChar('0'));
+}
+
+// "1920x1080", "1080x1920@60", "1920x1080@30,#202020", "1920x1080,transparent"
+bool parseBackground(const QString &text, VideoBackground *background)
+{
+    static const QRegularExpression form(QStringLiteral("^(\\d+)x(\\d+)(?:@(\\d+))?(?:,(.+))?$"));
+    const QRegularExpressionMatch match = form.match(text.trimmed());
+    if (!match.hasMatch())
+        {
+            return false;
+        }
+    VideoBackground made;
+    made.size = QSize(match.captured(1).toInt(), match.captured(2).toInt());
+    made.fps = match.captured(3).isEmpty() ? 30 : match.captured(3).toInt();
+    const QString color = match.captured(4);
+    if (color.compare("transparent", Qt::CaseInsensitive) == 0)
+        {
+            made.color = QColor(0, 0, 0, 0);
+        }
+    else if (!color.isEmpty())
+        {
+            made.color = QColor(color);
+        }
+    if (!made.isOn() || made.size.width() > VideoBackground::kMaxSide || made.size.height() > VideoBackground::kMaxSide
+            || made.fps > VideoBackground::kMaxFps || !made.color.isValid())
+        {
+            return false;
+        }
+    *background = made;
+    return true;
 }
 
 int render(const QCommandLineParser &parser, bool preferOwn)
@@ -247,19 +291,40 @@ int render(const QCommandLineParser &parser, bool preferOwn)
         {
             project.telemetryPath = QFileInfo(parser.value("data")).absoluteFilePath();
         }
-    if (project.videoPath.isEmpty())
+    if (parser.isSet("background"))
         {
-            return fail(QCoreApplication::translate("CommandLine", "No video: give a project, or --video."), 2);
+            if (parser.isSet("video"))
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "--background is in place of a video: give one of them."), 2);
+                }
+            if (!parseBackground(parser.value("background"), &project.background))
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "--background wants a size, then a frame rate and a color "
+                                                            "if wanted: 1920x1080, 1080x1920@60, 1920x1080@30,#202020, "
+                                                            "1920x1080,transparent."), 2);
+                }
+            project.videoPath.clear();
         }
-    if (!QFileInfo::exists(project.videoPath))
+    // no video: the gauges over the background, as long as the data
+    const bool noVideo = project.videoPath.isEmpty();
+    if (noVideo && !project.background.isOn())
+        {
+            return fail(QCoreApplication::translate("CommandLine", "No video: give a project, --video or --background."), 2);
+        }
+    if (noVideo && project.telemetryPath.isEmpty())
+        {
+            return fail(QCoreApplication::translate("CommandLine", "Without a video the data is needed: it is as long as the data."), 2);
+        }
+    if (!noVideo && !QFileInfo::exists(project.videoPath))
         {
             return fail(QCoreApplication::translate("CommandLine", "The video %1 is not there.").arg(project.videoPath));
         }
 
     const QString ffmpeg = FfmpegTools::ffmpegProgram();
-    MediaInfo info;
+    // the background's length is the data's, once it is read
+    MediaInfo info = project.background.mediaInfo(0.0);
     QString probeError;
-    if (!MediaProbe::probe(FfmpegTools::ffprobeProgram(), project.videoPath, &info, &probeError, preferOwn))
+    if (!noVideo && !MediaProbe::probe(FfmpegTools::ffprobeProgram(), project.videoPath, &info, &probeError, preferOwn))
         {
             return fail(probeError);
         }
@@ -307,14 +372,15 @@ int render(const QCommandLineParser &parser, bool preferOwn)
         }
 
     // where it goes: given, or beside the video; known before anything slow is done
-    const bool gauges = parser.isSet("gauges-only");
+    const bool gauges = parser.isSet("gauges-only") || (noVideo && project.background.isTransparent());
     QString suffix = gauges ? QStringLiteral("mov") : profile->suffix;
     const int audioAsked = parser.isSet("audio") ? indexOfWord(ExportSettings::AudioWords, parser.value("audio")) : -1;
     if (!gauges && ExportSettings::needsMatroska(audioAsked >= 0 ? ExportSettings::Audio(audioAsked) : profile->audio))
         {
             suffix = QStringLiteral("mkv");
         }
-    const QFileInfo video(project.videoPath);
+    // the file is named after the video, else the data
+    const QFileInfo video(noVideo ? project.telemetryPath : project.videoPath);
     const QString outputPath = parser.isSet("output") ? QFileInfo(parser.value("output")).absoluteFilePath()
                                : video.absolutePath() + "/" + video.completeBaseName() + (gauges ? "_gauges." : "_overlay.") + suffix;
     const QFileInfo output(outputPath);
@@ -322,7 +388,8 @@ int render(const QCommandLineParser &parser, bool preferOwn)
         {
             return fail(QCoreApplication::translate("CommandLine", "The folder %1 is not there.").arg(output.absolutePath()));
         }
-    if (output.exists() && !parser.isSet("overwrite"))
+    // with --laps each lap's own file is looked at
+    if (output.exists() && !parser.isSet("overwrite") && !parser.isSet("laps"))
         {
             return fail(QCoreApplication::translate("CommandLine", "%1 is there already; --overwrite replaces it.").arg(output.filePath()), 2);
         }
@@ -359,24 +426,45 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                         return waiting || weatherWaiting;
                     }, kWaitForDownloadsMs);
                 }
-            session = LapEngine::apply(worked, project.startFinish, project.sectors);
+            session = LapEngine::apply(worked, project.startFinish, project.sectors, project.referenceLap);
         }
     else
         {
             say(QCoreApplication::translate("CommandLine", "No data: the gauges show none."));
+        }
+    if (noVideo)
+        {
+            info = project.background.mediaInfo(session ? session->duration() : 0.0);
+            if (info.duration <= 0.0)
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "The data has no length to make a video of."));
+                }
+            // the picture runs on the data's own time
+            project.syncOffset = 0.0;
+            project.videoShifts.clear();
+        }
+
+    if (parser.isSet("timelapse"))
+        {
+            bool ok = false;
+            project.syncRate = finiteNumber(parser.value("timelapse"), &ok);
+            if (!ok || project.syncRate <= 0.0)
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "--timelapse wants the seconds of data in a second of video, as 10 or 30."), 2);
+                }
         }
 
     // in step: as given; a project's as saved; otherwise by the clocks, as the window does
     if (parser.isSet("offset"))
         {
             bool ok = false;
-            project.syncOffset = parser.value("offset").toDouble(&ok);
+            project.syncOffset = finiteNumber(parser.value("offset"), &ok);
             if (!ok)
                 {
                     return fail(QCoreApplication::translate("CommandLine", "--offset wants seconds, as 12.5 or -3600."), 2);
                 }
         }
-    else if (adHoc && session)
+    else if (adHoc && session && !noVideo)
         {
             if (QFileInfo(project.videoPath) == QFileInfo(project.telemetryPath))
                 {
@@ -384,9 +472,7 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                 }
             else
                 {
-                    const QDateTime wallClock = VideoSync::wallClockFromFileName(QFileInfo(project.videoPath).fileName());
-                    const int systemUtcOffset = wallClock.isValid() ? QDateTime(wallClock.date(), wallClock.time()).offsetFromUtc() : 0;
-                    const VideoSync::Result result = VideoSync::match(*session, wallClock, info.duration, systemUtcOffset);
+                    const VideoSync::Result result = VideoSync::byClocks(*session, project.videoPath, info.duration, project.sync().rate);
                     if (!result.ok)
                         {
                             return fail(QCoreApplication::translate("CommandLine", "The video and the data could not be put in step: %1 Give --offset.")
@@ -505,13 +591,23 @@ int render(const QCommandLineParser &parser, bool preferOwn)
             settings.picture = ExportSettings::GaugesOnly;
             settings.audio = ExportSettings::NoAudio;
         }
+    settings.background = project.background.color;
+    if (parser.isSet("faster"))
+        {
+            bool ok = false;
+            settings.speedUp = finiteNumber(parser.value("faster"), &ok);
+            if (!ok || settings.speedUp < 1.0)
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "--faster wants how many times faster, 1 or more, as 4."), 2);
+                }
+        }
     if (parser.isSet("from") || parser.isSet("to"))
         {
             bool fromOk = true;
             bool toOk = true;
-            const double from = parser.isSet("from") ? parser.value("from").toDouble(&fromOk) : 0.0;
-            const double to = parser.isSet("to") ? parser.value("to").toDouble(&toOk) : info.duration;
-            if (!fromOk || !toOk || to <= from)
+            const double from = parser.isSet("from") ? finiteNumber(parser.value("from"), &fromOk) : 0.0;
+            const double to = parser.isSet("to") ? finiteNumber(parser.value("to"), &toOk) : info.duration;
+            if (!fromOk || !toOk || from < 0.0 || to <= from || (info.duration > 0.0 && from >= info.duration))
                 {
                     return fail(QCoreApplication::translate("CommandLine", "--from and --to want seconds into the video, the end after the start."), 2);
                 }
@@ -551,84 +647,148 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                         .arg(output.suffix()), 2);
         }
 
-    say(QCoreApplication::translate("CommandLine", "%1 -> %2").arg(video.fileName(), output.filePath()));
-    say(QCoreApplication::translate("CommandLine", "Profile: %1; %2").arg(profile->name, gauges ? QCoreApplication::translate("CommandLine", "the gauges alone, see-through") : describe(settings)));
-    const ExportPlan plan = ExportPlan::make(project.videoPath, info, settings, overlay, project.cuts, soundtrack);
-    ExportJob job(ffmpeg, plan, overlay, project.sync(), nullptr, own ? ExportJob::OwnEngine : ExportJob::ProgramEngine);
-    const bool quiet = parser.isSet("quiet");
-    QEventLoop loop;
-    ExportJob::Outcome outcome = ExportJob::Failed;
-    QString message;
-    QElapsedTimer clockRunning;
-    clockRunning.start();
-    // in a terminal one line kept up to date a few times a second; into a file or another program
-    // a line every tenth
-#ifdef Q_OS_WIN
-    const bool terminal = _isatty(_fileno(stderr));
-#else
-    const bool terminal = isatty(fileno(stderr));
-#endif
-    QElapsedTimer sinceShown;
-    int tenthShown = -1;
-    bool doneShown = false;
-    QObject::connect(&job, &ExportJob::progress, &job, [&](qint64 frame, qint64 total, double fps)
+    // one export, `one` into `file`: the exit code
+    auto exportOne = [&](const ExportSettings &one, const QFileInfo &file) -> int
     {
-        if (quiet || total <= 0 || doneShown)
-            {
-                return;
-            }
-        const bool done = frame >= total;
-        const double part = std::min(1.0, double(frame) / total);
-        const int tenth = int(part * 10.0);
-        if (terminal ? (!done && sinceShown.isValid() && sinceShown.elapsed() < 250) : (tenth == tenthShown && !done))
-            {
-                return;
-            }
-        sinceShown.start();
-        tenthShown = tenth;
-        doneShown = done;
-        const double elapsed = clockRunning.elapsed() / 1000.0;
-        const double left = part > 0.01 ? elapsed / part - elapsed : 0.0;
-        std::fprintf(stderr, terminal ? "\r%5.1f %%  %lld / %lld  %.1f fps  %s %s   " : "%5.1f %%  %lld / %lld  %.1f fps  %s %s\n",
-                     100.0 * part, (long long)frame, (long long)total, fps, qPrintable(QCoreApplication::translate("CommandLine", "left")), qPrintable(hms(left)));
-        std::fflush(stderr);
-    });
-    QObject::connect(&job, &ExportJob::finished, &job, [&](ExportJob::Outcome how, const QString &why)
-    {
-        outcome = how;
-        message = why;
-        loop.quit();
-    });
-    // Ctrl+C ends it early with a playable file, as Stop in the window does
-    QTimer watch;
-    QObject::connect(&watch, &QTimer::timeout, &job, [&]()
-    {
-        if (interrupted)
-            {
-                job.stop();
-            }
-    });
-    watch.start(200);
-    QTimer::singleShot(0, &job, &ExportJob::start);
-    loop.exec();
-    if (!quiet && terminal)
+        say(QCoreApplication::translate("CommandLine", "%1 -> %2").arg(video.fileName(), file.filePath()));
+        say(QCoreApplication::translate("CommandLine", "Profile: %1; %2").arg(profile->name, gauges ? QCoreApplication::translate("CommandLine", "the gauges alone, see-through") : describe(one)));
+        const ExportPlan plan = ExportPlan::make(project.videoPath, info, one, overlay, project.cuts, soundtrack);
+        ExportJob job(ffmpeg, plan, overlay, project.sync(), nullptr, own ? ExportJob::OwnEngine : ExportJob::ProgramEngine);
+        const bool quiet = parser.isSet("quiet");
+        QEventLoop loop;
+        ExportJob::Outcome outcome = ExportJob::Failed;
+        QString message;
+        QElapsedTimer clockRunning;
+        clockRunning.start();
+        // in a terminal one line kept up to date a few times a second; into a file or another program
+        // a line every tenth
+    #ifdef Q_OS_WIN
+        const bool terminal = _isatty(_fileno(stderr));
+    #else
+        const bool terminal = isatty(fileno(stderr));
+    #endif
+        QElapsedTimer sinceShown;
+        int tenthShown = -1;
+        bool doneShown = false;
+        QObject::connect(&job, &ExportJob::progress, &job, [&](qint64 frame, qint64 total, double fps)
         {
-            std::fprintf(stderr, "\n");
-        }
-    switch (outcome)
+            if (quiet || total <= 0 || doneShown)
+                {
+                    return;
+                }
+            const bool done = frame >= total;
+            const double part = std::min(1.0, double(frame) / total);
+            const int tenth = int(part * 10.0);
+            if (terminal ? (!done && sinceShown.isValid() && sinceShown.elapsed() < 250) : (tenth == tenthShown && !done))
+                {
+                    return;
+                }
+            sinceShown.start();
+            tenthShown = tenth;
+            doneShown = done;
+            const double elapsed = clockRunning.elapsed() / 1000.0;
+            const double left = part > 0.01 ? elapsed / part - elapsed : 0.0;
+            std::fprintf(stderr, terminal ? "\r%5.1f %%  %lld / %lld  %.1f fps  %s %s   " : "%5.1f %%  %lld / %lld  %.1f fps  %s %s\n",
+                         100.0 * part, (long long)frame, (long long)total, fps, qPrintable(QCoreApplication::translate("CommandLine", "left")), qPrintable(hms(left)));
+            std::fflush(stderr);
+        });
+        QObject::connect(&job, &ExportJob::finished, &job, [&](ExportJob::Outcome how, const QString &why)
         {
-        case ExportJob::Succeeded:
-            say(QCoreApplication::translate("CommandLine", "Done in %1: %2").arg(hms(clockRunning.elapsed() / 1000.0), output.filePath()));
-            return 0;
-        case ExportJob::Stopped:
-            say(QCoreApplication::translate("CommandLine", "Stopped; what was done so far is in %1").arg(output.filePath()));
-            return 130;
-        case ExportJob::Canceled:
-            return 130;
-        case ExportJob::Failed:
-            break;
+            outcome = how;
+            message = why;
+            loop.quit();
+        });
+        // Ctrl+C ends it early with a playable file, as Stop in the window does; a second one
+        // at once (ffmpeg is in a group of its own and does not hear it)
+        QTimer watch;
+        QObject::connect(&watch, &QTimer::timeout, &job, [&]()
+        {
+            if (interrupted >= 2)
+                {
+                    job.cancel();
+                }
+            else if (interrupted)
+                {
+                    job.stop();
+                }
+        });
+        watch.start(200);
+        QTimer::singleShot(0, &job, &ExportJob::start);
+        loop.exec();
+        if (!quiet && terminal)
+            {
+                std::fprintf(stderr, "\n");
+            }
+        switch (outcome)
+            {
+            case ExportJob::Succeeded:
+                say(QCoreApplication::translate("CommandLine", "Done in %1: %2").arg(hms(clockRunning.elapsed() / 1000.0), file.filePath()));
+                return 0;
+            case ExportJob::Stopped:
+                say(QCoreApplication::translate("CommandLine", "Stopped; what was done so far is in %1").arg(file.filePath()));
+                return 130;
+            case ExportJob::Canceled:
+                return 130;
+            case ExportJob::Failed:
+                break;
+            }
+        return fail(message.isEmpty() ? QCoreApplication::translate("CommandLine", "The export failed.") : message);
+    };
+    if (!parser.isSet("laps"))
+        {
+            return exportOne(settings, output);
         }
-    return fail(message.isEmpty() ? QCoreApplication::translate("CommandLine", "The export failed.") : message);
+
+    // one video per lap: each in its own file, named with its number
+    if (parser.isSet("from") || parser.isSet("to"))
+        {
+            return fail(QCoreApplication::translate("CommandLine", "--laps and --from or --to do not go together: the laps are the parts."), 2);
+        }
+    const QVector<TimeRange> lapRanges = session ? LapExport::ranges(*session, project.sync(), info.duration) : QVector<TimeRange>();
+    QVector<int> laps;
+    QString error;
+    if (lapRanges.isEmpty())
+        {
+            return fail(QCoreApplication::translate("CommandLine", "The data has no laps: place a start/finish line in the window, "
+                                                    "or use data whose device recorded laps."), 2);
+        }
+    if (!LapExport::numbers(parser.value("laps"), int(lapRanges.size()), &laps, &error))
+        {
+            return fail(error, 2);
+        }
+    laps.erase(std::remove_if(laps.begin(), laps.end(), [&lapRanges](int lap) { return lapRanges.at(lap - 1).length() <= 0.0; }),
+               laps.end());
+    if (laps.isEmpty())
+        {
+            return fail(QCoreApplication::translate("CommandLine", "The video shows none of these laps."), 2);
+        }
+    for (int lap : std::as_const(laps))
+        {
+            const QFileInfo file(LapExport::outputPath(output.filePath(), lap, int(lapRanges.size())));
+            if (file.exists() && !parser.isSet("overwrite"))
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "%1 is there already; --overwrite replaces it.").arg(file.filePath()), 2);
+                }
+        }
+    for (int i = 0; i < laps.size(); ++i)
+        {
+            const int lap = laps.at(i);
+            ExportSettings one = settings;
+            one.start = lapRanges.at(lap - 1).start;
+            one.duration = lapRanges.at(lap - 1).length();
+            one.outputPath = LapExport::outputPath(output.filePath(), lap, int(lapRanges.size()));
+            say(QCoreApplication::translate("CommandLine", "Lap %1 (%2 of %3)").arg(lap).arg(i + 1).arg(laps.size()));
+            const int code = exportOne(one, QFileInfo(one.outputPath));
+            if (code != 0)
+                {
+                    return code;
+                }
+        }
+    if (laps.size() > 1)
+        {
+            say(QCoreApplication::translate("CommandLine", "%1 videos, one per lap.").arg(laps.size()));
+        }
+    return 0;
 }
 }
 
@@ -664,6 +824,10 @@ int CommandLine::run()
 {
     std::signal(SIGINT, onInterrupt);
     std::signal(SIGTERM, onInterrupt);
+#ifdef SIGHUP
+    // the terminal closed: ffmpeg, in a group of its own, is not told
+    std::signal(SIGHUP, onInterrupt);
+#endif
     // Qt's own messages (fonts, plugins) only with --verbose: they would bury the progress
     const QStringList arguments = QCoreApplication::arguments();
     if (arguments.contains("--verbose"))
@@ -718,9 +882,13 @@ int CommandLine::run()
         {"list-templates", QCoreApplication::translate("CommandLine", "The templates of the library.")},
         {"project", QCoreApplication::translate("CommandLine", "The project to export."), "file"},
         {"video", QCoreApplication::translate("CommandLine", "The video (in place of the project's)."), "file"},
+        {"background", QCoreApplication::translate("CommandLine", "No video: the gauges over a plain color as long as the data. "
+                                        "A size, then a frame rate and a color if wanted: 1920x1080@30,#202020; "
+                                        "\"transparent\" for the gauges alone."), "picture"},
         {"data", QCoreApplication::translate("CommandLine", "The data: .fit, .gpx, .tcx, .csv, NMEA, VBO, or a GoPro video's own (in place of the project's)."), "file"},
         {"template", QCoreApplication::translate("CommandLine", "The gauges of this template of the library, placed for the video's shape (in place of the project's)."), "name"},
         {"offset", QCoreApplication::translate("CommandLine", "Data time = video time + this many seconds (in place of the synchronization)."), "seconds"},
+        {"timelapse", QCoreApplication::translate("CommandLine", "A time-lapse video: this many seconds of the data in each second of it (10, 30...)."), "factor"},
         {QStringList{"o", "output"}, QCoreApplication::translate("CommandLine", "The file to write; its suffix (.mp4, .mkv, .mov, .webm) is the container. "
                                         "Without it: beside the video, named <video>_overlay.<suffix>."), "file"},
         {QStringList{"y", "overwrite"}, QCoreApplication::translate("CommandLine", "Replace the output file when it is there.")},
@@ -739,6 +907,8 @@ int CommandLine::run()
         {"gauges-only", QCoreApplication::translate("CommandLine", "The gauges alone on a see-through background, for another editor: .mov (ProRes 4444) or .webm.")},
         {"from", QCoreApplication::translate("CommandLine", "Start this many seconds into the video."), "seconds"},
         {"to", QCoreApplication::translate("CommandLine", "End this many seconds into the video."), "seconds"},
+        {"laps", QCoreApplication::translate("CommandLine", "One video per lap, named <output>_lapNN: all, or laps as 3 or 1,4-6."), "laps"},
+        {"faster", QCoreApplication::translate("CommandLine", "The output plays this many times faster, without the camera's sound (2, 4, 10...)."), "factor"},
         {QStringList{"q", "quiet"}, QCoreApplication::translate("CommandLine", "No progress, only the outcome.")},
         {"verbose", QCoreApplication::translate("CommandLine", "Qt's own messages too, for finding out what goes wrong.")},
     };

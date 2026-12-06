@@ -455,9 +455,9 @@ double movieLength(const QByteArray &moov)
     return timescale > 0.0 ? duration / timescale : 0.0;
 }
 
-// The data samples of an MP4 and the length of its video. False, with *error, when it is
-// no MP4 or holds no data track.
-bool readPayloads(QIODevice *device, QVector<GpmfImporter::Payload> *payloads, double *length, QString *error)
+// Where the data samples of an MP4 are, and the length of its video. False, with *error, when
+// it is no MP4 or holds no data track.
+bool readIndex(QIODevice *device, QVector<Sample> *samples, double *length, QString *error)
 {
     // the index of the file: among its outermost boxes, wherever the camera put it
     QByteArray moov;
@@ -498,10 +498,21 @@ bool readPayloads(QIODevice *device, QVector<GpmfImporter::Payload> *payloads, d
             return false;
         }
     *length = movieLength(moov);
-    const QVector<Sample> samples = dataSamples(moov);
-    if (samples.isEmpty())
+    *samples = dataSamples(moov);
+    if (samples->isEmpty())
         {
             *error = QCoreApplication::translate("GpmfImporter", "The video holds no data of its own. Only GoPro cameras write positions into their videos.");
+            return false;
+        }
+    return true;
+}
+
+// The data samples of an MP4 and the length of its video, as readIndex().
+bool readPayloads(QIODevice *device, QVector<GpmfImporter::Payload> *payloads, double *length, QString *error)
+{
+    QVector<Sample> samples;
+    if (!readIndex(device, &samples, length, error))
+        {
             return false;
         }
     for (const Sample &sample : samples)
@@ -593,6 +604,35 @@ TelemetrySessionPtr GpmfImporter::load(const QString &path, QString *error)
     session->setSourceInfo(QCoreApplication::translate("GpmfImporter", "GoPro, %n chapter(s) from %1", nullptr, int(chapters.size()))
                            .arg(QFileInfo(chapters.first()).fileName()));
     return session;
+}
+
+bool GpmfImporter::cameraClock(const QString &path, QDateTime *utc, double *videoTime)
+{
+    QFile file(path);
+    QVector<Sample> samples;
+    double length = 0.0;
+    QString error;
+    if (!file.open(QIODevice::ReadOnly) || !readIndex(&file, &samples, &length, &error))
+        {
+            return false;
+        }
+    Reading reading;
+    for (const Sample &sample : std::as_const(samples))
+        {
+            if (sample.size <= 0 || sample.size > (1 << 24) || !file.seek(sample.offset))
+                {
+                    continue;
+                }
+            const Payload payload{sample.start, sample.duration, file.read(sample.size)};
+            readRecords(payload.data, 0, payload.data.size(), payload, Stream(), &reading);
+            if (reading.firstUtc.isValid())
+                {
+                    *utc = reading.firstUtc;
+                    *videoTime = reading.firstUtcTime;
+                    return true;
+                }
+        }
+    return false;
 }
 
 TelemetrySessionPtr GpmfImporter::read(QIODevice *device, QString *error)

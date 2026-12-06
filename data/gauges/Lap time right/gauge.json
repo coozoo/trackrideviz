@@ -10,7 +10,8 @@
         "lapTime",
         "bestLapTime",
         "previousLapTime",
-        "sectorTime"
+        "sectorTime",
+        "elapsedTime"
     ],
     "components": [
         {

@@ -16,11 +16,22 @@ const char kFormat[] = "rtvproj";
 // 2: gauges are bound to a channel, the project has a color theme
 const int kVersion = 2;
 
+// An address Android hands over for a file (content://): no folder to be relative to, and
+// QDir's cleaning would take one of its slashes away.
+bool isAddress(const QString &path)
+{
+    return path.startsWith(QLatin1String("content:"));
+}
+
 QString toStored(const QString &path, const QDir &projectDir)
 {
     if (path.isEmpty())
         {
             return QString();
+        }
+    if (isAddress(path) || isAddress(projectDir.path()))
+        {
+            return path;
         }
     // Relative only for what lies in the project's folder or below it. A
     // chain of "../../.." to some unrelated place would break on the first
@@ -32,9 +43,9 @@ QString toStored(const QString &path, const QDir &projectDir)
 
 QString fromStored(const QString &stored, const QDir &projectDir)
 {
-    if (stored.isEmpty())
+    if (stored.isEmpty() || isAddress(stored))
         {
-            return QString();
+            return stored;
         }
     const QString path = QDir::cleanPath(QFileInfo(stored).isAbsolute() ? stored : projectDir.absoluteFilePath(stored));
     if (!QFileInfo::exists(path))
@@ -72,9 +83,21 @@ QByteArray ProjectFile::toJson(const Project &project, const QString &projectDir
                 {
                     object.insert("closeUp", item.closeUp);
                 }
+            if (item.speedZoom.isOn())
+                {
+                    object.insert("speedZoom", item.speedZoom.toJson());
+                }
             if (item.headingUp >= 0)
                 {
                     object.insert("headingUp", item.headingUp > 0);
+                }
+            if (item.flyover >= 0)
+                {
+                    object.insert("flyover", item.flyover > 0);
+                }
+            if (item.flyoverCamera.isSet())
+                {
+                    object.insert("flyoverCamera", item.flyoverCamera.toJson());
                 }
             if (item.units != OverlayItem::AsSettings)
                 {
@@ -89,13 +112,17 @@ QByteArray ProjectFile::toJson(const Project &project, const QString &projectDir
         {"version", kVersion},
         {"video", toStored(project.videoPath, dir)},
         {"data", toStored(project.telemetryPath, dir)},
-        {"sync", QJsonObject{{"offset", project.syncOffset}, {"manual", project.syncIsManual}}},
+        {"sync", QJsonObject{{"offset", project.syncOffset}, {"manual", project.syncIsManual}, {"rate", project.syncRate}}},
         {"overlay", overlay},
         {"theme", project.theme.toJson()},
     };
     if (project.layoutAspect > 0.0)
         {
             root.insert("layoutAspect", project.layoutAspect);
+        }
+    if (project.background.isOn())
+        {
+            root.insert("background", project.background.toJson());
         }
     if (!project.moreData.isEmpty())
         {
@@ -186,6 +213,10 @@ QByteArray ProjectFile::toJson(const Project &project, const QString &projectDir
                 }
             root["sectors"] = sectors;
         }
+    if (project.referenceLap > 0)
+        {
+            root["referenceLap"] = project.referenceLap;
+        }
     if (project.wind.used)
         {
             root["wind"] = QJsonObject{{"speed", project.wind.speed}, {"from", project.wind.from}};
@@ -234,6 +265,7 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
     const QDir dir(projectDir);
     Project loaded;
     loaded.videoPath = fromStored(root.value("video").toString(), dir);
+    loaded.background = VideoBackground::fromJson(root.value("background").toObject());
     loaded.telemetryPath = fromStored(root.value("data").toString(), dir);
     for (const QJsonValue &value : root.value("moreData").toArray())
         {
@@ -254,6 +286,7 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
     const QJsonObject sync = root.value("sync").toObject();
     loaded.syncOffset = sync.value("offset").toDouble();
     loaded.syncIsManual = sync.value("manual").toBool();
+    loaded.syncRate = std::max(1e-3, sync.value("rate").toDouble(1.0));
     const QJsonArray line = root.value("startFinish").toArray();
     if (line.size() == 4)
         {
@@ -278,6 +311,7 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
             loaded.cuts.append({cut.at(0).toDouble(), cut.at(1).toDouble()});
         }
     loaded.cuts = CutList::normalized(loaded.cuts);
+    loaded.referenceLap = std::max(0, root.value("referenceLap").toInt());
     for (const QJsonValue &value : root.value("sectors").toArray())
         {
             const QJsonArray sector = value.toArray();
@@ -345,9 +379,18 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
                     item.streets = object.value("streets").toBool() ? OverlayItem::Shown : OverlayItem::Hidden;
                 }
             item.closeUp = object.value("closeUp").toDouble(-1.0);
+            item.speedZoom = GaugeComponent::SpeedZoom::fromJson(object.value("speedZoom"));
             if (object.contains("headingUp"))
                 {
                     item.headingUp = object.value("headingUp").toBool() ? 1 : 0;
+                }
+            if (object.contains("flyover"))
+                {
+                    item.flyover = object.value("flyover").toBool() ? 1 : 0;
+                }
+            if (object.contains("flyoverCamera"))
+                {
+                    item.flyoverCamera = GaugeComponent::FlyoverCamera::fromJson(object.value("flyoverCamera"));
                 }
             if (object.contains("units"))
                 {
@@ -369,9 +412,11 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
 bool ProjectFile::save(const QString &path, const Project &project, QString *error)
 {
     // written to a temporary file and renamed: a crash or a full disk cannot
-    // leave a half-written project in place of the good one
+    // leave a half-written project in place of the good one. An address Android hands over
+    // (content://) has no folder for that file: written in place, the old end cut off
     QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)
+    file.setDirectWriteFallback(isAddress(path));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)
             || file.write(toJson(project, QFileInfo(path).absolutePath())) < 0
             || !file.commit())
         {
@@ -382,6 +427,19 @@ bool ProjectFile::save(const QString &path, const Project &project, QString *err
             return false;
         }
     return true;
+}
+
+bool ProjectFile::isProject(const QString &path)
+{
+    // a project is small; anything that does not start as JSON is not read further
+    const qint64 kMostBytes = 4 * 1024 * 1024;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly) || !file.peek(64).trimmed().startsWith('{'))
+        {
+            return false;
+        }
+    const QJsonDocument json = QJsonDocument::fromJson(file.read(kMostBytes));
+    return json.isObject() && json.object().value("format").toString() == QLatin1String(kFormat);
 }
 
 bool ProjectFile::load(const QString &path, Project *project, QString *error)

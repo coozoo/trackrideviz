@@ -695,6 +695,89 @@ class Rider:
                 + self.leg(angle) + self.body())
 
 
+class RiderWoman(Rider):
+    """The same rider as a woman: a slimmer, slightly more upright back, the belly side drawn in
+    to the waist and a gentle curve of the chest, slimmer arms, a rounded road helmet with a
+    ponytail from under it. Legs and bike as the rider's, so the two pedal alike."""
+
+    SHOULDER = (47, -71)
+
+    CHEST = (0.55, 1.0, 2.6)    # along the torso from, to (0 hip, 1 shoulder), how far out
+    WAIST = (0.08, 0.6, 1.8)    # where the belly side is drawn in, and how much
+
+    def chest(self):
+        """A long, gentle curve of the chest along the torso's underside: the torso's lower edge
+        pushed out a little, most in the middle of the stretch, back to the edge at its ends."""
+        start, end, out = self.CHEST
+        (x0, y0), (cx, cy), (x1, y1) = self.HIP, (29, -78), self.SHOULDER
+        half = 5.5        # half the torso's width (its stroke is 11)
+        outer, inner = [], []
+        steps = 14
+        for i in range(steps + 1):
+            t = start + (end - start) * i / steps
+            px = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1
+            py = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1
+            dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx)
+            dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy)
+            length = math.hypot(dx, dy)
+            # the normal towards the underside (down, away from the back)
+            nx, ny = -dy / length, dx / length
+            if ny < 0:
+                nx, ny = -nx, -ny
+            bulge = out * math.sin(math.pi * i / steps)
+            outer.append((px + nx * (half + bulge), py + ny * (half + bulge)))
+            inner.append((px + nx * (half - 2.0), py + ny * (half - 2.0)))
+        points = outer + inner[::-1]
+        d = "M" + " L".join(self.p(q) for q in points) + " Z"
+        return f"<path d='{d}' {theme(self.color)}/>"
+
+    def torso(self):
+        """The torso from the hip to the shoulder: the back's line as the rider's, the belly side
+        drawn in towards the waist, so the figure is gentler; rounded at the shoulder."""
+        start, end, dip = self.WAIST
+        (x0, y0), (cx, cy), (x1, y1) = self.HIP, (29, -78), self.SHOULDER
+        half = 5.5
+        back, belly = [], []
+        steps = 24
+        for i in range(steps + 1):
+            t = i / steps
+            px = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1
+            py = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1
+            dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx)
+            dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy)
+            length = math.hypot(dx, dy)
+            nx, ny = -dy / length, dx / length
+            if ny < 0:
+                nx, ny = -nx, -ny
+            inside = dip * math.sin(math.pi * (t - start) / (end - start)) if start <= t <= end else 0.0
+            back.append((px - nx * half, py - ny * half))
+            belly.append((px + nx * (half - inside), py + ny * (half - inside)))
+        d = "M" + " L".join(self.p(q) for q in back + belly[::-1]) + " Z"
+        sx, sy = self.at(self.SHOULDER)
+        return (f"<path d='{d}' {theme(self.color)}/>"
+                f"<circle cx='{fmt(sx)}' cy='{fmt(sy)}' r='{fmt(half * self.k)}' {theme(self.color)}/>")
+
+    def body(self):
+        hx, hy = self.at((56, -76))
+        r = 6.5 * self.k
+        # a rounded helmet over the head, vents suggested by its edge
+        helmet = (f"M{self.p((47, -79))} Q{self.p((51, -89))} {self.p((60, -87))} Q{self.p((66, -84))} {self.p((64, -78))} "
+                  f"L{self.p((50, -77))} Z")
+        # the ponytail: out from under the helmet's back, full at the tie and tapering as it falls
+        # over the nape; outlined in the background so it shows against the back
+        ponytail = (f"M{self.p((50, -82))} Q{self.p((43, -85))} {self.p((38, -80))} Q{self.p((34, -76))} {self.p((34, -70))} "
+                    f"Q{self.p((38, -74))} {self.p((42, -76))} Q{self.p((46, -77.5))} {self.p((50, -77))} Z")
+        sx, sy = self.at(self.HIP)
+        chest = self.chest()
+        return (f"<circle cx='{fmt(sx)}' cy='{fmt(sy)}' r='{fmt(7 * self.k)}' {theme(self.color)}/>"
+                + self.torso() + chest +
+                f"<path d='M{self.p(self.SHOULDER)} L{self.p((54, -57))} L{self.p((63, -50))}' {self.paint(4.5)}/>"
+                f"<path d='{ponytail}' {theme(self.color)} stroke='@background' stroke-width='{fmt(1.6 * self.k)}' "
+                f"stroke-linejoin='round'/>"
+                f"<circle cx='{fmt(hx)}' cy='{fmt(hy)}' r='{fmt(r)}' {theme(self.color)}/>"
+                f"<path d='{helmet}' {theme(self.color)}/>")
+
+
 def strip_of(box, steps, draw):
     """`steps` pictures of what `draw(i)` draws inside `box` (x, y, w, h), side by side: an
     animation strip, (svg, image frame, frame rect)."""
@@ -813,6 +896,62 @@ class Runner:
         return (math.floor(x0), math.floor(y0), math.ceil(88 * self.k), math.ceil(116 * self.k))
 
 
+class RunnerWoman(Runner):
+    """The same runner as a woman: a slimmer torso with a gentle curve of the chest and the waist
+    drawn in, slimmer arms, a ponytail from the back of the head that swings with the steps.
+    The legs as the runner's, so the two run alike."""
+
+    def arm(self, phase, lift, opacity=None):
+        swing = -28 * math.sin(2 * math.pi * phase)
+        elbow = self.limb(self.SHOULDER, self.UPPER_ARM, swing)
+        hand = self.limb(elbow, self.FOREARM, swing + 95)
+        return f"<path d='M{self.p(self.SHOULDER, lift)} L{self.p(elbow, lift)} L{self.p(hand, lift)}' {self.paint(4.6, opacity)}/>"
+
+    def torso(self, lift):
+        """From the hip to the shoulder: the back straight, the front drawn in at the waist and
+        out at the chest, both gently."""
+        (x0, y0), (x1, y1) = self.HIP, self.SHOULDER
+        dx, dy = x1 - x0, y1 - y0
+        length = math.hypot(dx, dy)
+        # across the torso, towards the front (forwards is +x)
+        nx, ny = -dy / length, dx / length
+        if nx < 0:
+            nx, ny = -nx, -ny
+        half = 5.6
+        back, front = [], []
+        steps = 20
+        for i in range(steps + 1):
+            t = i / steps
+            px, py = x0 + dx * t, y0 + dy * t
+            waist = 1.4 * math.sin(math.pi * min(1.0, t / 0.55)) if t < 0.55 else 0.0
+            chest = 2.2 * math.sin(math.pi * (t - 0.55) / 0.4) if 0.55 <= t <= 0.95 else 0.0
+            back.append((px - nx * half, py - ny * half))
+            front.append((px + nx * (half - waist + chest), py + ny * (half - waist + chest)))
+        d = "M" + " L".join(self.p(q, lift) for q in back + front[::-1]) + " Z"
+        caps = "".join(f"<circle cx='{fmt(self.x + q[0] * self.k)}' cy='{fmt(self.y + (q[1] - lift) * self.k)}' "
+                       f"r='{fmt(half * self.k)}' {theme(self.color)}/>" for q in (self.HIP, self.SHOULDER))
+        return f"<path d='{d}' {theme(self.color)}/>" + caps
+
+    def ponytail(self, phase, lift):
+        """From the back of the head, out and down; it swings up and down with the steps."""
+        swing = 3.0 * math.sin(4 * math.pi * phase)
+        tip = (-9.5, -88 + swing)
+        d = (f"M{self.p((5, -101), lift)} Q{self.p((-4, -103), lift)} {self.p((-8, -96 + swing * 0.5), lift)} "
+             f"Q{self.p((-11, -92 + swing), lift)} {self.p(tip, lift)} "
+             f"Q{self.p((-5, -91 + swing * 0.5), lift)} {self.p((-2, -95), lift)} Q{self.p((1, -97), lift)} {self.p((5, -96), lift)} Z")
+        return (f"<path d='{d}' {theme(self.color)} stroke='@background' stroke-width='{fmt(1.4 * self.k)}' "
+                f"stroke-linejoin='round'/>")
+
+    def stride(self, phase):
+        lift = 2.5 * abs(math.sin(2 * math.pi * phase))
+        head = (11, -95)
+        return (self.leg(phase + 0.5, lift, 0.8) + self.arm(phase + 0.5, lift, 0.8)
+                + self.torso(lift) + self.ponytail(phase, lift)
+                + f"<circle cx='{fmt(self.x + head[0] * self.k)}' cy='{fmt(self.y + (head[1] - lift) * self.k)}' "
+                  f"r='{fmt(7.6 * self.k)}' {theme(self.color)}/>"
+                + self.leg(phase, lift) + self.arm(phase, lift))
+
+
 RUN_STEPS = 16       # pictures of a stride, two steps
 TOP_STEPS = 240      # steps a minute at the strip's fastest
 
@@ -833,7 +972,7 @@ def shoe_icon(gx, gy):
             f"<path d='M{fmt(gx - 13)},{fmt(gy + 8)} L{fmt(gx + 14)},{fmt(gy + 8)}' {stroke('foreground', 2.5)}/>")
 
 
-def run_cluster(name):
+def run_cluster(name, runner_kind=Runner):
     """The ride cluster for a run: the heading on a strip of compass at the top, elevation and
     grade, a runner who leans with the slope and strides with the cadence, the pace large, the
     heart rate under it, cadence and elevation as arcs on the sides, the distance at the bottom."""
@@ -869,7 +1008,7 @@ def run_cluster(name):
 
     # the runner and the road under him lean with the grade
     drawings["road.svg"] = svg(400, 400, f"<path d='M{C - 70},{C + 32} L{C + 70},{C + 32}' {stroke('foreground', 3, 0.6)}/>")
-    runner_drawings, runner_parts = running_figure(Runner(C - 4, C + 31, 0.62), "runner")
+    runner_drawings, runner_parts = running_figure(runner_kind(C - 4, C + 31, 0.62), "runner")
     drawings.update(runner_drawings)
 
     components = [image("face.svg", (0, 0, 400, 400)),
@@ -894,14 +1033,14 @@ def run_cluster(name):
     write(name, (400, 400), components, drawings, ["pace"])
 
 
-def pace_readout(name):
+def pace_readout(name, runner_kind=Runner):
     """The pace large, its name above it and a runner striding with the cadence beside it."""
     w, h = 420, 200
     body = (f"<rect x='4' y='4' width='{w - 8}' height='{h - 8}' rx='26' fill='@background' fill-opacity='0.6'/>"
             f"<rect x='4' y='4' width='{w - 8}' height='{h - 8}' rx='26' {stroke('accent2', 3, 0.6)}/>"
             f"<path d='M136,36 L136,{h - 36}' {stroke('foreground', 2, 0.25)}/>")
     drawings = {"face.svg": svg(w, h, body)}
-    runner_drawings, runner_parts = running_figure(Runner(66, 166, 1.2), "runner")
+    runner_drawings, runner_parts = running_figure(runner_kind(66, 166, 1.2), "runner")
     drawings.update(runner_drawings)
     components = [image("face.svg", (0, 0, w, h))] + runner_parts + [
         text("label", (156, 52), 26, "accent2", align="left", upperCase=True),
@@ -910,7 +1049,7 @@ def pace_readout(name):
     write(name, (w, h), components, drawings, ["pace"])
 
 
-def ride_cluster(name):
+def ride_cluster(name, rider_kind=Rider):
     """A round cluster for a ride: the heading on a strip of compass at the top, elevation and grade,
     a rider who leans with the slope, the speed, cadence and elevation as arcs on the sides, power
     and distance at the bottom."""
@@ -952,7 +1091,7 @@ def ride_cluster(name):
 
     # the rider and the road under him lean with the grade; wheels and legs turn
     drawings["road.svg"] = svg(400, 400, f"<path d='M{C - 78},{C + 32} L{C + 78},{C + 32}' {stroke('foreground', 3, 0.6)}/>")
-    rider_drawings, rider_parts = moving_rider(Rider(C - 30, C + 31, 1.12), "rider")
+    rider_drawings, rider_parts = moving_rider(rider_kind(C - 30, C + 31, 1.12), "rider")
     drawings.update(rider_drawings)
 
     components = [image("face.svg", (0, 0, 400, 400)),
@@ -1145,7 +1284,7 @@ def graph_pair(name):
     write(name, (w, h), components, drawings, ["elevation", "speed", "power", "cadence"])
 
 
-def progress(name):
+def progress(name, rider_kind=Rider):
     """The ride from start to finish as a line, a rider moving along it with the distance."""
     w, h = 600, 130
     x0, x1, line_y = 34, 566, 74
@@ -1158,7 +1297,7 @@ def progress(name):
                 "done.svg": svg(w, h, f"<path d='M{x0},{line_y} L{x1},{line_y}' {stroke('accent', 5)} stroke-linecap='round'/>")}
     # the same rider as on the ride cluster, wheels and legs turning; the road line under the tires
     k = 0.72
-    rider_drawings, rider_parts = moving_rider(Rider(x0 - 28 * k, line_y - 3, k), "rider", (w, h))
+    rider_drawings, rider_parts = moving_rider(rider_kind(x0 - 28 * k, line_y - 3, k), "rider", (w, h))
     drawings.update(rider_drawings)
     along = dict(range="recording")
     rider = group(rider_parts + [
@@ -1621,7 +1760,7 @@ def readout_right(name, duration=False):
     if duration:
         value["format"] = "duration"
     components = [text("label", (w - 8, 24), 22, "accent2", align="right", italic=True, upperCase=True), value]
-    types = (["lapTime", "bestLapTime", "previousLapTime", "sectorTime"] if duration
+    types = (["lapTime", "bestLapTime", "previousLapTime", "sectorTime", "elapsedTime"] if duration
              else ["lap", "speed", "distance", "heartRate", "power", "cadence"])
     write(name, (w, h), components, {}, types)
 
@@ -2339,6 +2478,494 @@ def g_dial(name):
     write(name, (200, 200), components, drawings, ["gForceVertical", "gForceLongitudinal", "gForceLateral"])
 
 
+# --- batch 5: flying, places and clocks, cars ------------------------------
+
+LCD = "DSEG7 Classic"
+
+
+def lcd_text(auto, at, size, color, align="right", **extra):
+    c = text(auto, at, size, color, align=align, **extra)
+    c["font"]["family"] = LCD
+    return c
+
+
+def numbers_round(cx, cy, r, values, size, color="foreground", start=0, end=360, bold=False):
+    """Fixed numbers evenly round a circle; with a whole turn the last is left out (it is the first)."""
+    out = []
+    count = len(values)
+    span = end - start
+    for i, v in enumerate(values):
+        angle = start + span * i / (count if span % 360 == 0 else count - 1)
+        x, y = polar(cx, cy, r, angle)
+        out.append(text("fixed", (round(x, 1), round(y, 1)), size, color, bold=bold, text=str(v)))
+    return out
+
+
+def coordinates(name, decimal=False):
+    """Latitude over longitude, as degrees, minutes and seconds or as decimal degrees."""
+    w, h = 440, 110
+    plate_ = (f"<rect x='0' y='0' width='{w}' height='{h}' rx='6' fill='@background' fill-opacity='0.45'/>"
+              f"<rect x='0' y='0' width='5' height='{h}' {theme('accent')}/>")
+    components = [image("plate.svg", (0, 0, w, h))]
+    for row, (label, channel) in enumerate((("LAT", "positionLat"), ("LON", "positionLon"))):
+        y = 32 + row * 46
+        value = text("value", (w - 18, y), 34, align="right", bold=True, precision=6 if decimal else 1)
+        if not decimal:
+            value["format"] = "degreesMinutesSeconds"
+        components += [text("fixed", (22, y), 22, "accent2", align="left", bold=True, text=label),
+                       dict(value, channel=channel)]
+    write(name, (w, h), components, {"plate.svg": svg(w, h, plate_)}, ["positionLat", "positionLon"])
+
+
+def clock(name):
+    """An analog clock of the recording's own time, the date under its middle."""
+    s, c = 400, 200
+    defs, body = plate(c, c, 186, opacity=0.55)
+    body += f"<circle cx='{c}' cy='{c}' r='186' fill='none' {theme('accent2', 'stroke')} stroke-width='4'/>"
+    body += ticks(c, c, 0, 360, 61, 176, 8, 2, "foreground", skip_every=5, opacity=0.6)
+    body += ticks(c, c, 0, 360, 13, 176, 20, 6, "foreground")
+    drawings = {"face.svg": svg(s, s, body, defs),
+                "hour.svg": svg(s, s, f"<path d='M{c - 8},{c + 22} L{c - 5},{c - 96} L{c},{c - 108} L{c + 5},{c - 96} "
+                                      f"L{c + 8},{c + 22} Z' {theme('foreground')}/>"),
+                "minute.svg": svg(s, s, f"<path d='M{c - 6},{c + 26} L{c - 3},{c - 150} L{c},{c - 160} L{c + 3},{c - 150} "
+                                        f"L{c + 6},{c + 26} Z' {theme('foreground')}/>"),
+                "second.svg": svg(s, s, f"<rect x='{c - 1.5}' y='{c - 166}' width='3' height='206' {theme('accent')}/>"
+                                        f"<circle cx='{c}' cy='{c}' r='9' {theme('accent')}/>")}
+    def hand(file, period):
+        return image(file, (0, 0, s, s), manipulations=[rotate(0, 360, (c, c), minValue=0, maxValue=period, wrap=True)])
+    components = [image("face.svg", (0, 0, s, s))]
+    components += numbers_round(c, c, 134, [12] + list(range(1, 12)), 36, bold=True)
+    components += [dict(text("value", (c, c + 74), 22, "accent2", bold=True), channel="date"),
+                   hand("hour.svg", 43200), hand("minute.svg", 3600), hand("second.svg", 60)]
+    write(name, (s, s), components, drawings, ["timeOfDay"])
+
+
+def date_time(name):
+    """The time of day large, the date over it: for a dashcam's corner."""
+    w, h = 360, 120
+    defs = ("<linearGradient id='fade' x1='0' y1='0' x2='1' y2='0'>"
+            "<stop offset='0' stop-color='@background' stop-opacity='0.65'/>"
+            "<stop offset='0.75' stop-color='@background' stop-opacity='0.5'/>"
+            "<stop offset='1' stop-color='@background' stop-opacity='0'/></linearGradient>")
+    plate_ = (f"<rect x='0' y='0' width='{w}' height='{h}' fill='url(#fade)'/>"
+              f"<rect x='0' y='0' width='5' height='{h}' {theme('accent')}/>")
+    components = [image("plate.svg", (0, 0, w, h)),
+                  dict(text("value", (22, 30), 26, "accent2", align="left", bold=True), channel="date"),
+                  dict(text("value", (20, 80), 58, align="left", bold=True), channel="timeOfDay")]
+    write(name, (w, h), components, {"plate.svg": svg(w, h, plate_, defs)}, ["timeOfDay", "date", "dateAndTime"])
+
+
+MONO = "Fira Mono"
+
+# a drone's flight: what its own screen shows, and the decimals worth reading (None: the channel's own)
+DRONE_ROWS = [("speed", 1), ("heightAboveStart", 0), ("distanceFromStart", 0), ("verticalSpeed", None),
+              ("elevation", 0), ("heading", 0)]
+
+
+def data_list(name):
+    """Labels down the left, values down the right, a thin line between the rows; all in a
+    fixed-width font, so the numbers stand in columns."""
+    rows = DRONE_ROWS
+    w, step = 440, 44
+    h = 24 + step * len(rows)
+    plate_ = f"<rect x='0' y='0' width='{w}' height='{h}' rx='6' fill='@background' fill-opacity='0.55'/>"
+    plate_ += "".join(f"<rect x='16' y='{12 + step * i}' width='{w - 32}' height='1.5' fill='@accent2' fill-opacity='0.3'/>"
+                      for i in range(1, len(rows)))
+    components = [image("plate.svg", (0, 0, w, h))]
+    for i, (channel, decimals) in enumerate(rows):
+        y = 12 + step * i + step / 2
+        label = dict(text("label", (18, y), 22, "accent2", align="left"), channel=channel)
+        value = dict(text("valueAndUnit", (w - 18, y), 26, align="right", bold=True), channel=channel)
+        if decimals is not None:
+            value["precision"] = decimals
+        for c in (label, value):
+            c["font"]["family"] = MONO
+        components += [label, value]
+    write(name, (w, h), components, {"plate.svg": svg(w, h, plate_)}, [channel for channel, _ in rows])
+
+
+def lcd_panel(name):
+    """A gray-green liquid crystal display in a dark case: four fields in seven-segment numbers,
+    each with its name on a dark tab."""
+    w, h = 460, 300
+    ink, glass = "#1f2a1c", "#b7c4a2"
+    fields = [("heightAboveStart", 24, 52), ("elevation", 240, 52), ("distanceFromStart", 24, 172), ("speed", 240, 172)]
+    plate_ = (f"<rect x='0' y='0' width='{w}' height='{h}' rx='26' fill='#2b2b2b'/>"
+              f"<rect x='12' y='12' width='{w - 24}' height='{h - 24}' rx='18' fill='{glass}'/>"
+              f"<rect x='12' y='12' width='{w - 24}' height='{h - 24}' rx='18' fill='none' stroke='#000000' "
+              "stroke-opacity='0.35' stroke-width='3'/>")
+    for _, x, y in fields:
+        plate_ += f"<rect x='{x}' y='{y - 30}' width='176' height='24' rx='4' fill='{ink}'/>"
+    components = [image("plate.svg", (0, 0, w, h))]
+    for channel, x, y in fields:
+        components += [dict(text("label", (x + 8, y - 18), 16, glass, align="left", bold=True, upperCase=True), channel=channel),
+                       dict(lcd_text("value", (x + 156, y + 46), 48, ink, precision=0), channel=channel),
+                       dict(text("unit", (x + 162, y + 62), 20, ink, align="left", bold=True), channel=channel)]
+    write(name, (w, h), components, {"plate.svg": svg(w, h, plate_)}, ["heightAboveStart", "elevation", "speed"])
+
+
+def led_bars(name):
+    """Rows of light segments from green through yellow to red, each lit up to its value, with the
+    value in seven-segment numbers before it."""
+    rows = ["speed", "heightAboveStart", "distanceFromStart"]
+    seg, gap, x0 = 14, 4, 168
+    count = 22
+    w = x0 + count * (seg + gap) + 16
+    rh = 52
+    h = rh * len(rows) + 12
+    plate_ = f"<rect x='0' y='0' width='{w}' height='{h}' rx='6' fill='#000000' fill-opacity='0.6'/>"
+    dim, lit = "", ""
+    for r in range(len(rows)):
+        y = 12 + r * rh
+        for i in range(count):
+            x = x0 + i * (seg + gap)
+            color = "#3ddc4a" if i < count * 0.6 else "#f5d22e" if i < count * 0.85 else "#ff3b30"
+            dim += f"<rect x='{x}' y='{y}' width='{seg}' height='{rh - 18}' rx='2' fill='{color}' fill-opacity='0.16'/>"
+            lit += f"<rect x='{x}' y='{y}' width='{seg}' height='{rh - 18}' rx='2' fill='{color}'/>"
+    drawings = {"plate.svg": svg(w, h, plate_ + dim), "lit.svg": svg(w, h, lit)}
+    components = [image("plate.svg", (0, 0, w, h))]
+    for r, channel in enumerate(rows):
+        y = 12 + r * rh
+        clip = {"type": "widthClip", "minX": x0, "maxX": x0 + count * (seg + gap) - gap, "clip": [0, y - 2, w, rh - 14]}
+        components += [dict(image("lit.svg", (0, 0, w, h), manipulations=[clip]), channel=channel),
+                       dict(lcd_text("value", (118, y + 18), 26, "accent", precision=0), channel=channel),
+                       dict(text("unit", (124, y + 18), 18, "accent2", align="left", bold=True), channel=channel)]
+    write(name, (w, h), components, drawings, rows)
+
+
+# heart rate zones as beats a minute: half, 60, 70, 80 and 90 % of a maximum of 190
+HEART_ZONES = [95, 114, 133, 152, 171]
+
+
+def heart_zones(name):
+    """Five blocks, gray, blue, green, orange and red, lit up to the zone the heart is in; the
+    rate beside them."""
+    w, h = 460, 100
+    colors = ["#9e9e9e", "#3d8bfd", "#36c35a", "#ff9f1a", "#ff3b30"]
+    bw, gap, x0, y0 = 50, 6, 20, 46
+    plate_ = f"<rect x='0' y='0' width='{w}' height='{h}' rx='6' fill='@background' fill-opacity='0.45'/>"
+    dim, lit = "", ""
+    for i, color in enumerate(colors):
+        x = x0 + i * (bw + gap)
+        dim += f"<rect x='{x}' y='{y0}' width='{bw}' height='34' rx='3' fill='{color}' fill-opacity='0.2'/>"
+        lit += f"<rect x='{x}' y='{y0}' width='{bw}' height='34' rx='3' fill='{color}'/>"
+    end = x0 + 5 * (bw + gap)
+    # whole blocks: the place along the bar jumps at each zone's start
+    curve = [[0, 0]]
+    for i, start in enumerate(HEART_ZONES):
+        curve += [[start - 0.01, i / 5], [start, (i + 1) / 5]]
+    curve.append([250, 1])
+    clip = {"type": "widthClip", "minX": x0, "maxX": end, "minValue": 0, "maxValue": 250, "curve": curve}
+    components = [image("plate.svg", (0, 0, w, h)),
+                  image("lit.svg", (0, 0, w, h), manipulations=[clip]),
+                  text("label", (x0, 24), 20, "accent2", align="left", upperCase=True)]
+    components += [text("fixed", (x0 + i * (bw + gap) + bw / 2, y0 + 17), 18, "#ffffff", bold=True, text=f"Z{i + 1}")
+                   for i in range(5)]
+    components += [text("value", (w - 70, 56), 50, align="right", bold=True, precision=0),
+                   text("unit", (w - 64, 66), 20, "accent2", align="left")]
+    drawings = {"plate.svg": svg(w, h, plate_ + dim), "lit.svg": svg(w, h, lit)}
+    write(name, (w, h), components, drawings, ["heartRate"])
+
+
+def instrument_case(s, c, r_face):
+    """A square black instrument case with rounded corners and four screws, a round face in it."""
+    defs, bezel = metal_bezel(c, c, r_face + 14, r_face, gid="bezel")
+    body = (f"<rect x='4' y='4' width='{s - 8}' height='{s - 8}' rx='34' fill='#1b1b1b' fill-opacity='0.92'/>"
+            + "".join(f"<circle cx='{x}' cy='{y}' r='9' fill='#555555'/><path d='M{x - 6},{y} L{x + 6},{y}' "
+                      "stroke='#1b1b1b' stroke-width='2.5'/>" for x in (30, s - 30) for y in (30, s - 30))
+            + f"<circle cx='{c}' cy='{c}' r='{r_face}' fill='#0d0d0d'/>" + bezel)
+    return defs, body
+
+
+def altimeter(name):
+    """A pilot's altimeter: numbers 0 to 9 round the face, a long hand for hundreds, a short one for
+    thousands, a thin one with a triangle for tens of thousands, and the height in a window."""
+    s, c = 400, 200
+    defs, body = instrument_case(s, c, 170)
+    body += ticks(c, c, 0, 360, 51, 166, 10, 2, "foreground", skip_every=5)
+    body += ticks(c, c, 0, 360, 11, 166, 22, 5, "foreground")
+    body += f"<rect x='{c - 52}' y='{c + 56}' width='104' height='38' rx='3' fill='#000000' stroke='#777777' stroke-width='2'/>"
+    drawings = {"face.svg": svg(s, s, body, defs),
+                "ten.svg": svg(s, s, f"<rect x='{c - 1.5}' y='{c - 150}' width='3' height='150' fill='#ffffff'/>"
+                                     f"<path d='M{c},{c - 168} L{c - 9},{c - 148} L{c + 9},{c - 148} Z' fill='#ffffff'/>"),
+                "thousand.svg": svg(s, s, f"<path d='M{c - 9},{c + 16} L{c - 9},{c - 70} L{c},{c - 92} L{c + 9},{c - 70} "
+                                          f"L{c + 9},{c + 16} Z' fill='#ffffff'/>"),
+                "hundred.svg": svg(s, s, f"<path d='M{c - 5},{c + 26} L{c - 5},{c - 140} L{c},{c - 156} L{c + 5},{c - 140} "
+                                         f"L{c + 5},{c + 26} Z' fill='#ffffff'/><circle cx='{c}' cy='{c}' r='12' fill='#333333'/>")}
+    def hand(file, per_turn):
+        return image(file, (0, 0, s, s), manipulations=[rotate(0, 360, (c, c), minValue=0, maxValue=per_turn, wrap=True)])
+    components = [image("face.svg", (0, 0, s, s))]
+    components += numbers_round(c, c, 126, list(range(10)), 38, "#ffffff", bold=True)
+    components += [text("unit", (c, c + 38), 18, "#bbbbbb", upperCase=True),
+                   text("label", (c, c - 56), 18, "#bbbbbb", upperCase=True),
+                   text("value", (c + 46, c + 75), 26, "#ffffff", align="right", bold=True, precision=0),
+                   hand("ten.svg", 100000), hand("thousand.svg", 10000), hand("hundred.svg", 1000)]
+    write(name, (s, s), components, drawings, ["elevation", "heightAboveStart"])
+
+
+def airspeed(name):
+    """An airspeed dial: the scale nearly a whole turn, and on it the colored arcs pilots know:
+    green in the middle, yellow towards the top, a red line at the end. Placed by their share of
+    the scale, not by an aircraft's speeds."""
+    s, c = 400, 200
+    start, end = 30, 330
+    defs, body = instrument_case(s, c, 170)
+    def at(f):
+        return start + (end - start) * f
+    body += (f"<path d='{ring_path(c, c, 166, 152, at(0.2), at(0.72))}' fill='#2fbf4a'/>"
+             f"<path d='{ring_path(c, c, 166, 152, at(0.72), at(0.9))}' fill='#f2c522'/>"
+             f"<path d='{ring_path(c, c, 168, 140, at(0.9) - 0.8, at(0.9) + 0.8)}' fill='#ff2a2a'/>")
+    body += ticks(c, c, start, end, 41, 166, 10, 2, "foreground") + ticks(c, c, start, end, 9, 166, 22, 4.5, "foreground")
+    drawings = {"face.svg": svg(s, s, body, defs),
+                "needle.svg": svg(s, s, f"<path d='M{c - 6},{c + 30} L{c - 4},{c - 120} L{c},{c - 160} L{c + 4},{c - 120} "
+                                        f"L{c + 6},{c + 30} Z' fill='#ffffff'/><circle cx='{c}' cy='{c}' r='14' fill='#333333'/>")}
+    components = [image("face.svg", (0, 0, s, s))]
+    components += markings(c, c, 118, start, end, 9, 28, "#ffffff")
+    components += [text("label", (c, c - 52), 20, "#bbbbbb", upperCase=True),
+                   text("unit", (c, c + 56), 20, "#bbbbbb", upperCase=True),
+                   image("needle.svg", (0, 0, s, s), manipulations=[rotate(start, end, (c, c))])]
+    write(name, (s, s), components, drawings, ["speed"])
+
+
+def vertical_speed(name, feet=False):
+    """A pilot's vertical speed indicator: level flight points to 9 o'clock, climbing turns the
+    needle up, sinking turns it down, as far as 10 m/s (2000 ft/min) either way."""
+    s, c = 400, 200
+    defs, body = instrument_case(s, c, 170)
+    body += ticks(c, c, -260, 80, 41, 166, 10, 2, "foreground") + ticks(c, c, -260, 80, 9, 166, 24, 4.5, "foreground")
+    # UP and DN arrows by the middle mark
+    body += (f"<path d='M{c - 90},{c - 30} L{c - 80},{c - 44} L{c - 70},{c - 30} Z' fill='#ffffff'/>"
+             f"<path d='M{c - 90},{c + 30} L{c - 80},{c + 44} L{c - 70},{c + 30} Z' fill='#ffffff'/>")
+    drawings = {"face.svg": svg(s, s, body, defs),
+                "needle.svg": svg(s, s, f"<path d='M{c - 6},{c + 30} L{c - 4},{c - 120} L{c},{c - 160} L{c + 4},{c - 120} "
+                                        f"L{c + 6},{c + 30} Z' fill='#ffffff'/><circle cx='{c}' cy='{c}' r='14' fill='#333333'/>")}
+    top = 2000 if feet else 10
+    values = [0, 0.5, 1, 1.5, 2, 1.5, 1, 0.5] if feet else [0, 2.5, 5, 7.5, 10, 7.5, 5, 2.5]
+    components = [image("face.svg", (0, 0, s, s))]
+    # from level (9 o'clock) up the left, over the top and down the right to the greatest climb, and the same below
+    for i, v in enumerate(values):
+        angle = -90 + i * 42.5 if i <= 4 else -90 - (8 - i) * 42.5
+        x, y = polar(c, c, 120, angle)
+        components.append(text("fixed", (round(x, 1), round(y, 1)), 28, "#ffffff", bold=True,
+                               text=fmt(v)))
+    components += [text("fixed", (c - 34, c - 30), 18, "#bbbbbb", bold=True, text="UP"),
+                   text("fixed", (c - 34, c + 30), 18, "#bbbbbb", bold=True, text="DN"),
+                   text("fixed", (c + 40, c - 34), 16, "#bbbbbb", text="1000 FT/MIN" if feet else "m/s"),
+                   dict(text("valueAndUnit", (c + 40, c + 40), 24, "#ffffff", bold=True, showPlus=True), channel="verticalSpeed"),
+                   dict(image("needle.svg", (0, 0, s, s), manipulations=[
+                       rotate(-260, 80, (c, c), minValue=-top, maxValue=top)]), channel="verticalSpeed", unit="ft/min" if feet else "m/s")]
+    write(name, (s, s), components, drawings, ["verticalSpeed"])
+
+
+def turn_coordinator(name):
+    """An airplane seen from behind that banks with the lean, over marks for level and for a
+    standard turn; a ball in a tube under it for the sideways force."""
+    s, c = 400, 200
+    defs, body = instrument_case(s, c, 170)
+    for a in (-90, 90, -110, 110):
+        x0, y0 = polar(c, c, 166, a)
+        x1, y1 = polar(c, c, 140, a)
+        body += f"<path d='M{fmt(x0)},{fmt(y0)} L{fmt(x1)},{fmt(y1)}' stroke='#ffffff' stroke-width='6'/>"
+    tube_y = c + 84
+    body += (f"<rect x='{c - 80}' y='{tube_y - 16}' width='160' height='32' rx='16' fill='#2a2a2a' stroke='#888888' stroke-width='2'/>"
+             f"<rect x='{c - 20}' y='{tube_y - 18}' width='3' height='36' fill='#dddddd'/>"
+             f"<rect x='{c + 17}' y='{tube_y - 18}' width='3' height='36' fill='#dddddd'/>")
+    plane = (f"<path d='M{c - 130},{c - 4} L{c - 30},{c - 8} Q{c},{c - 34} {c + 30},{c - 8} L{c + 130},{c - 4} "
+             f"L{c + 130},{c + 6} L{c + 30},{c + 8} Q{c},{c + 26} {c - 30},{c + 8} L{c - 130},{c + 6} Z' fill='#ffffff'/>"
+             f"<rect x='{c - 3}' y='{c - 54}' width='6' height='30' fill='#ffffff'/>"
+             f"<circle cx='{c}' cy='{c}' r='12' fill='#333333' stroke='#ffffff' stroke-width='3'/>")
+    drawings = {"face.svg": svg(s, s, body, defs), "plane.svg": svg(s, s, plane),
+                "ball.svg": svg(s, s, f"<circle cx='{c}' cy='{tube_y}' r='13' fill='#111111' stroke='#cccccc' stroke-width='2'/>")}
+    components = [image("face.svg", (0, 0, s, s)),
+                  text("fixed", (c - 128, c + 58), 26, "#ffffff", bold=True, text="L"),
+                  text("fixed", (c + 128, c + 58), 26, "#ffffff", bold=True, text="R"),
+                  dict(image("ball.svg", (0, 0, s, s), manipulations=[translate(-62, 62, minValue=-0.5, maxValue=0.5)]),
+                       channel="gForceLateral"),
+                  dict(image("plane.svg", (0, 0, s, s), manipulations=[rotate(-45, 45, (c, c), minValue=-45, maxValue=45)]),
+                       channel="leanAngle"),
+                  dict(text("valueAndUnit", (c, c - 100), 22, "#bbbbbb", precision=0), channel="leanAngle")]
+    write(name, (s, s), components, drawings, ["leanAngle"])
+
+
+def skydive_altimeter(name, metric=False):
+    """A skydiver's altimeter: a large white face, one turn of the hand for 12 000 ft (4 km), the
+    height to open in yellow and red below 4000 and 2500 ft (1.2 and 0.8 km)."""
+    s, c = 400, 200
+    top = 4000 if metric else 12000
+    def at(v):
+        return v / top * 360
+    yellow, red = (1200, 800) if metric else (4000, 2500)
+    face = (f"<circle cx='{c}' cy='{c}' r='192' fill='#222222'/>"
+            f"<circle cx='{c}' cy='{c}' r='180' fill='#f4f4f4'/>"
+            f"<path d='{ring_path(c, c, 180, 112, at(red), at(yellow))}' fill='#ffc400'/>"
+            f"<path d='{ring_path(c, c, 180, 112, 0.01, at(red))}' fill='#ff2a1a'/>")
+    step = 200 if metric else 500
+    face += ticks(c, c, 0, 360, top // step + 1, 180, 14, 2.5, "foreground", opacity=1).replace("@foreground", "#111111")
+    face += ticks(c, c, 0, 360, (4 if metric else 12) + 1, 180, 30, 6, "foreground", opacity=1).replace("@foreground", "#111111")
+    hand = (f"<path d='M{c - 7},{c + 30} L{c - 3},{c - 160} L{c},{c - 172} L{c + 3},{c - 160} L{c + 7},{c + 30} Z' "
+            f"fill='#111111'/><circle cx='{c}' cy='{c}' r='16' fill='#111111'/>")
+    drawings = {"face.svg": svg(s, s, face), "hand.svg": svg(s, s, hand)}
+    components = [image("face.svg", (0, 0, s, s))]
+    components += numbers_round(c, c, 140, list(range(4 if metric else 12)), 40, "#111111", bold=True)
+    components += [text("fixed", (c, c + 54), 18, "#333333", bold=True, text="KM" if metric else "× 1000 FT"),
+                   dict(image("hand.svg", (0, 0, s, s), manipulations=[rotate(0, 360, (c, c), minValue=0, maxValue=top)]),
+                        unit="m" if metric else "ft")]
+    write(name, (s, s), components, drawings, ["heightAboveStart", "elevation"])
+
+
+def glide_bar(name):
+    """A tall bar, red at the bottom through yellow to green at the top, filling up with the glide
+    ratio; the ratio over it."""
+    w, h = 130, 420
+    top, bottom = 70, 370
+    defs = ("<linearGradient id='glide' x1='0' y1='1' x2='0' y2='0'>"
+            "<stop offset='0' stop-color='#ff3b30'/><stop offset='0.45' stop-color='#f5d22e'/>"
+            "<stop offset='1' stop-color='#36c35a'/></linearGradient>")
+    plate_ = (f"<rect x='0' y='0' width='{w}' height='{h}' rx='10' fill='@background' fill-opacity='0.6'/>"
+              f"<rect x='35' y='{top}' width='60' height='{bottom - top}' rx='4' fill='#ffffff' fill-opacity='0.12'/>")
+    bar = f"<rect x='35' y='{top}' width='60' height='{bottom - top}' rx='4' fill='url(#glide)'/>"
+    drawings = {"plate.svg": svg(w, h, plate_), "bar.svg": svg(w, h, bar, defs)}
+    components = [image("plate.svg", (0, 0, w, h)),
+                  image("bar.svg", (0, 0, w, h), manipulations=[
+                      {"type": "heightClip", "minY": bottom, "maxY": top, "minValue": 0, "maxValue": 4}]),
+                  text("value", (w / 2, 38), 40, bold=True, italic=True, precision=1),
+                  text("label", (w / 2, 396), 18, "accent2", bold=True)]
+    write(name, (w, h), components, drawings, ["glideRatio"])
+
+
+def rev_bar(name):
+    """A race car's rev band: segments rising from the left in a curve, green, then yellow, then red
+    near the limit, lit up to the engine speed; the gear big at the right end, the speed under it."""
+    w, h = 560, 170
+    count = 26
+    seg_dim, seg_lit = "", ""
+    for i in range(count):
+        f = i / (count - 1)
+        x = 20 + i * 15.6
+        top = 96 - 70 * f ** 1.6
+        color = "#3ddc4a" if f < 0.6 else "#f5d22e" if f < 0.85 else "#ff3b30"
+        path = f"M{fmt(x)},{fmt(top)} L{fmt(x + 11)},{fmt(top - 3)} L{fmt(x + 11)},112 L{fmt(x)},112 Z"
+        seg_dim += f"<path d='{path}' fill='{color}' fill-opacity='0.18'/>"
+        seg_lit += f"<path d='{path}' fill='{color}'/>"
+    plate_ = (f"<path d='M0,20 Q0,0 20,0 L{w - 20},0 Q{w},0 {w},20 L{w},{h - 20} Q{w},{h} {w - 20},{h} L20,{h} "
+              f"Q0,{h} 0,{h - 20} Z' fill='#000000' fill-opacity='0.6'/>"
+              f"<rect x='{w - 140}' y='14' width='124' height='{h - 28}' rx='10' fill='#ffffff' fill-opacity='0.08'/>")
+    drawings = {"plate.svg": svg(w, h, plate_ + seg_dim), "lit.svg": svg(w, h, seg_lit)}
+    end = 20 + (count - 1) * 15.6 + 11
+    components = [image("plate.svg", (0, 0, w, h)),
+                  image("lit.svg", (0, 0, w, h), manipulations=[{"type": "widthClip", "minX": 20, "maxX": end}]),
+                  text("valueAndUnit", (20, 142), 24, "accent2", align="left", bold=True, italic=True, precision=0),
+                  dict(text("value", (w - 78, 78), 96, bold=True, precision=0, hideWhenUnknown=True), channel="gear"),
+                  dict(text("valueAndUnit", (w - 78, 146), 24, "accent", bold=True, precision=0), channel="speed")]
+    write(name, (w, h), components, drawings, ["engineRpm"])
+
+
+def throttle_brake(name):
+    """Two bars: the throttle filling green, the brake filling red, each with its name on it."""
+    w, h = 300, 150
+    rows = (("THROTTLE", "throttlePosition", "#2fbf4a", 18, 0, 100), ("BRAKE", "braking", "#ff3b30", 84, 0, 1))
+    plate_ = f"<rect x='0' y='0' width='{w}' height='{h}' rx='8' fill='@background' fill-opacity='0.45'/>"
+    for _, _, _, y, _, _ in rows:
+        plate_ += f"<rect x='14' y='{y}' width='{w - 28}' height='48' rx='6' fill='#ffffff' fill-opacity='0.85'/>"
+    drawings = {"plate.svg": svg(w, h, plate_)}
+    components = [image("plate.svg", (0, 0, w, h))]
+    for label, channel, color, y, low, high in rows:
+        file = f"{label.lower()}.svg"
+        drawings[file] = svg(w, h, f"<rect x='14' y='{y}' width='{w - 28}' height='48' rx='6' fill='{color}'/>")
+        components += [dict(image(file, (0, 0, w, h), manipulations=[
+                           {"type": "widthClip", "minX": 14, "maxX": w - 14, "minValue": low, "maxValue": high}]), channel=channel),
+                       text("fixed", (w / 2, y + 25), 32, "#2a2a2a", bold=True, text=label)]
+    write(name, (w, h), components, drawings, ["throttlePosition", "braking"])
+
+
+def steering_wheel(name):
+    """A steering wheel that turns with the steering angle, a mark at its top, the angle under it."""
+    s, c = 400, 190
+    rim = (f"<circle cx='{c + 10}' cy='{c}' r='160' fill='none' stroke='#1c1c1c' stroke-width='34'/>"
+           f"<circle cx='{c + 10}' cy='{c}' r='160' fill='none' stroke='#ffffff' stroke-opacity='0.12' stroke-width='2'/>"
+           f"<path d='M{c + 10 - 140},{c + 10} L{c + 10 - 40},{c + 26} L{c + 10 - 28},{c + 130} L{c + 10 + 28},{c + 130} "
+           f"L{c + 10 + 40},{c + 26} L{c + 10 + 140},{c + 10} L{c + 10 + 140},{c - 16} L{c + 10 - 140},{c - 16} Z' fill='#2a2a2a'/>"
+           f"<circle cx='{c + 10}' cy='{c + 6}' r='46' fill='#3a3a3a' stroke='#8a8a8a' stroke-width='3'/>"
+           f"<rect x='{c + 10 - 7}' y='{c - 178}' width='14' height='36' rx='3' {theme('accent')}/>")
+    cx = c + 10
+    drawings = {"wheel.svg": svg(s, s, rim)}
+    components = [image("wheel.svg", (0, 0, s, s), manipulations=[rotate(-540, 540, (cx, c), minValue=-540, maxValue=540)]),
+                  text("value", (cx + 8, s - 14), 26, align="right", bold=True, precision=0, showPlus=True),
+                  text("fixed", (cx + 10, s - 14), 26, align="left", bold=True, text="°")]
+    write(name, (s, s), components, drawings, ["steeringAngle"])
+
+
+def corner_dial(name):
+    """A quarter of a dial for the picture's lower right corner: the scale round its edge from the
+    left up to the top, a band filling up along it, the value large inside and the height under it."""
+    s = 400
+    px, py = 380, 380                        # the pivot, at the corner
+    r_out, r_in = 360, 318
+    start, end = -85, -5                     # 5 degrees in from each edge, so the end numbers fit
+    face = (f"<path d='M{px},{py} L{px - 372},{py} A372,372 0 0 1 {px},{py - 372} Z' fill='@background' fill-opacity='0.55'/>"
+            f"<path d='{ring_path(px, py, r_out, r_in, start, end)}' fill='#ffffff' fill-opacity='0.1'/>")
+    face += ticks(px, py, start, end, 31, r_in - 4, 12, 2, "foreground", opacity=0.6) + ticks(px, py, start, end, 7, r_in - 4, 26, 4, "foreground")
+    drawings = {"face.svg": svg(s, s, face),
+                "band.svg": svg(s, s, f"<path d='{ring_path(px, py, r_out, r_in, start, end)}' {theme('accent')}/>")}
+    components = [image("face.svg", (0, 0, s, s)),
+                  image("band.svg", (0, 0, s, s), manipulations=[radial_clip(start, end, (px, py))])]
+    components += markings(px, py, r_in - 52, start, end, 7, 26, italic=True)
+    components += [text("value", (300, 270), 84, bold=True, italic=True, precision=0, align="right"),
+                   text("unit", (308, 284), 26, "accent2", italic=True, align="left"),
+                   dict(text("valueAndUnit", (360, 340), 30, "accent", bold=True, precision=0, align="right"), channel="elevation")]
+    write(name, (s, s), components, drawings, ["speed"])
+
+
+def skinned_dial(name, skin):
+    """A round speedometer in a look of its own: carbon fiber, a cream face with a brass rim, or a
+    blue neon ring."""
+    s, c = 400, 200
+    defs, body = "", ""
+    ink, needle_color, label_color = "#ffffff", "#ff3020", "#ffffff"
+    if skin == "carbon":
+        d, b = metal_bezel(c, c, 196, 172, gid="chrome")
+        defs += d + ("<linearGradient id='weave' x1='0' y1='0' x2='1' y2='1'>"
+                     "<stop offset='0' stop-color='#3a3a3a'/><stop offset='1' stop-color='#151515'/></linearGradient>")
+        body += f"<circle cx='{c}' cy='{c}' r='172' fill='#111111'/>"
+        cells = []
+        for gx in range(28, 372, 16):
+            for gy in range(28, 372, 16):
+                if (gx - c) ** 2 + (gy - c) ** 2 < 168 ** 2:
+                    tall = ((gx + gy) // 16) % 2
+                    cells.append(f"<rect x='{gx}' y='{gy}' width='{14 if tall else 7}' height='{7 if tall else 14}' fill='url(#weave)'/>")
+        body += "".join(cells) + b
+    elif skin == "white":
+        defs += ("<linearGradient id='brass' x1='0' y1='0' x2='1' y2='1'>"
+                 "<stop offset='0' stop-color='#f6e3a1'/><stop offset='0.5' stop-color='#a9822f'/>"
+                 "<stop offset='1' stop-color='#e8cf7a'/></linearGradient>"
+                 "<radialGradient id='cream' cx='0.5' cy='0.4' r='0.7'>"
+                 "<stop offset='0' stop-color='#fffdf5'/><stop offset='1' stop-color='#e9e1cc'/></radialGradient>")
+        body += (f"<circle cx='{c}' cy='{c}' r='194' fill='#1a1a1a'/><circle cx='{c}' cy='{c}' r='186' fill='url(#brass)'/>"
+                 f"<circle cx='{c}' cy='{c}' r='170' fill='url(#cream)'/>")
+        ink, needle_color, label_color = "#1c1c1c", "#1c1c1c", "#1c1c1c"
+    else:   # neon
+        defs += ("<radialGradient id='deep' cx='0.5' cy='0.5' r='0.5'>"
+                 "<stop offset='0' stop-color='#000000'/><stop offset='0.8' stop-color='#05121f'/>"
+                 "<stop offset='1' stop-color='#0a3a66'/></radialGradient>")
+        body += (f"<circle cx='{c}' cy='{c}' r='194' fill='#101418'/>"
+                 f"<circle cx='{c}' cy='{c}' r='186' fill='none' stroke='#b9c3cc' stroke-width='8'/>"
+                 f"<circle cx='{c}' cy='{c}' r='176' fill='url(#deep)'/>"
+                 + "".join(f"<circle cx='{c}' cy='{c}' r='{r}' fill='none' stroke='#29a3ff' stroke-opacity='{o}' stroke-width='{wd}'/>"
+                           for r, o, wd in ((168, 0.25, 12), (168, 0.6, 5), (168, 1, 2))))
+        ink, needle_color, label_color = "#bfe6ff", "#ffb020", "#29a3ff"
+    scale = (ticks(c, c, *SWEEP, 41, 166, 10, 2, "foreground", skip_every=5, opacity=1)
+             + ticks(c, c, *SWEEP, 9, 166, 22, 5, "foreground", opacity=1)).replace("@foreground", ink)
+    needle_ = (f"<path d='M{c - 6},{c + 34} L{c - 2},{c - 150} L{c + 2},{c - 150} L{c + 6},{c + 34} Z' fill='{needle_color}'/>"
+               f"<circle cx='{c}' cy='{c}' r='18' fill='#2a2a2a' stroke='#9a9a9a' stroke-width='3'/>")
+    drawings = {"face.svg": svg(s, s, body, defs), "scale.svg": svg(s, s, scale), "needle.svg": svg(s, s, needle_)}
+    components = [image("face.svg", (0, 0, s, s)), image("scale.svg", (0, 0, s, s))]
+    components += markings(c, c, 122, *SWEEP, 9, 30, ink, italic=skin != "white")
+    components += [text("unit", (c, c + 60), 24, label_color, bold=True, upperCase=True),
+                   text("value", (c, c + 110), 40, ink, bold=True, precision=0),
+                   image("needle.svg", (0, 0, s, s), manipulations=[rotate(*SWEEP, (c, c))])]
+    write(name, (s, s), components, drawings, ROUND_TYPES)
+
+
 def main():
     os.makedirs(GAUGES, exist_ok=True)
     # numbers every major tick, the needle only outside the inner disc
@@ -2377,10 +3004,12 @@ def main():
     tile("Tile grade", "grade", ["grade"])
     tile("Tile cadence", "arc", ["cadence", "power", "engineRpm", "heartRate"])
     ride_cluster("Ride cluster")
+    ride_cluster("Ride cluster woman", RiderWoman)
     ride_cluster_power("Ride cluster power")
     graph("Graph")
     graph_pair("Graph pair")
     progress("Progress")
+    progress("Progress woman", RiderWoman)
     climb_wedge("Climb wedge")
     column("Column glass")
     crank("Crank")
@@ -2397,7 +3026,9 @@ def main():
     g_plot("G-plot")
     lean_angle("Lean angle")
     run_cluster("Run cluster")
+    run_cluster("Run cluster woman", RunnerWoman)
     pace_readout("Pace")
+    pace_readout("Pace woman", RunnerWoman)
     side_arc("Side arc right", "right")
     side_arc("Side arc left", "left")
     crown_arc("Crown arc")
@@ -2438,6 +3069,29 @@ def main():
     g_dial("Dial g")
     lap_table("Lap table")
     sector_bar("Sector bar")
+    coordinates("Coordinates")
+    coordinates("Coordinates decimal", decimal=True)
+    clock("Clock")
+    date_time("Date and time")
+    data_list("Data list")
+    lcd_panel("LCD panel")
+    led_bars("LED bars")
+    heart_zones("Heart zones")
+    altimeter("Altimeter")
+    airspeed("Airspeed")
+    vertical_speed("Vertical speed")
+    vertical_speed("Vertical speed feet", feet=True)
+    turn_coordinator("Turn coordinator")
+    skydive_altimeter("Skydive altimeter")
+    skydive_altimeter("Skydive altimeter metric", metric=True)
+    glide_bar("Glide ratio bar")
+    rev_bar("Rev bar")
+    throttle_brake("Throttle and brake")
+    steering_wheel("Steering wheel")
+    corner_dial("Corner dial")
+    skinned_dial("Dial carbon", "carbon")
+    skinned_dial("Dial white", "white")
+    skinned_dial("Dial neon", "neon")
 
 
 if __name__ == "__main__":

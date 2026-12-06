@@ -81,6 +81,9 @@ LapsPanel::LapsPanel(QWidget *parent)
     m_removeButton = new QPushButton(Icons::named("list-remove"), tr("Remove"), this);
     m_removeButton->setToolTip(tr("Use the laps the device recorded instead"));
     connect(m_removeButton, &QPushButton::clicked, this, &LapsPanel::removeLineRequested);
+    m_findButton = new QPushButton(Icons::named("edit-find"), tr("Find laps"), this);
+    m_findButton->setToolTip(tr("Moves the start/finish line placed to where, near it, the route gives the most whole laps"));
+    connect(m_findButton, &QPushButton::clicked, this, &LapsPanel::findLineRequested);
     m_sectorButton = new QPushButton(Icons::named("list-add"), tr("Add sector"), this);
     m_sectorButton->setCheckable(true);
     m_sectorButton->setToolTip(tr("Then click on the map where a sector ends: each line splits the lap once more"));
@@ -156,12 +159,37 @@ LapsPanel::LapsPanel(QWidget *parent)
     m_lapTable->setSelectionMode(QAbstractItemView::ExtendedSelection);
     connect(m_lapTable, &QTreeWidget::itemSelectionChanged, this, [this]()
     {
-        emit lapsSelected(selectedLaps());
+        const QVector<int> laps = selectedLaps();
+        // one lap picked: shown on the map, to see it is the lap it should be
+        if (laps.size() == 1 && m_session && laps.first() < m_session->laps().size())
+            {
+                const TelemetrySession::Lap &lap = m_session->laps().at(laps.first());
+                m_track->setHighlight(lap.startTime, lap.endTime);
+            }
+        else
+            {
+                m_track->setHighlight(0.0, 0.0);
+            }
+        emit lapsSelected(laps);
+    });
+    m_lapTable->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_lapTable, &QWidget::customContextMenuRequested, this, [this](const QPoint &at)
+    {
+        QTreeWidgetItem *item = m_lapTable->itemAt(at);
+        QMenu menu(this);
+        if (item)
+            {
+                const int lap = m_lapTable->indexOfTopLevelItem(item) + 1;
+                menu.addAction(tr("Use lap %1 as the reference").arg(lap), this, [this, lap]() { emit referenceChosen(lap); });
+            }
+        menu.addAction(tr("The fastest lap as the reference"), this, [this]() { emit referenceChosen(0); });
+        menu.exec(m_lapTable->viewport()->mapToGlobal(at));
     });
 
     QHBoxLayout *buttons = new QHBoxLayout;
     buttons->addWidget(m_placeButton);
     buttons->addWidget(m_removeButton);
+    buttons->addWidget(m_findButton);
     buttons->addStretch(1);
     QHBoxLayout *sectorButtons = new QHBoxLayout;
     sectorButtons->addWidget(m_sectorButton);
@@ -243,6 +271,7 @@ void LapsPanel::setSession(const TelemetrySessionPtr &session, const StartFinish
                 }
         }
     m_removeButton->setEnabled(line.isValid());
+    m_findButton->setEnabled(positions && line.isValid());
     m_clearSectorsButton->setEnabled(!sectors.isEmpty());
 
     const QVector<TelemetrySession::Lap> laps = session ? session->laps() : QVector<TelemetrySession::Lap>();
@@ -266,6 +295,8 @@ void LapsPanel::setSession(const TelemetrySessionPtr &session, const StartFinish
     const QVector<int> selected = selectedLaps();
     const int lapsBefore = m_lapTable->topLevelItemCount();
     m_lapTable->clear();
+    // marked again at the next moment shown
+    m_currentLap = -1;
     m_lapTable->setColumnCount(int(headers.size()));
     m_lapTable->setHeaderLabels(headers);
 
@@ -325,6 +356,13 @@ void LapsPanel::setSession(const TelemetrySessionPtr &session, const StartFinish
                                 }
                         }
                 }
+            // what the reference delta and the ghost measure against
+            if (m_session && m_session->referenceLap().startTime == lap.startTime
+                    && m_session->referenceLap().endTime == lap.endTime)
+                {
+                    item->setIcon(LapNumber, Icons::named("emblem-favorite", "bookmark-new"));
+                    item->setToolTip(LapNumber, tr("The reference lap; right-click to choose another"));
+                }
             if (i == bestRow)
                 {
                     QFont font = item->font(LapNumber);
@@ -349,6 +387,38 @@ void LapsPanel::setSession(const TelemetrySessionPtr &session, const StartFinish
 void LapsPanel::setTime(double time)
 {
     m_track->setTime(time);
+    // the lap of the moment shown, marked in the table (not selected: that is the laps compared)
+    int current = -1;
+    if (m_session)
+        {
+            const QVector<TelemetrySession::Lap> &laps = m_session->laps();
+            for (int i = 0; i < laps.size() && i < m_lapTable->topLevelItemCount(); ++i)
+                {
+                    if (time >= laps.at(i).startTime && time < laps.at(i).endTime)
+                        {
+                            current = i;
+                        }
+                }
+        }
+    if (current == m_currentLap)
+        {
+            return;
+        }
+    for (int i : {m_currentLap, current})
+        {
+            if (QTreeWidgetItem *item = i >= 0 ? m_lapTable->topLevelItem(i) : nullptr)
+                {
+                    for (int column = 0; column < m_lapTable->columnCount(); ++column)
+                        {
+                            item->setBackground(column, i == current ? palette().alternateBase() : QBrush());
+                        }
+                }
+        }
+    m_currentLap = current;
+    if (current >= 0)
+        {
+            m_lapTable->scrollToItem(m_lapTable->topLevelItem(current));
+        }
 }
 
 void LapsPanel::placeToggled(QPushButton *button, bool checked)

@@ -10,6 +10,7 @@
 #include <vector>
 
 class DataChart;
+class GpsProblemsDialog;
 class DataTableModel;
 class QComboBox;
 class QListWidget;
@@ -33,6 +34,10 @@ public:
     void setEdits(const QVector<DataEdit> &edits);
     // telemetry time on screen
     void setTime(double time);
+    // whether there is a video to cut what is picked out of
+    void setCanCutVideo(bool can);
+    // nothing picked on the chart or in the table: other data was opened
+    void clearPick();
     // seconds charts are smoothed over; 0 = not
     void setSmoothing(double seconds);
 
@@ -42,6 +47,10 @@ signals:
     void smoothingChanged(double seconds);
     // The stretch of time picked in the chart or the table; none when `end` is not after `start`.
     void stretchPicked(double start, double end);
+    // the video between these moments of the data is to be left out of the export
+    void cutVideoRequested(double start, double end);
+    // the stretch from..to (data time) is ridden on this surface
+    void surfaceMarked(double start, double end, const QString &surface, double factor);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -53,6 +62,10 @@ private:
     void removeSelected();
     void restoreSelected();
     void updateButtons();
+    // selects the table's rows of start..end (data time); a single moment: the nearest row
+    void showInTable(double start, double end);
+    // what can be done with the stretch picked, at a right click
+    void showPickMenu(const QPoint &at);
     // The color a channel's line has: the user's, or one of its own to start with.
     QColor colorOf(const QString &channelId) const;
     void chooseColor(const QString &channelId);
@@ -64,6 +77,13 @@ private:
     QTableView *m_table{nullptr};
     DataTableModel *m_model{nullptr};
     QToolButton *m_removeButton{nullptr};
+    QToolButton *m_cutVideoButton{nullptr};
+    QToolButton *m_gpsButton{nullptr};
+    GpsProblemsDialog *m_gpsDialog{nullptr};
+    bool m_canCutVideo{false};
+    bool m_showingInTable{false};   // the table is being set to what the chart picked
+    bool m_tableFollows{false};     // its row is the moment shown, not one picked
+    double m_shownTime{-1.0};       // the moment the table was last made to follow
     QToolButton *m_restoreButton{nullptr};
     QToolButton *m_tableButton{nullptr};
     QComboBox *m_smoothingCombo{nullptr};

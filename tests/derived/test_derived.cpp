@@ -326,6 +326,8 @@ private slots:
         QVERIFY(std::fabs(at(s, ChannelId::VerticalSpeed, 150.0) - 0.5) < 0.02);
         QVERIFY(std::fabs(at(s, ChannelId::TotalAscent, 300.0) - 150.0) < 3.0);
         QCOMPARE(at(s, ChannelId::TotalDescent, 300.0), 0.0);
+        QVERIFY(std::fabs(at(s, ChannelId::HeightAboveStart, 150.0) - 75.0) < 2.0);
+        QVERIFY(std::fabs(at(s, ChannelId::DistanceFromStart, 300.0) - 3000.0) < 3.0);
         QVERIFY(std::fabs(at(s, ChannelId::GForceLongitudinal, 150.0)) < 0.01);
         QVERIFY(std::fabs(at(s, ChannelId::GForceLateral, 150.0)) < 0.01);
         QCOMPARE(s->channel(ChannelId::Grade)->unit(), QString("%"));

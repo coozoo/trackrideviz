@@ -5,12 +5,14 @@
 #include "video/cutlist.h"
 #include "video/exportjob.h"
 #include "video/exportplan.h"
+#include "video/lapexport.h"
 #include "video/exportprofile.h"
 #include "video/ffmpegtools.h"
 #include "video/libav.h"
 #include "video/mediainfo.h"
 #include "video/soundtrack.h"
 #include "video/videoencoders.h"
+#include "video/videobackground.h"
 #include "video/videojoin.h"
 #include "video/videojoinjob.h"
 
@@ -551,7 +553,7 @@ private slots:
                                 "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
                                 "afade=t=in:d=1.000,afade=t=out:st=9.000:d=1.000[m0]"), qPrintable(graph));
         QVERIFY2(graph.contains("[3:a]atrim=start=2.000:end=7.000"), qPrintable(graph));
-        QVERIFY2(graph.contains("[m0][m1]concat=n=2:v=0:a=1,adelay=delays=5000:all=1,volume=0.800,atrim=end=100.000[mus]"),
+        QVERIFY2(graph.contains("[m0][m1]concat=n=2:v=0:a=1,adelay=delays=5000:all=1,asetpts=N/SR/TB,volume=0.800,atrim=end=100.000[mus]"),
                  qPrintable(graph));
         QVERIFY2(graph.contains("[0:a]volume=0.500,"), qPrintable(graph));
         QVERIFY2(graph.contains("[vs][mus]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]"), qPrintable(graph));
@@ -671,7 +673,7 @@ private slots:
     void profilesFillTheChoices()
     {
         const QVector<ExportProfile> builtIn = ExportProfiles::builtIn();
-        QCOMPARE(builtIn.size(), 3);
+        QCOMPARE(builtIn.size(), 4);
         const ExportProfile youTube = builtIn.at(0);
         const ExportProfile small = builtIn.at(1);
         QCOMPARE(youTube.id, QString("youtube"));
@@ -692,6 +694,19 @@ private slots:
         QCOMPARE(settings.audio, ExportSettings::AacAudio);
         QCOMPARE(settings.audioKbps, 384);
         QCOMPARE(settings.outputPath, QString("/v/out.mp4"));
+
+        // fast: the graphics card even when the encoder before was not on it, the video's bitrate
+        const ExportProfile fast = builtIn.at(3);
+        QCOMPARE(fast.id, QString("fast"));
+        ExportSettings before = current;
+        before.encoder = "libx264";
+        ExportSettings quick = ExportProfiles::apply(fast, before, info, available);
+        QCOMPARE(quick.encoder, QString("h264_vaapi"));
+        QCOMPARE(quick.speed, ExportSettings::Fast);
+        QCOMPARE(quick.bitrateKbps, 30000);
+        // without a graphics card: the program's own
+        quick = ExportProfiles::apply(fast, before, info, {VideoEncoders::byId("libx264")});
+        QCOMPARE(quick.encoder, QString("libx264"));
 
         settings = ExportProfiles::apply(small, current, info, available);
         QCOMPARE(settings.encoder, QString("hevc_vaapi"));
@@ -938,6 +953,11 @@ private slots:
                 QCOMPARE(own.videoCodec, theirs.videoCodec);
                 QCOMPARE(own.hasAudio, theirs.hasAudio);
                 QCOMPARE(own.audioCodec, theirs.audioCodec);
+                QCOMPARE(own.videoTimeBase, theirs.videoTimeBase);
+                QCOMPARE(own.videoSetup, theirs.videoSetup);
+                QCOMPARE(own.audioSampleRate, theirs.audioSampleRate);
+                QCOMPARE(own.audioChannels, theirs.audioChannels);
+                QCOMPARE(own.audioTimeBase, theirs.audioTimeBase);
                 QCOMPARE(own.created, theirs.created);
             }
         MediaInfo turned;
@@ -1031,6 +1051,46 @@ private slots:
         QVERIFY(difference(before, after, 280, 200) < 20);
     }
 
+    // A phone held upright stores its picture on its side, with a note to turn it: both engines
+    // turn it as players show it.
+    void exportTurnsARotatedVideoUpright()
+    {
+        if (m_sourceVideo.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        // stored 320x240, blue at the top left, to be shown turned a quarter
+        const QString stored = m_dir.filePath("on-its-side-stored.mp4");
+        const QString turned = m_dir.filePath("on-its-side.mp4");
+        QVERIFY(FfmpegTools::run("ffmpeg", {"-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                            "color=c=red:s=320x240:r=30:d=1,drawbox=x=0:y=0:w=160:h=120:color=blue:t=fill",
+                                            "-pix_fmt", "yuv420p", stored}).exitCode == 0);
+        QVERIFY(FfmpegTools::run("ffmpeg", {"-hide_banner", "-loglevel", "error", "-y", "-display_rotation", "90", "-i", stored,
+                                            "-c", "copy", turned}).exitCode == 0);
+        MediaInfo info;
+        QVERIFY(MediaProbe::probe("ffprobe", turned, &info));
+        QCOMPARE(info.size, QSize(240, 320));
+        const QString output = m_dir.filePath("upright.mp4");
+        const ExportPlan plan = ExportPlan::make(turned, info, settingsFor(output), Overlay());
+        ExportJob job("ffmpeg", plan, Overlay(), 0.0, nullptr, m_engine);
+        QSignalSpy finished(&job, &ExportJob::finished);
+        job.start();
+        QVERIFY(finished.wait(60000));
+        QCOMPARE(finished.first().at(0).value<ExportJob::Outcome>(), ExportJob::Succeeded);
+        MediaInfo result;
+        QVERIFY(MediaProbe::probe("ffprobe", output, &result));
+        QCOMPARE(result.size, QSize(240, 320));
+        // the picture as a player shows the one turned
+        const QImage shown = frameAt(turned, 0.5);
+        const QImage made = frameAt(output, 0.5);
+        QCOMPARE(made.size(), shown.size());
+        for (const QPoint &quarter : {QPoint(60, 80), QPoint(180, 80), QPoint(60, 240), QPoint(180, 240)})
+            {
+                QVERIFY2(difference(shown, made, quarter.x(), quarter.y()) < 40,
+                         qPrintable(QString("at %1,%2").arg(quarter.x()).arg(quarter.y())));
+            }
+    }
+
     void exportWithGaugesInTwoCorners()
     {
         if (m_sourceVideo.isEmpty())
@@ -1061,6 +1121,64 @@ private slots:
         QVERIFY(difference(before, after, 270, 210) > 60);    // center of the bottom right one
         QVERIFY(difference(before, after, 160, 120) < 20);    // between them: untouched
         QVERIFY(difference(before, after, 280, 30) < 20);
+    }
+
+    // No video: the gauges over a plain color, as long as asked for, with music under them.
+    void exportWithoutAVideo()
+    {
+        if (m_sourceVideo.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        const QString song = m_dir.filePath("background-song.wav");
+        QVERIFY(FfmpegTools::run("ffmpeg", {"-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                            "sine=frequency=440:duration=5", song}).exitCode == 0);
+        Soundtrack music;
+        music.tracks = {{song, 5.0, 0.0, 0.0}};
+        VideoBackground background;
+        background.size = QSize(320, 240);
+        background.fps = 30;
+        background.color = QColor(0, 90, 40);
+        const MediaInfo info = background.mediaInfo(2.0);
+        const QString output = m_dir.filePath("no-video.mp4");
+        ExportSettings settings = settingsFor(output);
+        settings.background = background.color;
+        const Overlay overlay = oneGauge();
+        const ExportPlan plan = ExportPlan::make(QString(), info, settings, overlay, {}, music);
+        // the gauges are input 0, the music 1; nothing else is read
+        QCOMPARE(plan.inputs.size(), 2);
+        QCOMPARE(plan.inputs.first().source, QString(ExportPlan::Pipe));
+        QVERIFY(plan.filterGraph.startsWith("color=c=0x005a28:s=320x240:r=30/1[base]"));
+        ExportJob job("ffmpeg", plan, overlay, 0.0, nullptr, m_engine);
+        QSignalSpy finished(&job, &ExportJob::finished);
+        job.start();
+        QVERIFY(finished.wait(60000));
+        QVERIFY2(finished.first().at(0).value<ExportJob::Outcome>() == ExportJob::Succeeded,
+                 qPrintable(finished.first().at(1).toString()));
+        MediaInfo result;
+        QVERIFY(MediaProbe::probe("ffprobe", output, &result));
+        QCOMPARE(result.size, background.size);
+        QCOMPARE(result.fps(), 30.0);
+        QVERIFY(result.hasAudio);
+        QCOMPARE(countFrames(output), 60);
+        const QImage frame = frameAt(output, 1.0);
+        QVERIFY(!frame.isNull());
+        // the color away from the dial, the dial below right of the middle
+        const QColor corner = frame.pixelColor(20, 20);
+        QVERIFY2(std::abs(corner.green() - 90) < 12 && corner.red() < 12, qPrintable(corner.name()));
+        QVERIFY(frame.pixelColor(190, 150) != corner);
+        // without gauges: the color alone, still two seconds
+        const QString plain = m_dir.filePath("no-video-plain.mp4");
+        settings.outputPath = plain;
+        const ExportPlan nothing = ExportPlan::make(QString(), info, settings, Overlay());
+        QVERIFY(nothing.inputs.isEmpty());
+        ExportJob plainJob("ffmpeg", nothing, Overlay(), 0.0, nullptr, m_engine);
+        QSignalSpy plainFinished(&plainJob, &ExportJob::finished);
+        plainJob.start();
+        QVERIFY(plainFinished.wait(60000));
+        QVERIFY2(plainFinished.first().at(0).value<ExportJob::Outcome>() == ExportJob::Succeeded,
+                 qPrintable(plainFinished.first().at(1).toString()));
+        QCOMPARE(countFrames(plain), 60);
     }
 
     void exportGaugesOnly_data()
@@ -1177,6 +1295,43 @@ private slots:
         QVERIFY(!result.hasAudio);
     }
 
+    // Frames drawn on several cores at once come out as one after another: the same video.
+    void exportSameOnManyCores()
+    {
+        if (m_sourceVideo.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        MediaInfo info;
+        QVERIFY(MediaProbe::probe("ffprobe", m_sourceVideo, &info));
+        const Overlay overlay = oneGauge();
+        QStringList sums;
+        for (int drawers : {1, 4})
+            {
+                ExportSettings settings = settingsFor(m_dir.filePath(QString("drawers%1.mkv").arg(drawers)));
+                settings.duration = 1.0;
+                settings.height = 120;
+                settings.audio = ExportSettings::NoAudio;
+                ExportJob job("ffmpeg", ExportPlan::make(m_sourceVideo, info, settings, overlay), overlay, 0.0, nullptr, m_engine);
+                job.setDrawers(drawers);
+                QSignalSpy finished(&job, &ExportJob::finished);
+                job.start();
+                QVERIFY(finished.wait(60000));
+                QVERIFY2(finished.first().at(0).value<ExportJob::Outcome>() == ExportJob::Succeeded,
+                         qPrintable(finished.first().at(1).toString()));
+                // the pictures, not the file: a Matroska file has an id of its own
+                const FfmpegTools::RunResult decoded = FfmpegTools::run("ffmpeg", {"-hide_banner", "-loglevel", "error",
+                                                                                   "-i", settings.outputPath, "-map", "0:v",
+                                                                                   "-f", "md5", "-"});
+                QCOMPARE(decoded.exitCode, 0);
+                sums.append(QString::fromLatin1(decoded.output).trimmed());
+            }
+        QVERIFY(sums.first().startsWith("MD5="));
+        QCOMPARE(sums.last(), sums.first());
+        QVERIFY(ExportJob::drawersFor(true) >= ExportJob::drawersFor(false));
+        QVERIFY(ExportJob::drawersFor(false) >= 1);
+    }
+
     void cutList()
     {
         const QVector<TimeRange> cuts = CutList::normalized({{5.0, 8.0}, {1.0, 2.0}, {7.0, 9.0}, {-3.0, -1.0}}, 20.0);
@@ -1231,6 +1386,148 @@ private slots:
         range.start = 30.0;
         range.duration = 5.0;
         QVERIFY(ExportPlan::make("in.mp4", fullHd60(), range, oneGauge(), {{10.0, 20.0}}).kept.isEmpty());
+    }
+
+    void lapsAsVideos()
+    {
+        // which laps
+        QVector<int> laps;
+        QString error;
+        QVERIFY(LapExport::numbers("all", 4, &laps));
+        QCOMPARE(laps, QVector<int>({1, 2, 3, 4}));
+        QVERIFY(LapExport::numbers("", 2, &laps));
+        QCOMPARE(laps, QVector<int>({1, 2}));
+        QVERIFY(LapExport::numbers(" 4-6, 1,5 ", 9, &laps));
+        QCOMPARE(laps, QVector<int>({1, 4, 5, 6}));
+        QVERIFY(!LapExport::numbers("7", 6, &laps, &error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!LapExport::numbers("3-1", 6, &laps));
+        QVERIFY(!LapExport::numbers("first", 6, &laps));
+        QVERIFY(!LapExport::numbers("0", 6, &laps));
+        // named with the number, as wide as the last
+        QCOMPARE(LapExport::outputPath("/v/ride.mp4", 3, 12), QString("/v/ride_lap03.mp4"));
+        QCOMPARE(LapExport::outputPath("ride.overlay.mkv", 7, 120), QString("ride.overlay_lap007.mkv"));
+        QCOMPARE(LapExport::outputPath("out", 1, 2), QString("out_lap01"));
+        // where they are in the video: the data 30 s ahead of it, 100 s of video
+        TelemetrySession session;
+        session.addLap({40.0, 90.0});
+        session.addLap({90.0, 125.0});
+        session.addLap({140.0, 200.0});    // after the video
+        const QVector<TimeRange> ranges = LapExport::ranges(session, SyncMap(30.0), 100.0);
+        QCOMPARE(ranges.size(), 3);
+        QVERIFY(ranges[0] == (TimeRange{10.0, 60.0}));
+        QVERIFY(ranges[1] == (TimeRange{60.0, 95.0}));
+        QCOMPARE(ranges[2].length(), 0.0);
+    }
+
+    void planSpedUp()
+    {
+        ExportSettings settings = settingsFor("out.mp4");
+        settings.speedUp = 4.0;
+        const ExportPlan plan = ExportPlan::make("in.mp4", fullHd60(), settings, oneGauge());
+        // a quarter of the frames, each four times as far into the video
+        QVERIFY(std::fabs(plan.frameTime(60) - 4.0) < 1e-9);
+        QVERIFY(std::fabs(plan.lengthOf(60) - 1.0) < 1e-9);
+        QCOMPARE(plan.frameCount, ExportPlan::make("in.mp4", fullHd60(), settingsFor("out.mp4"), oneGauge()).frameCount / 4);
+        const QString graph = valueOf(plan.arguments, "-filter_complex");
+        QVERIFY2(graph.contains("setpts=(PTS-STARTPTS)/4,fps=60/1"), qPrintable(graph));
+        // the camera's sound, sped up, is left out
+        QVERIFY(plan.audioMap.isEmpty());
+        // with cuts: what is kept, then sped up
+        const ExportPlan cut = ExportPlan::make("in.mp4", fullHd60(), settings, oneGauge(), {{10.0, 20.0}});
+        QVERIFY(std::fabs(cut.frameTime(150) - 20.0) < 1e-9);    // 2.5 s of the output: 10 s kept
+        const QString cutGraph = valueOf(cut.arguments, "-filter_complex");
+        QVERIFY2(cutGraph.contains("setpts=N/FRAME_RATE/TB,setpts=PTS/4,fps=60/1"), qPrintable(cutGraph));
+    }
+
+    void exportSpedUp()
+    {
+        if (m_sourceVideo.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        MediaInfo info;
+        QVERIFY(MediaProbe::probe("ffprobe", m_sourceVideo, &info));
+        const QString output = m_dir.filePath("faster.mp4");
+        const Overlay overlay = oneGauge();
+        ExportSettings settings = settingsFor(output);
+        settings.speedUp = 2.0;
+        const ExportPlan plan = ExportPlan::make(m_sourceVideo, info, settings, overlay);
+        ExportJob job("ffmpeg", plan, overlay, 0.0, nullptr, m_engine);
+        QSignalSpy finished(&job, &ExportJob::finished);
+        job.start();
+        QVERIFY(finished.wait(60000));
+        QVERIFY2(finished.first().at(0).value<ExportJob::Outcome>() == ExportJob::Succeeded,
+                 qPrintable(finished.first().at(1).toString()));
+        // 2 s at 30 fps played twice as fast: 1 s, every other frame, still 30 fps, no sound
+        QVERIFY2(std::abs(countFrames(output) - 30) <= 1, qPrintable(QString::number(countFrames(output))));
+        MediaInfo result;
+        QVERIFY(MediaProbe::probe("ffprobe", output, &result));
+        QCOMPARE(result.fps(), 30.0);
+        QVERIFY2(std::fabs(result.duration - 1.0) < 0.1, qPrintable(QString::number(result.duration)));
+        QVERIFY(!result.hasAudio);
+        // the picture half a second in is the video's at one second
+        QVERIFY(difference(frameAt(output, 0.5), frameAt(m_sourceVideo, 1.0), 40, 40) < 20);
+    }
+
+    void exportMusicStartingLater_data()
+    {
+        QTest::addColumn<double>("speedUp");
+        QTest::addColumn<QString>("name");
+        // the music put at 3 s of the 2 s video: after the end, or at 1.5 s of the output at x2
+        QTest::newRow("after the end") << 1.0 << "later.mkv";
+        QTest::newRow("after the end, mp4") << 1.0 << "later.mp4";
+        QTest::newRow("x2") << 2.0 << "later-x2.mkv";
+        QTest::newRow("x2, mp4") << 2.0 << "later-x2.mp4";
+    }
+
+    void exportMusicStartingLater()
+    {
+        if (m_sourceVideo.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        QFETCH(double, speedUp);
+        QFETCH(QString, name);
+        const QString song = m_dir.filePath("song.mp3");
+        if (!QFileInfo::exists(song))
+            {
+                const FfmpegTools::RunResult made = FfmpegTools::run("ffmpeg",
+                {"-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=5", song});
+                QVERIFY(made.started && made.exitCode == 0);
+            }
+        // only the music: the camera's is muted, or left out sped up
+        Soundtrack soundtrack;
+        soundtrack.tracks = {{song, 5.0, 0.2, 0.0}};
+        soundtrack.start = 3.0;
+        soundtrack.fade = 0.5;
+        soundtrack.videoMuted = true;
+        MediaInfo info;
+        QVERIFY(MediaProbe::probe("ffprobe", m_sourceVideo, &info));
+        const Overlay overlay = oneGauge();
+        const QString output = m_dir.filePath(name);
+        ExportSettings settings = settingsFor(output);
+        settings.speedUp = speedUp;
+        const ExportPlan plan = ExportPlan::make(m_sourceVideo, info, settings, overlay, {}, soundtrack);
+        ExportJob job("ffmpeg", plan, overlay, 0.0, nullptr, m_engine);
+        QSignalSpy finished(&job, &ExportJob::finished);
+        job.start();
+        QVERIFY(finished.wait(60000));
+        QVERIFY2(finished.first().at(0).value<ExportJob::Outcome>() == ExportJob::Succeeded,
+                 qPrintable(finished.first().at(1).toString()));
+        // a whole, playable file whose times make sense
+        const FfmpegTools::RunResult decoded = FfmpegTools::run("ffmpeg", {"-v", "error", "-i", output, "-f", "null", "-"});
+        QVERIFY2(decoded.exitCode == 0 && decoded.errorOutput.trimmed().isEmpty(), decoded.errorOutput.constData());
+        const FfmpegTools::RunResult first = FfmpegTools::run("ffprobe", {"-v", "error", "-select_streams", "v", "-show_entries",
+                                             "packet=pts_time", "-read_intervals", "%+#1", "-of", "csv=p=0", output});
+        QVERIFY2(std::fabs(QString::fromLatin1(first.output).trimmed().toDouble()) < 0.1, first.output.constData());
+        const double length = 2.0 / speedUp;
+        QVERIFY2(std::abs(countFrames(output) - int(30 * length)) <= 1, qPrintable(QString::number(countFrames(output))));
+        if (name.endsWith("mp4"))
+            {
+                const QHash<QString, double> durations = streamDurations(output);
+                QVERIFY2(std::fabs(durations.value("audio") - length) < 0.1, qPrintable(QString::number(durations.value("audio"))));
+            }
     }
 
     void exportLeavesOutCuts()
@@ -1337,6 +1634,16 @@ private slots:
         MediaInfo other = minute;
         other.size = QSize(1280, 720);
         QVERIFY(!VideoJoin::whyNot({{"/v/a.mp4", minute}, {"/v/b.mp4", other}}).isEmpty());
+        // the camera's file and one of ours: same codec and size, another encoder's setup
+        MediaInfo camera = minute;
+        camera.videoSetup = "3745b6";
+        MediaInfo exported = minute;
+        exported.videoSetup = "9c01aa";
+        QVERIFY(!VideoJoin::whyNot({{"/v/a.mp4", camera}, {"/v/b.mkv", exported}}).isEmpty());
+        QVERIFY(VideoJoin::whyNot({{"/v/a.mp4", camera}, {"/v/b.mp4", camera}}).isEmpty());
+        MediaInfo mono = minute;
+        mono.audioChannels = 1;
+        QVERIFY(!VideoJoin::whyNot({{"/v/a.mp4", minute}, {"/v/b.mp4", mono}}).isEmpty());
         QVERIFY(VideoJoin::listFile({"/v/it's.mp4"}).contains("file '/v/it'\\''s.mp4'"));
     }
 
@@ -1346,13 +1653,8 @@ private slots:
             {
                 QSKIP("ffmpeg is not installed");
             }
-        const QString list = m_dir.filePath("join.ffconcat");
-        QFile file(list);
-        QVERIFY(file.open(QIODevice::WriteOnly));
-        file.write(VideoJoin::listFile({m_sourceVideo, m_sourceVideo}));
-        file.close();
         const QString output = m_dir.filePath("joined.mp4");
-        QString error = join([&](VideoJoinJob &job) { job.startCopy(list, output, false); });
+        QString error = join([&](VideoJoinJob &job) { job.startCopy({m_sourceVideo, m_sourceVideo}, output, false); });
         QVERIFY2(error.isEmpty(), qPrintable(error));
         MediaInfo joined;
         QVERIFY(MediaProbe::probe("ffprobe", output, &joined));
@@ -1360,9 +1662,45 @@ private slots:
         QVERIFY(joined.hasAudio);
         QCOMPARE(countFrames(output), 120);
         // asked for the camera's data where there is none, the join still works
-        error = join([&](VideoJoinJob &job) { job.startCopy(list, output, true); });
+        error = join([&](VideoJoinJob &job) { job.startCopy({m_sourceVideo, m_sourceVideo}, output, true); });
         QVERIFY2(error.isEmpty(), qPrintable(error));
         QCOMPARE(countFrames(output), 120);
+    }
+
+    // A Matroska file and an MP4 of the same video keep their times in other clocks (1/1000,
+    // 1/15360): ffmpeg's concat made the join sixteen times too long after the first part.
+    // The own engine copies them right; the ffmpeg program is told to encode them.
+    void joinMatroskaWithMp4()
+    {
+        if (m_sourceVideo.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        const QString mkv = m_dir.filePath("same-video.mkv");
+        const FfmpegTools::RunResult made = FfmpegTools::run("ffmpeg", {"-hide_banner", "-loglevel", "error", "-y", "-i",
+                                                             m_sourceVideo, "-c", "copy", mkv}, 60000);
+        QVERIFY(made.started && made.exitCode == 0);
+        VideoJoin::Part a{mkv, MediaInfo()};
+        VideoJoin::Part b{m_sourceVideo, MediaInfo()};
+        QVERIFY(MediaProbe::probe("ffprobe", a.path, &a.info));
+        QVERIFY(MediaProbe::probe("ffprobe", b.path, &b.info));
+        QVERIFY(VideoJoin::whyNot({a, b}).isEmpty());
+        QCOMPARE(a.info.videoTimeBase, QString("1/1000"));
+        QVERIFY(!VideoJoin::whyNotByProgram({a, b}).isEmpty());
+        QVERIFY(VideoJoin::whyNotByProgram({b, b}).isEmpty());
+        if (m_engine != ExportJob::OwnEngine)
+            {
+                QSKIP("the ffmpeg program encodes these (joinOfDifferentKindsEncodes)");
+            }
+        for (const QString &output : {m_dir.filePath("mkv-mp4.mkv"), m_dir.filePath("mkv-mp4.mp4")})
+            {
+                const QString error = join([&](VideoJoinJob &job) { job.startCopy({a.path, b.path, a.path}, output, false); });
+                QVERIFY2(error.isEmpty(), qPrintable(error));
+                MediaInfo joined;
+                QVERIFY(MediaProbe::probe("ffprobe", output, &joined));
+                QVERIFY2(std::fabs(joined.duration - 6.0) < 0.15, qPrintable(QString("%1: %2").arg(output).arg(joined.duration)));
+                QCOMPARE(countFrames(output), 180);
+            }
     }
 
     void joinOfDifferentKindsEncodes()
@@ -1459,14 +1797,9 @@ private slots:
         VideoJoin::Part part{sample, MediaInfo()};
         QVERIFY(MediaProbe::probe("ffprobe", sample, &part.info));
         QVERIFY(part.info.hasCameraData);
-        const QString list = m_dir.filePath("gopro.ffconcat");
-        QFile file(list);
-        QVERIFY(file.open(QIODevice::WriteOnly));
-        file.write(VideoJoin::listFile({sample, sample}));
-        file.close();
         const QString output = m_dir.filePath("gopro-joined.mp4");
         QVERIFY(VideoJoin::keepsCameraData({part, part}, output));
-        QString error = join([&](VideoJoinJob &job) { job.startCopy(list, output, true); });
+        QString error = join([&](VideoJoinJob &job) { job.startCopy({sample, sample}, output, true); });
         QVERIFY2(error.isEmpty(), qPrintable(error));
         MediaInfo joined;
         QVERIFY(MediaProbe::probe("ffprobe", output, &joined));
@@ -1474,7 +1807,14 @@ private slots:
         const TelemetrySessionPtr one = GpmfImporter::load(sample, &error);
         const TelemetrySessionPtr both = GpmfImporter::load(output, &error);
         QVERIFY2(one && both, qPrintable(error));
-        QCOMPARE(both->channel("positionLat")->count(), 2 * one->channel("positionLat")->count());
+        // whatever the camera recorded (a sample without a GPS fix has no positions): twice
+        const QStringList ids = one->channelIds();
+        QVERIFY2(!ids.isEmpty(), "the sample has no data");
+        QCOMPARE(both->channelIds(), ids);
+        for (const QString &id : ids)
+            {
+                QVERIFY2(both->channel(id)->count() >= 2 * one->channel(id)->count() - 2, qPrintable(id));
+            }
         QVERIFY(std::fabs(both->duration() - 2.0 * one->duration()) < 1.0);
     }
 

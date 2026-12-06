@@ -1,15 +1,22 @@
 #include "mainwindow.h"
 
+#include "backgrounddialog.h"
+#include "playback.h"
+
+#include "backgrounddialog.h"
 #include "datapanel.h"
 #include "datasourcesdialog.h"
 #include "diagnostics.h"
 #include "dockhome.h"
 #include "icons.h"
 #include "joindialog.h"
+#include "video/lapexport.h"
+#include "video/libav.h"
 #include "video/videojoin.h"
 #include "lapcomparepanel.h"
 #include "lapspanel.h"
 #include "musicpanel.h"
+#include "playback.h"
 #include "timelinepanel.h"
 
 #include "appearance.h"
@@ -25,12 +32,14 @@
 #include "project/projectdata.h"
 #include "settings/appsettings.h"
 #include "settingsdialog.h"
+#include "simple/simpleui.h"
 #include "sync/videosync.h"
 #include "telemetry/dataedits.h"
 #include "telemetry/derivedchannels.h"
 #include "telemetry/gears.h"
 #include "weather/weather.h"
 #include "telemetry/telemetryimporter.h"
+#include "telemetry/telemetrywriter.h"
 #include "updater.h"
 #include "videocanvas.h"
 
@@ -55,17 +64,20 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenuBar>
 #include <QMenu>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QProcess>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSettings>
 #include <QShortcut>
 #include <QSlider>
+#include <QStyleOptionSlider>
 #include <QSpinBox>
 #include <QStatusBar>
 #include <QStyle>
@@ -76,6 +88,7 @@
 #include <QMetaEnum>
 #include <QMimeData>
 #include <QTextBrowser>
+#include <QQmlApplicationEngine>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -88,6 +101,58 @@
 
 namespace
 {
+// A press on a slider's groove takes it there at once, as video players do (Qt's own is a page
+// step towards the press); the press then lands on the handle, so a drag goes on from there.
+class JumpToPress : public QObject
+{
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        auto *slider = qobject_cast<QSlider *>(watched);
+        if (!slider || event->type() != QEvent::MouseButtonPress || !slider->isEnabled()
+                || static_cast<QMouseEvent *>(event)->button() != Qt::LeftButton)
+            {
+                return false;
+            }
+        QStyleOptionSlider option;
+        option.initFrom(slider);
+        option.subControls = QStyle::SC_None;
+        option.activeSubControls = QStyle::SC_None;
+        option.orientation = slider->orientation();
+        option.maximum = slider->maximum();
+        option.minimum = slider->minimum();
+        option.tickPosition = slider->tickPosition();
+        option.tickInterval = slider->tickInterval();
+        option.upsideDown = slider->orientation() == Qt::Horizontal ? slider->invertedAppearance() != (option.direction == Qt::RightToLeft)
+                            : !slider->invertedAppearance();
+        option.direction = Qt::LeftToRight;
+        option.sliderPosition = slider->sliderPosition();
+        option.sliderValue = slider->value();
+        option.singleStep = slider->singleStep();
+        option.pageStep = slider->pageStep();
+        const QPoint at = static_cast<QMouseEvent *>(event)->position().toPoint();
+        QStyle *style = slider->style();
+        const QRect handle = style->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderHandle, slider);
+        if (handle.contains(at))
+            {
+                return false;
+            }
+        const QRect groove = style->subControlRect(QStyle::CC_Slider, &option, QStyle::SC_SliderGroove, slider);
+        const bool horizontal = slider->orientation() == Qt::Horizontal;
+        const int length = horizontal ? handle.width() : handle.height();
+        const int from = horizontal ? groove.x() : groove.y();
+        const int span = (horizontal ? groove.width() : groove.height()) - length;
+        const int position = (horizontal ? at.x() : at.y()) - from - length / 2;
+        slider->setSliderPosition(QStyle::sliderValueFromPosition(slider->minimum(), slider->maximum(), position, span,
+                                  option.upsideDown));
+        slider->triggerAction(QAbstractSlider::SliderMove);
+        return false;
+    }
+};
+
 // The name of a Qt enum value, for the log: "LoadedMedia".
 template <typename E>
 QString enumKey(E value)
@@ -99,44 +164,11 @@ QString enumKey(E value)
 // The arrangement of the docks a saved layout is for: an older one is not restored.
 // 2: Music beside Properties and Laps.
 const int kLayoutVersion = 2;
+// how far before its end a seek past the video stops, milliseconds
+const qint64 kEndMargin = 200;
 const char kRepository[] = "https://github.com/coozoo/trackrideviz";
 const char kSupportUkraine[] = "https://github.com/coozoo/trackrideviz#support-ukraine";
 const char kManual[] = "https://github.com/coozoo/trackrideviz/blob/main/docs/manual.md";
-
-// A line of text that never makes the window wider: what does not fit ends in "...", and the
-// whole of it is the tooltip.
-class ElidedLabel : public QLabel
-{
-public:
-    explicit ElidedLabel(QWidget *parent)
-        : QLabel(parent)
-    {
-        setTextFormat(Qt::PlainText);
-        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    }
-
-    void setFullText(const QString &text)
-    {
-        m_full = text;
-        setToolTip(text);
-        elide();
-    }
-
-protected:
-    void resizeEvent(QResizeEvent *event) override
-    {
-        QLabel::resizeEvent(event);
-        elide();
-    }
-
-private:
-    void elide()
-    {
-        setText(fontMetrics().elidedText(m_full, Qt::ElideRight, std::max(0, width())));
-    }
-
-    QString m_full;
-};
 
 // Selects all of a line edit's text when it is clicked or tabbed into.
 class SelectAllOnFocus : public QObject
@@ -201,6 +233,17 @@ QString formatTime(qint64 ms)
                            .arg(seconds % 60, 2, 10, QChar('0'));
     return seconds >= 3600 ? QString("%1:%2").arg(seconds / 3600).arg(minSec) : minSec;
 }
+
+// A dock's panel in it: a dock smaller than the panel scrolls rather than making the window too
+// big for a small screen (1024 x 768).
+void setPanel(QDockWidget *dock, QWidget *panel)
+{
+    QScrollArea *scroll = new QScrollArea(dock);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidget(panel);
+    dock->setWidget(scroll);
+}
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -214,6 +257,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_videoSink = new QVideoSink(this);
     m_player->setAudioOutput(m_audioOutput);
     m_player->setVideoSink(m_videoSink);
+    // what plays: the video, or the data's own clock when there is a background instead
+    m_playback = new Playback(m_player, this);
     m_musicPlayer = new QMediaPlayer(this);
     m_musicOutput = new QAudioOutput(this);
     m_musicPlayer->setAudioOutput(m_musicOutput);
@@ -339,10 +384,10 @@ MainWindow::MainWindow(QWidget *parent)
     updateProperties();
 
     connect(m_videoSink, &QVideoSink::videoFrameChanged, m_canvas, &VideoCanvas::setFrame);
-    connect(m_player, &QMediaPlayer::positionChanged, m_canvas, &VideoCanvas::setPosition);
-    connect(m_player, &QMediaPlayer::positionChanged, this, &MainWindow::onPositionChanged);
-    connect(m_player, &QMediaPlayer::durationChanged, this, &MainWindow::onDurationChanged);
-    connect(m_player, &QMediaPlayer::playbackStateChanged, this, &MainWindow::onPlaybackStateChanged);
+    connect(m_playback, &Playback::positionChanged, m_canvas, &VideoCanvas::setPosition);
+    connect(m_playback, &Playback::positionChanged, this, &MainWindow::onPositionChanged);
+    connect(m_playback, &Playback::durationChanged, this, &MainWindow::onDurationChanged);
+    connect(m_playback, &Playback::playbackStateChanged, this, &MainWindow::onPlaybackStateChanged);
     connect(m_player, &QMediaPlayer::errorOccurred, this, &MainWindow::onPlayerError);
     // a track just opened is put at its place once it can be
     connect(m_musicPlayer, &QMediaPlayer::mediaStatusChanged, this, &MainWindow::syncMusic);
@@ -590,10 +635,12 @@ QWidget *MainWindow::createCentralWidget()
     m_seekSlider->setEnabled(false);
     m_seekSlider->setSingleStep(1000);
     m_seekSlider->setPageStep(10000);
+    // a press anywhere goes there
+    m_seekSlider->installEventFilter(new JumpToPress(m_seekSlider));
     // covers dragging, clicks on the groove and the keyboard
     connect(m_seekSlider, &QSlider::actionTriggered, this, [this]()
     {
-        m_player->setPosition(m_seekSlider->sliderPosition());
+        m_playback->setPosition(m_seekSlider->sliderPosition());
     });
 
     m_timeLabel = new QLabel(central);
@@ -604,21 +651,33 @@ QWidget *MainWindow::createCentralWidget()
     m_offsetSpin->setSingleStep(0.1);
     m_offsetSpin->setSuffix(tr(" s"));
     m_offsetSpin->setKeyboardTracking(false);
-    m_offsetSpin->setToolTip(tr("Time in the data at the first frame of the video.\n"
-                                "Increase it if the gauges are late compared to the picture."));
     connect(m_offsetSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &MainWindow::onOffsetEdited);
 
     m_autoSyncButton = new QToolButton(central);
     m_autoSyncButton->setText(tr("Auto"));
-    m_autoSyncButton->setToolTip(tr("Set the offset from the recording time of the video and the data"));
     connect(m_autoSyncButton, &QToolButton::clicked, this, [this]()
     {
         m_project.syncIsManual = false;
         autoSync();
     });
 
-    // what the offset is based on can be a long sentence: it must not hold the window wide
-    m_syncLabel = new ElidedLabel(central);
+    m_rateSpin = new QDoubleSpinBox(central);
+    m_rateSpin->setRange(0.01, 3600.0);
+    m_rateSpin->setDecimals(2);
+    m_rateSpin->setValue(1.0);
+    m_rateSpin->setPrefix(QStringLiteral("x"));
+    m_rateSpin->setKeyboardTracking(false);
+    m_rateSpin->setToolTip(tr("Seconds of the data in one second of the video: 1 for an ordinary video,\n"
+                              "the camera's speed-up for a time-lapse (10, 30...)."));
+    connect(m_rateSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [this](double rate)
+    {
+        m_project.syncRate = rate;
+        setModified(true);
+        m_canvas->setSync(m_project.sync());
+        m_timelinePanel->setSync(m_project.sync());
+    });
+
+    showSyncExplanation(QString());
 
     QHBoxLayout *transport = new QHBoxLayout;
     transport->addWidget(m_playButton);
@@ -629,7 +688,9 @@ QWidget *MainWindow::createCentralWidget()
     sync->addWidget(new QLabel(tr("Data offset:"), central));
     sync->addWidget(m_offsetSpin);
     sync->addWidget(m_autoSyncButton);
-    sync->addWidget(m_syncLabel, 1);
+    sync->addWidget(new QLabel(tr("Time-lapse:"), central));
+    sync->addWidget(m_rateSpin);
+    sync->addStretch(1);
 
     QVBoxLayout *layout = new QVBoxLayout(central);
     layout->addWidget(m_canvas, 1);
@@ -648,10 +709,10 @@ void MainWindow::createDocks()
     tabifyDockWidget(m_propertiesDock, m_lapsDock);
     m_propertiesDock->raise();
     m_timelinePanel = new TimelinePanel(m_timelineDock);
-    m_timelineDock->setWidget(m_timelinePanel);
+    setPanel(m_timelineDock, m_timelinePanel);
     connect(m_timelinePanel, &TimelinePanel::seekRequested, this, [this](double seconds)
     {
-        m_player->setPosition(qint64(std::llround(seconds * 1000.0)));
+        m_playback->setPosition(qint64(std::llround(seconds * 1000.0)));
     });
     // the spin box does what typing the value would
     connect(m_timelinePanel, &TimelinePanel::offsetDragged, m_offsetSpin, &QDoubleSpinBox::setValue);
@@ -660,12 +721,12 @@ void MainWindow::createDocks()
     tabifyDockWidget(m_timelineDock, m_compareDock);
     m_timelineDock->raise();
     m_comparePanel = new LapComparePanel(m_compareDock);
-    m_compareDock->setWidget(m_comparePanel);
+    setPanel(m_compareDock, m_comparePanel);
     m_dataDock = addPlaceholderDock("dataDock", tr("Data"), Qt::BottomDockWidgetArea);
     tabifyDockWidget(m_compareDock, m_dataDock);
     m_timelineDock->raise();
     m_dataPanel = new DataPanel(m_dataDock);
-    m_dataDock->setWidget(m_dataPanel);
+    setPanel(m_dataDock, m_dataPanel);
     connect(m_dataPanel, &DataPanel::seekRequested, this, &MainWindow::seekTelemetryTime);
     // the route map is the Laps panel's: what is picked in the data is shown on it
     connect(m_dataPanel, &DataPanel::stretchPicked, this, [this](double start, double end)
@@ -673,6 +734,8 @@ void MainWindow::createDocks()
         m_lapsPanel->setHighlight(start, end);
     });
     connect(m_dataPanel, &DataPanel::editsChanged, this, &MainWindow::setDataEdits);
+    connect(m_dataPanel, &DataPanel::cutVideoRequested, this, &MainWindow::cutVideoOfData);
+    connect(m_dataPanel, &DataPanel::surfaceMarked, this, &MainWindow::markSurfaceBetween);
     // one smoothing for all charts
     connect(m_dataPanel, &DataPanel::smoothingChanged, m_timelinePanel, &TimelinePanel::setSmoothing);
     connect(m_dataPanel, &DataPanel::smoothingChanged, m_comparePanel, &LapComparePanel::setSmoothing);
@@ -687,7 +750,7 @@ void MainWindow::createDocks()
     m_propertiesDock->raise();
     m_timelineDock->raise();
     m_musicPanel = new MusicPanel(m_musicDock);
-    m_musicDock->setWidget(m_musicPanel);
+    setPanel(m_musicDock, m_musicPanel);
     connect(m_musicPanel, &MusicPanel::soundtrackEdited, this, &MainWindow::setSoundtrack);
     connect(m_musicPanel, &MusicPanel::volumesPreviewed, this, [this](const Soundtrack &soundtrack)
     {
@@ -696,23 +759,65 @@ void MainWindow::createDocks()
     });
     connect(m_musicPanel, &MusicPanel::seekRequested, this, [this](double seconds)
     {
-        m_player->setPosition(qint64(std::llround(seconds * 1000.0)));
+        m_playback->setPosition(qint64(std::llround(seconds * 1000.0)));
     });
     // what goes on underneath, for finding out why something does not work on a system: hidden
     // until asked for
     m_diagnosticsDock = addPlaceholderDock("diagnosticsDock", tr("Diagnostics"), Qt::BottomDockWidgetArea);
     tabifyDockWidget(m_dataDock, m_diagnosticsDock);
-    m_diagnosticsDock->setWidget(new DiagnosticsPanel([this]() { return playersState(); }, m_diagnosticsDock));
+    setPanel(m_diagnosticsDock, new DiagnosticsPanel([this]() { return playersState(); }, m_diagnosticsDock));
     m_diagnosticsDock->hide();
     m_timelineDock->raise();
     m_lapsPanel = new LapsPanel(m_lapsDock);
-    m_lapsDock->setWidget(m_lapsPanel);
+    setPanel(m_lapsDock, m_lapsPanel);
     m_lapsPanel->setUnits(m_units);
     connect(m_lapsPanel, &LapsPanel::lineRequested, this, &MainWindow::placeStartFinish);
+    connect(m_lapsPanel, &LapsPanel::referenceChosen, this, [this](int lap)
+    {
+        const int before = m_project.referenceLap;
+        if (before == lap)
+            {
+                return;
+            }
+        m_undoStack->push(new OverlayCommand(lap > 0 ? tr("Use lap %1 as the reference").arg(lap) : tr("The fastest lap as the reference"),
+                                             [this, before, lap](bool forward)
+        {
+            m_project.referenceLap = forward ? lap : before;
+            setModified(true);
+            updateLaps();
+        }));
+    });
     connect(m_lapsPanel, &LapsPanel::mapChoiceChanged, this, &MainWindow::applyMapSettings);
     connect(m_lapsPanel, &LapsPanel::removeLineRequested, this, [this]()
     {
         setLapLines(StartFinishLine(), m_project.sectors, tr("Remove start/finish line"));
+    });
+    connect(m_lapsPanel, &LapsPanel::findLineRequested, this, [this]()
+    {
+        if (!m_recordedSession || !m_project.startFinish.isValid())
+            {
+                return;
+            }
+        // around the line placed: the user knows where laps begin, the search where exactly
+        QSettings settings;
+        bool ok = false;
+        const int radius = QInputDialog::getInt(this, tr("Find laps"),
+                                                tr("Look for the place giving the most laps this far around the line, m:"),
+                                                settings.value("laps/findRadius", 100).toInt(), 10, 2000, 10, &ok);
+        if (!ok)
+            {
+                return;
+            }
+        settings.setValue("laps/findRadius", radius);
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        const StartFinishLine line = LapEngine::findLine(*m_recordedSession, m_project.startFinish, radius);
+        QApplication::restoreOverrideCursor();
+        if (!line.isValid())
+            {
+                statusBar()->showMessage(tr("No place within %1 m of the line gives a lap.").arg(radius), 8000);
+                return;
+            }
+        setLapLines(line, m_project.sectors, tr("Find laps"));
     });
     connect(m_lapsPanel, &LapsPanel::sectorRequested, this, &MainWindow::placeSector);
     connect(m_lapsPanel, &LapsPanel::removeSectorsRequested, this, [this]()
@@ -741,13 +846,8 @@ void MainWindow::createDocks()
     tabifyDockWidget(m_sourcesDock, m_libraryDock);
     m_sourcesDock->raise();
     m_libraryPanel = new GaugeLibraryPanel(m_libraryDock);
-    m_libraryDock->setWidget(m_libraryPanel);
-    // scrolls rather than making the window wider than the screen
-    QScrollArea *propertiesScroll = new QScrollArea(m_propertiesDock);
-    propertiesScroll->setWidgetResizable(true);
-    propertiesScroll->setFrameShape(QFrame::NoFrame);
-    propertiesScroll->setWidget(createPropertiesPanel());
-    m_propertiesDock->setWidget(propertiesScroll);
+    setPanel(m_libraryDock, m_libraryPanel);
+    setPanel(m_propertiesDock, createPropertiesPanel());
 
     QWidget *sources = new QWidget(m_sourcesDock);
     m_sourcesLabel = new QLabel(sources);
@@ -845,7 +945,7 @@ void MainWindow::createDocks()
     sourcesLayout->addLayout(elevationRow);
     sourcesLayout->addLayout(windRow);
     sourcesLayout->addWidget(m_channelTree, 1);
-    m_sourcesDock->setWidget(sources);
+    setPanel(m_sourcesDock, sources);
 }
 
 void MainWindow::showWind()
@@ -891,7 +991,12 @@ void MainWindow::createMenus()
     m_dataSourcesAction = fileMenu->addAction(tr("Add data from other &files..."), this, &MainWindow::editDataSources);
     m_dataSourcesAction->setEnabled(false);
     m_dataSourcesAction->setIcon(Icons::named("list-add"));
+    m_saveDataAction = fileMenu->addAction(tr("Save data as..."), this, &MainWindow::saveData);
+    m_saveDataAction->setToolTip(tr("The data with its corrections, as GPX or CSV"));
+    m_saveDataAction->setEnabled(false);
     fileMenu->addAction(tr("&Join videos..."), this, [this]() { joinVideos(); });
+    QAction *backgroundAction = fileMenu->addAction(tr("&Without a video..."), this, &MainWindow::chooseBackground);
+    backgroundAction->setToolTip(tr("The gauges over a plain color, or see-through, as long as the data"));
     fileMenu->addSeparator();
     QAction *openProjectAction = fileMenu->addAction(tr("Open &project..."), this, &MainWindow::chooseProject);
     openProjectAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_O));
@@ -914,6 +1019,8 @@ void MainWindow::createMenus()
     fileMenu->addSeparator();
     fileMenu->addAction(tr("Save the &gauges as a template..."), this, &MainWindow::saveAsTemplate);
     fileMenu->addSeparator();
+    QAction *simpleAction = fileMenu->addAction(tr("Simp&lified interface"), this, &MainWindow::openSimple);
+    simpleAction->setToolTip(tr("A video, its data, a look and an export, the rest automatic, as on a phone"));
     QAction *settingsAction = fileMenu->addAction(tr("&Settings..."), this, &MainWindow::showSettings);
     settingsAction->setShortcut(QKeySequence::Preferences);
     settingsAction->setIcon(Icons::named("preferences-system"));
@@ -935,15 +1042,25 @@ void MainWindow::createMenus()
     editMenu->addAction(redoAction);
 
     QMenu *viewMenu = menuBar()->addMenu(tr("&View"));
-    viewMenu->addAction(m_sourcesDock->toggleViewAction());
-    viewMenu->addAction(m_libraryDock->toggleViewAction());
-    viewMenu->addAction(m_propertiesDock->toggleViewAction());
-    viewMenu->addAction(m_timelineDock->toggleViewAction());
-    viewMenu->addAction(m_compareDock->toggleViewAction());
-    viewMenu->addAction(m_dataDock->toggleViewAction());
-    viewMenu->addAction(m_lapsDock->toggleViewAction());
-    viewMenu->addAction(m_musicDock->toggleViewAction());
-    viewMenu->addAction(m_diagnosticsDock->toggleViewAction());
+    // the panels, each with an icon of what it holds: the theme's where it has one, the program's own
+    // where no theme has such a thing
+    const QVector<QPair<QDockWidget *, QIcon>> panels
+    {
+        {m_sourcesDock, Icons::named("folder-open")},
+        {m_libraryDock, Icons::bundled("gauge")},
+        {m_propertiesDock, Icons::named("document-properties")},
+        {m_timelineDock, Icons::bundled("timeline")},
+        {m_compareDock, Icons::bundled("compare")},
+        {m_dataDock, Icons::bundled("chart")},
+        {m_lapsDock, Icons::named("flag-checkered")},
+        {m_musicDock, Icons::named("audio-x-generic")},
+        {m_diagnosticsDock, Icons::named("utilities-system-monitor")},
+    };
+    for (const auto &[dock, icon] : panels)
+        {
+            dock->toggleViewAction()->setIcon(icon);
+            viewMenu->addAction(dock->toggleViewAction());
+        }
     viewMenu->addSeparator();
     viewMenu->addAction(Icons::named("view-refresh"), tr("&Reset layout"), this, [this]()
     {
@@ -1054,6 +1171,8 @@ void MainWindow::chooseTelemetry()
 void MainWindow::openVideo(const QString &path, const QVector<TimeShift> &shifts)
 {
     m_project.syncIsManual = false;
+    // a time-lapse is the video's: another one starts as an ordinary video
+    m_project.syncRate = 1.0;
     // what was cut and where breaks were belong to the video before
     m_project.videoShifts = shifts;
     m_project.cuts.clear();
@@ -1089,6 +1208,8 @@ void MainWindow::loadVideo(const QString &path)
 {
     m_project.videoPath = path;
     m_canvas->clear();
+    m_project.background = VideoBackground();
+    m_playback->setClock(false);
     m_player->setSource(QUrl::fromLocalFile(path));
     // shows the first frame without starting to play
     m_player->pause();
@@ -1096,14 +1217,121 @@ void MainWindow::loadVideo(const QString &path)
     m_exportAction->setEnabled(true);
     updateSourcesInfo();
     autoSync();
+    // recordings of different settings joined without encoding again: seeks back open it again,
+    // or the player shows them broken (looked at in the background: a second or so)
+    auto *watcher = new QFutureWatcher<bool>(this);
+    connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher, path]()
+    {
+        watcher->deleteLater();
+        if (watcher->result() && m_project.videoPath == path)
+            {
+                DiagnosticLog::note("video", "its pictures change their settings: seeks back open it again");
+                m_playback->setReopenGoingBack(true);
+            }
+    });
+    watcher->setFuture(QtConcurrent::run([path]() { return Libav::changesSettings(path); }));
+}
+
+void MainWindow::askFlyoverCamera(int index)
+{
+    if (index < 0 || index >= m_project.overlay.size())
+        {
+            return;
+        }
+    const GaugeComponent::FlyoverCamera current = m_canvas->overlay().flyoverCamera(index);
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("3D flyover camera"));
+    QFormLayout *form = new QFormLayout(&dialog);
+    QSpinBox *tilt = new QSpinBox(&dialog);
+    tilt->setRange(10, 85);
+    tilt->setSuffix(QStringLiteral("°"));
+    tilt->setValue(int(std::lround(current.tilt)));
+    tilt->setToolTip(tr("From looking straight down: more looks further ahead, towards the horizon"));
+    QSpinBox *height = new QSpinBox(&dialog);
+    height->setRange(10, 20000);
+    height->setSingleStep(25);
+    height->setSuffix(tr(" m"));
+    height->setValue(int(std::lround(current.height)));
+    height->setToolTip(tr("Above the rider; the camera is behind them as far as its tilt takes it"));
+    QDoubleSpinBox *hills = new QDoubleSpinBox(&dialog);
+    hills->setRange(1.0, 5.0);
+    hills->setSingleStep(0.5);
+    hills->setDecimals(1);
+    hills->setPrefix(tr("x "));
+    hills->setValue(current.hills);
+    hills->setToolTip(tr("Hills higher than they are: true ones look flat from above"));
+    form->addRow(tr("Tilt:"), tilt);
+    form->addRow(tr("Height:"), height);
+    form->addRow(tr("Hills:"), hills);
+    QPushButton *usual = new QPushButton(tr("As the gauge has it"), &dialog);
+    QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    buttons->addButton(usual, QDialogButtonBox::ResetRole);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    bool reset = false;
+    connect(usual, &QPushButton::clicked, &dialog, [&]() { reset = true; dialog.accept(); });
+    form->addRow(buttons);
+    if (dialog.exec() != QDialog::Accepted || index >= m_project.overlay.size())
+        {
+            return;
+        }
+    OverlayState after{m_project.overlay, m_project.theme};
+    after.items[index].flyoverCamera = reset ? GaugeComponent::FlyoverCamera{0.0, 0.0, 0.0}
+                                       : GaugeComponent::FlyoverCamera{double(tilt->value()), double(height->value()), hills->value()};
+    changeOverlay(tr("Set the 3D flyover's camera"), after);
+}
+
+void MainWindow::chooseBackground()
+{
+    BackgroundDialog dialog(m_project.background, this);
+    if (dialog.exec() != QDialog::Accepted)
+        {
+            return;
+        }
+    if (!m_project.videoPath.isEmpty()
+            && QMessageBox::question(this, dialog.windowTitle(), tr("The video %1 is put aside for the background. Go on?")
+                                     .arg(QFileInfo(m_project.videoPath).fileName())) != QMessageBox::Yes)
+        {
+            return;
+        }
+    useBackground(dialog.background());
+    setModified(true);
+    if (!m_session)
+        {
+            statusBar()->showMessage(tr("Open the data now: the picture is as long as it."), 8000);
+        }
+}
+
+void MainWindow::useBackground(const VideoBackground &background)
+{
+    m_project.videoPath.clear();
+    m_project.background = background;
+    m_player->setSource(QUrl());
+    m_canvas->clear();
+    m_canvas->setBackground(background);
+    m_playback->clock()->setRate(background.fps);
+    m_playback->setClock(true);
+    m_playback->clock()->setDuration(m_session ? qint64(std::llround(m_session->duration() * 1000.0)) : 0);
+    m_playback->setPosition(0);
+    m_playButton->setEnabled(true);
+    m_exportAction->setEnabled(true);
+    // the picture runs on the data's own time: nothing to match
+    m_project.videoShifts.clear();
+    m_project.syncIsManual = false;
+    setSyncOffset(0.0, tr("No video: the gauges follow the data's own time."));
+    updateSourcesInfo();
 }
 
 void MainWindow::openTelemetry(const QString &path)
 {
-    // corrections and added files belong to the data before
+    // corrections, added files, surfaces and the chosen reference lap belong to the data before
     m_project.dataEdits.clear();
     m_project.moreData.clear();
+    m_project.surfaces.clear();
+    m_project.referenceLap = 0;
     m_dataPanel->setEdits(m_project.dataEdits);
+    m_dataPanel->clearPick();
+    m_lapsPanel->setSurfaces(m_project.surfaces);
     loadTelemetry(path, false);
     // kept among the recent ones once it is read
     m_pendingRecentData = true;
@@ -1225,9 +1453,20 @@ void MainWindow::openProject(const QString &path)
                 }
         }
 
-    m_project = project;
     m_projectPath = path;
     AppSettings::addRecentFile(AppSettings::RecentProjects, path);
+    showProject(project);
+    if (!missing.isEmpty())
+        {
+            QMessageBox::warning(this, tr("Open project"),
+                                 tr("These files of the project were not found:\n%1\n\n"
+                                    "Open them again from where they are now and save the project.").arg(missing.join('\n')));
+        }
+}
+
+void MainWindow::showProject(const Project &project)
+{
+    m_project = project;
     m_undoStack->clear();
     setModified(false);
     m_session.reset();
@@ -1235,6 +1474,7 @@ void MainWindow::openProject(const QString &path)
     m_rawSession.reset();
     m_mainSession.reset();
     m_dataSourcesAction->setEnabled(false);
+    m_saveDataAction->setEnabled(false);
     m_dataPanel->setSessions(nullptr, nullptr, m_units);
     m_lapsPanel->setSession(nullptr, m_project.startFinish, m_project.sectors);
     m_lapsPanel->setSurfaces(m_project.surfaces);
@@ -1249,6 +1489,7 @@ void MainWindow::openProject(const QString &path)
     m_dataPanel->setEdits(m_project.dataEdits);
     m_pendingTelemetryPath.clear();
     m_canvas->clear();
+    m_playback->setClock(false);
     m_player->setSource(QUrl());
     m_playButton->setEnabled(false);
     m_exportAction->setEnabled(false);
@@ -1258,18 +1499,16 @@ void MainWindow::openProject(const QString &path)
         {
             loadVideo(m_project.videoPath);
         }
+    else if (m_project.background.isOn())
+        {
+            useBackground(m_project.background);
+        }
     if (!m_project.telemetryPath.isEmpty())
         {
             loadTelemetry(m_project.telemetryPath, true);
         }
     updateSourcesInfo();
     updateWindowTitle();
-    if (!missing.isEmpty())
-        {
-            QMessageBox::warning(this, tr("Open project"),
-                                 tr("These files of the project were not found:\n%1\n\n"
-                                    "Open them again from where they are now and save the project.").arg(missing.join('\n')));
-        }
 }
 
 bool MainWindow::saveProject()
@@ -1328,7 +1567,7 @@ bool MainWindow::saveProjectAs()
 
 void MainWindow::exportVideo()
 {
-    if (m_project.videoPath.isEmpty())
+    if (!m_project.hasPicture())
         {
             return;
         }
@@ -1353,19 +1592,29 @@ void MainWindow::exportVideo()
                 }
         }
     // two decoders on one file only fight for the disk and the graphics card
-    m_player->pause();
+    m_playback->pause();
     Soundtrack soundtrack = m_project.soundtrack;
     soundtrack.tracks.erase(std::remove_if(soundtrack.tracks.begin(), soundtrack.tracks.end(), [](const MusicTrack &track)
     {
         return !QFileInfo::exists(track.path);
     }), soundtrack.tracks.end());
     ExportDialog dialog(m_project.videoPath, Overlay(m_project.overlay, m_session, m_units, m_project.theme),
-                        m_project.sync(), m_project.cuts, soundtrack, m_player->position() / 1000.0, this);
+                        m_project.sync(), m_project.cuts, soundtrack, m_playback->position() / 1000.0, this);
+    if (m_project.videoPath.isEmpty())
+        {
+            dialog.setBackground(m_project.background, m_playback->duration() / 1000.0, m_project.telemetryPath);
+        }
+    dialog.setLaps(LapExport::ranges(*m_session, m_project.sync(), m_playback->duration() / 1000.0));
     dialog.exec();
 }
 
 void MainWindow::rebuildOverlay()
 {
+    // with a background the picture is as long as the data, whatever was done to it
+    if (m_playback->isClock())
+        {
+            m_playback->clock()->setDuration(m_session ? qint64(std::llround(m_session->duration() * 1000.0)) : 0);
+        }
     m_canvas->setOverlay(Overlay(m_project.overlay, m_session, m_units, m_project.theme));
     updateProperties();
 }
@@ -1649,7 +1898,7 @@ void MainWindow::setGaugeStreets(int index, bool shown)
     changeOverlay(shown ? tr("Show the street map") : tr("Hide the street map"), after);
 }
 
-void MainWindow::setGaugeCloseUp(int index, double meters)
+void MainWindow::setGaugeCloseUp(int index, double meters, const GaugeComponent::SpeedZoom &zoom)
 {
     if (index < 0 || index >= m_project.overlay.size())
         {
@@ -1657,7 +1906,87 @@ void MainWindow::setGaugeCloseUp(int index, double meters)
         }
     OverlayState after{m_project.overlay, m_project.theme};
     after.items[index].closeUp = meters;
-    changeOverlay(meters > 0.0 ? tr("Show the route close up") : tr("Show the whole route"), after);
+    after.items[index].speedZoom = meters > 0.0 ? zoom : GaugeComponent::SpeedZoom();
+    changeOverlay(zoom.isOn() ? tr("Widen the close-up with the speed")
+                  : meters > 0.0 ? tr("Show the route close up") : tr("Show the whole route"), after);
+}
+
+void MainWindow::askGaugeCloseUp(int index, bool withSpeed)
+{
+    if (index < 0 || index >= m_project.overlay.size())
+        {
+            return;
+        }
+    const OverlayItem &item = m_project.overlay.at(index);
+    const Units units = item.unitsFor(m_units);
+    const double current = m_canvas->overlay().closeUp(index);
+    QDialog dialog(this);
+    dialog.setWindowTitle(withSpeed ? tr("Close-up by speed") : tr("Close-up"));
+    QFormLayout *form = new QFormLayout(&dialog);
+    auto meters = [&dialog](double value)
+    {
+        QSpinBox *spin = new QSpinBox(&dialog);
+        spin->setRange(50, 100000);
+        spin->setSingleStep(100);
+        spin->setSuffix(tr(" m"));
+        spin->setValue(int(std::lround(value)));
+        return spin;
+    };
+    auto speed = [&dialog, &units](double metersPerSecond)
+    {
+        QSpinBox *spin = new QSpinBox(&dialog);
+        spin->setRange(0, 1000);
+        spin->setSuffix(" " + units.speedLabel());
+        spin->setValue(int(std::lround(metersPerSecond * units.speedScale())));
+        return spin;
+    };
+    // what it was, else a ride's: close in town, wide on the open road
+    const GaugeComponent::SpeedZoom was = item.speedZoom.isOn() ? item.speedZoom
+                                          : GaugeComponent::SpeedZoom{1500.0, 10.0 / 3.6, 40.0 / 3.6};
+    QSpinBox *near = meters(current > 0.0 ? current : 300.0);
+    // only the popup by speed has these: made for the other, they would sit on it unplaced
+    QSpinBox *slow = nullptr;
+    QSpinBox *far = nullptr;
+    QSpinBox *fast = nullptr;
+    if (withSpeed)
+        {
+            slow = speed(was.slow);
+            far = meters(was.far);
+            fast = speed(was.fast);
+            QLabel *about = new QLabel(tr("The map shows less of the route when slow and more when fast, "
+                                          "in proportion between the two speeds."), &dialog);
+            about->setWordWrap(true);
+            form->addRow(about);
+            form->addRow(tr("At this speed or slower:"), slow);
+            form->addRow(tr("Shows across:"), near);
+            form->addRow(tr("At this speed or faster:"), fast);
+            form->addRow(tr("Shows across:"), far);
+        }
+    else
+        {
+            form->addRow(tr("Shows across:"), near);
+        }
+    QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    form->addRow(buttons);
+    if (dialog.exec() != QDialog::Accepted)
+        {
+            return;
+        }
+    GaugeComponent::SpeedZoom zoom;
+    if (withSpeed)
+        {
+            zoom.far = far->value();
+            zoom.slow = slow->value() / units.speedScale();
+            zoom.fast = fast->value() / units.speedScale();
+            if (!zoom.isOn())
+                {
+                    QMessageBox::information(this, dialog.windowTitle(), tr("The second speed has to be above the first."));
+                    return;
+                }
+        }
+    setGaugeCloseUp(index, near->value(), zoom);
 }
 
 QStringList MainWindow::channelChoices(const QString &current) const
@@ -1692,6 +2021,23 @@ void MainWindow::showItemMenu(int index, const QPoint &globalPosition)
             });
         }
     const Overlay &overlay = m_canvas->overlay();
+    if (index < overlay.count() && overlay.hasGraph(index))
+        {
+            // an elevation profile, or the values as time went
+            QAction *distance = menu.addAction(tr("Graph along the distance"));
+            distance->setToolTip(tr("Across the distance ridden, stops taking no room; otherwise across the time"));
+            distance->setCheckable(true);
+            distance->setChecked(overlay.byDistance(index));
+            connect(distance, &QAction::triggered, this, [this, index](bool on)
+            {
+                if (index < m_project.overlay.size())
+                    {
+                        OverlayState after{m_project.overlay, m_project.theme};
+                        after.items[index].byDistance = on ? 1 : 0;
+                        changeOverlay(on ? tr("Graph along the distance") : tr("Graph over the time"), after);
+                    }
+            });
+        }
     if (index < overlay.count() && overlay.hasRoute(index))
         {
             QAction *streets = menu.addAction(tr("Street map"));
@@ -1701,6 +2047,38 @@ void MainWindow::showItemMenu(int index, const QPoint &globalPosition)
             {
                 setGaugeStreets(index, shown);
             });
+            // the land in 3D around the rider, the camera behind and above them
+            QAction *flyover = menu.addAction(tr("3D flyover"));
+            flyover->setToolTip(tr("The land in 3D, seen from behind the rider; the close-up sets how much of it"));
+            flyover->setCheckable(true);
+            flyover->setChecked(overlay.flyover(index));
+            connect(flyover, &QAction::triggered, this, [this, index](bool on)
+            {
+                if (index < m_project.overlay.size())
+                    {
+                        OverlayState after{m_project.overlay, m_project.theme};
+                        after.items[index].flyover = on ? 1 : 0;
+                        changeOverlay(on ? tr("Show the route in 3D") : tr("Show the route flat"), after);
+                    }
+            });
+            // the reference lap's rider beside this lap's
+            QAction *ghost = menu.addAction(tr("Ghost of the reference lap"));
+            ghost->setToolTip(tr("The rider of the reference lap too, faint, as far into their lap; not in 3D"));
+            ghost->setCheckable(true);
+            ghost->setChecked(overlay.ghost(index));
+            ghost->setEnabled(!overlay.flyover(index));
+            connect(ghost, &QAction::triggered, this, [this, index](bool on)
+            {
+                if (index < m_project.overlay.size())
+                    {
+                        OverlayState after{m_project.overlay, m_project.theme};
+                        after.items[index].ghost = on ? 1 : 0;
+                        changeOverlay(on ? tr("Show the ghost of the reference lap") : tr("Hide the ghost of the reference lap"), after);
+                    }
+            });
+            QAction *camera = menu.addAction(tr("3D flyover camera..."));
+            camera->setEnabled(overlay.flyover(index));
+            connect(camera, &QAction::triggered, this, [this, index]() { askFlyoverCamera(index); });
             // a map of its own: satellite pictures under one gauge, streets under another
             QMenu *mapMenu = menu.addMenu(tr("Map"));
             const QString ownMap = m_project.overlay.at(index).map;
@@ -1742,17 +2120,31 @@ void MainWindow::showItemMenu(int index, const QPoint &globalPosition)
                 {tr("Off: the whole route"), 0.0}, {tr("300 m"), 300.0}, {tr("600 m"), 600.0},
                 {tr("1 km"), 1000.0}, {tr("2 km"), 2000.0}, {tr("5 km"), 5000.0},
             };
+            const bool bySpeed = m_project.overlay.at(index).speedZoom.isOn();
+            bool fixedShown = false;
             for (const auto &choice : choices)
                 {
                     QAction *action = closeUp->addAction(choice.first);
                     action->setCheckable(true);
-                    action->setChecked(choice.second == current);
+                    action->setChecked(!bySpeed && choice.second == current);
+                    fixedShown = fixedShown || action->isChecked();
                     const double meters = choice.second;
                     connect(action, &QAction::triggered, this, [this, index, meters]()
                     {
                         setGaugeCloseUp(index, meters);
                     });
                 }
+            QAction *custom = closeUp->addAction(!bySpeed && !fixedShown && current > 0.0
+                                                 ? tr("Custom: %1 m...").arg(std::lround(current)) : tr("Custom..."));
+            custom->setCheckable(true);
+            custom->setChecked(!bySpeed && !fixedShown && current > 0.0);
+            connect(custom, &QAction::triggered, this, [this, index]() { askGaugeCloseUp(index, false); });
+            QAction *dynamic = closeUp->addAction(tr("Dynamic, by speed..."));
+            dynamic->setToolTip(tr("Closer when slow, wider when fast"));
+            dynamic->setCheckable(true);
+            dynamic->setChecked(bySpeed);
+            dynamic->setEnabled(m_session && m_session->channel(ChannelId::Speed));
+            connect(dynamic, &QAction::triggered, this, [this, index]() { askGaugeCloseUp(index, true); });
             closeUp->addSeparator();
             QAction *ahead = closeUp->addAction(tr("The way ahead up"));
             ahead->setToolTip(tr("Turns the close-up so that the direction of travel points up; north is up otherwise"));
@@ -2183,16 +2575,18 @@ void MainWindow::telemetryImported(const QString &path, const TelemetrySessionPt
         }
     m_project.telemetryPath = path;
     m_dataSourcesAction->setEnabled(true);
+    m_saveDataAction->setEnabled(true);
     if (m_pendingRecentData)
         {
             m_pendingRecentData = false;
             AppSettings::addRecentFile(AppSettings::RecentData, path);
         }
     m_heldTime = -1.0;
+    m_canvas->setHeldTime(-1.0);
     m_rawSession = raw;
     m_recordedSession = session;
     m_dataPanel->setSessions(raw, session, m_units);
-    m_session = LapEngine::apply(session, m_project.startFinish, m_project.sectors);
+    m_session = LapEngine::apply(session, m_project.startFinish, m_project.sectors, m_project.referenceLap);
     m_lapsPanel->setSession(m_session, m_project.startFinish, m_project.sectors);
     m_lapsPanel->setSurfaces(m_project.surfaces);
     m_timelinePanel->setSession(m_session, m_units);
@@ -2208,17 +2602,17 @@ void MainWindow::telemetryImported(const QString &path, const TelemetrySessionPt
 
 void MainWindow::togglePlayback()
 {
-    if (m_project.videoPath.isEmpty())
+    if (!m_project.hasPicture())
         {
             return;
         }
-    if (m_player->playbackState() == QMediaPlayer::PlayingState)
+    if (m_playback->playbackState() == QMediaPlayer::PlayingState)
         {
-            m_player->pause();
+            m_playback->pause();
         }
     else
         {
-            m_player->play();
+            m_playback->play();
         }
 }
 
@@ -2242,6 +2636,12 @@ void MainWindow::onDurationChanged(qint64 durationMs)
 
 void MainWindow::onPositionChanged(qint64 positionMs)
 {
+    // played or moved: the moment held outside the video is let go
+    if (m_heldTime >= 0.0 && m_heldVideoPosition >= 0 && std::llabs(positionMs - m_heldVideoPosition) >= 50)
+        {
+            m_heldTime = -1.0;
+            m_canvas->setHeldTime(-1.0);
+        }
     if (!m_seekSlider->isSliderDown())
         {
             m_seekSlider->setValue(int(positionMs));
@@ -2250,11 +2650,11 @@ void MainWindow::onPositionChanged(qint64 positionMs)
     m_musicPanel->setPosition(positionMs / 1000.0);
     syncMusic();
     // playing goes over what is cut, as the export will
-    if (m_player->playbackState() == QMediaPlayer::PlayingState)
+    if (m_playback->playbackState() == QMediaPlayer::PlayingState)
         {
             if (const TimeRange *cut = CutList::cutAt(m_project.cuts, positionMs / 1000.0))
                 {
-                    m_player->setPosition(qint64(std::ceil(cut->end * 1000.0)));
+                    m_playback->setPosition(qint64(std::ceil(cut->end * 1000.0)));
                 }
         }
     updateTimeLabel();
@@ -2275,7 +2675,7 @@ void MainWindow::onOffsetEdited(double seconds)
     setModified(true);
     m_canvas->setSync(m_project.sync());
     m_timelinePanel->setSync(m_project.sync());
-    static_cast<ElidedLabel *>(m_syncLabel)->setFullText(tr("Set by hand."));
+    showSyncExplanation(tr("Set by hand."));
 }
 
 void MainWindow::autoSync()
@@ -2290,10 +2690,8 @@ void MainWindow::autoSync()
             setSyncOffset(0.0, tr("The data comes from this video: nothing to synchronize."));
             return;
         }
-    const QDateTime wallClock = VideoSync::wallClockFromFileName(QFileInfo(m_project.videoPath).fileName());
-    // what this computer's time zone was at that date and time
-    const int systemUtcOffset = wallClock.isValid() ? QDateTime(wallClock.date(), wallClock.time()).offsetFromUtc() : 0;
-    const VideoSync::Result result = VideoSync::match(*m_session, wallClock, m_player->duration() / 1000.0, systemUtcOffset);
+    const VideoSync::Result result = VideoSync::byClocks(*m_session, m_project.videoPath, m_playback->duration() / 1000.0,
+                                                         m_project.sync().rate);
     if (result.ok)
         {
             setSyncOffset(result.offsetSeconds, result.explanation);
@@ -2310,21 +2708,52 @@ void MainWindow::setSyncOffset(double seconds, const QString &explanation)
         const QSignalBlocker blocker(m_offsetSpin);
         m_offsetSpin->setValue(seconds);
     }
+    {
+        const QSignalBlocker blocker(m_rateSpin);
+        m_rateSpin->setValue(m_project.syncRate);
+    }
+    // without a video the data plays on its own clock
+    m_rateSpin->setEnabled(!m_project.videoPath.isEmpty());
     m_project.syncOffset = seconds;
     m_canvas->setSync(m_project.sync());
     m_timelinePanel->setSync(m_project.sync());
-    static_cast<ElidedLabel *>(m_syncLabel)->setFullText(explanation);
+    showSyncExplanation(explanation);
+}
+
+void MainWindow::showSyncExplanation(const QString &explanation)
+{
+    // what the offset is based on can be a long sentence: in the tooltips, and for a while below
+    const QString offsetTip = tr("Time in the data at the first frame of the video.\n"
+                                 "Increase it if the gauges are late compared to the picture.");
+    const QString autoTip = tr("Set the offset from the recording time of the video and the data");
+    m_offsetSpin->setToolTip(explanation.isEmpty() ? offsetTip : offsetTip + "\n\n" + explanation);
+    m_autoSyncButton->setToolTip(explanation.isEmpty() ? autoTip : autoTip + "\n\n" + explanation);
+    if (!explanation.isEmpty())
+        {
+            statusBar()->showMessage(explanation, 10000);
+        }
 }
 
 void MainWindow::updateTimeLabel()
 {
-    m_timeLabel->setText(QString("%1 / %2").arg(formatTime(m_player->position()), formatTime(m_player->duration())));
+    m_timeLabel->setText(QString("%1 / %2").arg(formatTime(m_playback->position()), formatTime(m_playback->duration())));
 }
 
 void MainWindow::updateSourcesInfo()
 {
+    m_dataPanel->setCanCutVideo(!m_project.videoPath.isEmpty());
     QStringList lines;
-    lines << tr("Video: %1").arg(m_project.videoPath.isEmpty() ? tr("none") : QFileInfo(m_project.videoPath).fileName());
+    if (m_project.videoPath.isEmpty() && m_project.background.isOn())
+        {
+            const VideoBackground &background = m_project.background;
+            lines << tr("Video: none, the gauges over %1 (%2 x %3, %4 fps)")
+                  .arg(background.isTransparent() ? tr("nothing") : background.color.name())
+                  .arg(background.size.width()).arg(background.size.height()).arg(background.fps);
+        }
+    else
+        {
+            lines << tr("Video: %1").arg(m_project.videoPath.isEmpty() ? tr("none") : QFileInfo(m_project.videoPath).fileName());
+        }
     lines << QString();
     if (!m_session)
         {
@@ -2411,7 +2840,7 @@ void MainWindow::updateLaps()
             m_comparePanel->setSession(nullptr, m_units);
             return;
         }
-    m_session = LapEngine::apply(m_recordedSession, m_project.startFinish, m_project.sectors);
+    m_session = LapEngine::apply(m_recordedSession, m_project.startFinish, m_project.sectors, m_project.referenceLap);
     m_lapsPanel->setSession(m_session, m_project.startFinish, m_project.sectors);
     m_lapsPanel->setSurfaces(m_project.surfaces);
     m_timelinePanel->setSession(m_session, m_units);
@@ -2436,7 +2865,8 @@ StartFinishLine MainWindow::lineNear(double lat, double lon, const QString &offR
             statusBar()->showMessage(offRoute, 5000);
             return StartFinishLine();
         }
-    const StartFinishLine line = LapEngine::lineAt(*m_recordedSession, time);
+    // as wide as the other passes there need: a lap ridden a little apart is still crossed
+    const StartFinishLine line = LapEngine::lineAt(*m_recordedSession, time, LapEngine::lineWidthAt(*m_recordedSession, time));
     if (!line.isValid())
         {
             statusBar()->showMessage(tr("The direction of travel is not known there."), 5000);
@@ -2507,13 +2937,24 @@ void MainWindow::markSurface(double fromLat, double fromLon, double toLat, doubl
             statusBar()->showMessage(tr("Click on the route to mark a surface."), 5000);
             return;
         }
+    markSurfaceBetween(std::min(fromTime, toTime), std::max(fromTime, toTime), surface, factor);
+}
+
+void MainWindow::markSurfaceBetween(double start, double end, const QString &surface, double factor)
+{
+    const Channel *distance = m_recordedSession ? m_recordedSession->channel(ChannelId::Distance) : nullptr;
+    if (!distance || distance->isEmpty())
+        {
+            return;
+        }
     SurfaceStretch stretch;
-    stretch.from = distance->valueAt(std::min(fromTime, toTime));
-    stretch.to = distance->valueAt(std::max(fromTime, toTime));
+    stretch.from = distance->valueAt(start);
+    stretch.to = distance->valueAt(end);
     stretch.surface = surface;
     stretch.factor = factor;
     if (stretch.to <= stretch.from)
         {
+            statusBar()->showMessage(tr("The rider did not move there: no road to mark."), 5000);
             return;
         }
     QVector<SurfaceStretch> surfaces = m_project.surfaces;
@@ -2551,6 +2992,55 @@ void MainWindow::setCuts(const QVector<TimeRange> &cuts, const QString &descript
         m_timelinePanel->setCuts(m_project.cuts);
         m_musicPanel->setCuts(m_project.cuts);
     }));
+}
+
+void MainWindow::cutVideoOfData(double start, double end)
+{
+    // the moments of the data where the video shows them, within it
+    const SyncMap sync = m_project.sync();
+    const double duration = m_playback->duration() / 1000.0;
+    const TimeRange range{std::clamp(sync.videoTime(start), 0.0, duration), std::clamp(sync.videoTime(end), 0.0, duration)};
+    if (range.length() <= 0.0)
+        {
+            statusBar()->showMessage(tr("The video does not show that part of the data."), 5000);
+            return;
+        }
+    setCuts(CutList::added(m_project.cuts, range), tr("Cut the video"));
+}
+
+void MainWindow::saveData()
+{
+    if (!m_rawSession)
+        {
+            return;
+        }
+    QSettings settings;
+    const QFileInfo data(m_project.telemetryPath);
+    const QString startDir = settings.value("paths/savedData", data.absolutePath()).toString();
+    QString filter = tr("GPX track (*.gpx)");
+    const QString path = QFileDialog::getSaveFileName(this, tr("Save data"),
+                         QDir(startDir).filePath(data.completeBaseName() + "_edited.gpx"),
+                         tr("GPX track (*.gpx)") + ";;" + tr("CSV, every channel (*.csv)"), &filter);
+    if (path.isEmpty())
+        {
+            return;
+        }
+    settings.setValue("paths/savedData", QFileInfo(path).absolutePath());
+    // the chosen type when the name has no suffix of its own
+    QString target = path;
+    if (QFileInfo(path).suffix().isEmpty())
+        {
+            target += filter.contains("csv") ? ".csv" : ".gpx";
+        }
+    // as recorded, with the corrections: what is worked out from it is worked out again on reading
+    const TelemetrySessionPtr edited = DataEdits::apply(m_rawSession, m_project.dataEdits);
+    QString error;
+    if (!TelemetryWriter::save(*edited, target, &error))
+        {
+            QMessageBox::warning(this, tr("Save data"), tr("Could not save %1: %2").arg(QFileInfo(target).fileName(), error));
+            return;
+        }
+    statusBar()->showMessage(tr("Saved %1").arg(QDir::toNativeSeparators(target)), 5000);
 }
 
 void MainWindow::setSoundtrack(const Soundtrack &soundtrack, const QString &description)
@@ -2600,8 +3090,8 @@ void MainWindow::syncMusic()
     const Soundtrack &soundtrack = m_heardSoundtrack;
     // a player plays no louder than the file: a boost is heard in the export only
     m_audioOutput->setVolume(float(std::min(1.0, soundtrack.videoGain())));
-    const double videoTime = m_player->position() / 1000.0;
-    const bool video = !m_player->source().isEmpty();
+    const double videoTime = m_playback->position() / 1000.0;
+    const bool video = !m_player->source().isEmpty() || m_playback->isClock();
     const Soundtrack::Moment moment = video && soundtrack.hasMusic()
                                       ? soundtrack.at(soundtrack.musicTime(videoTime, m_project.cuts)) : Soundtrack::Moment();
     if (moment.track < 0)
@@ -2630,7 +3120,7 @@ void MainWindow::syncMusic()
             m_musicSwitching = false;
         }
     m_musicOutput->setVolume(float(std::min(1.0, moment.gain * soundtrack.musicGain())));
-    if (m_player->playbackState() != QMediaPlayer::PlayingState)
+    if (m_playback->playbackState() != QMediaPlayer::PlayingState)
         {
             if (m_musicPlayer->playbackState() == QMediaPlayer::PlayingState)
                 {
@@ -2740,16 +3230,28 @@ void MainWindow::seekTelemetryTime(double time)
 {
     // telemetry time = video time + offset
     const double videoTime = m_project.sync().videoTime(time);
-    const double videoEnd = m_player->duration() / 1000.0;
-    const qint64 position = std::clamp<qint64>(qint64(std::llround(videoTime * 1000.0)), 0, std::max<qint64>(0, m_player->duration()));
-    if (!m_project.videoPath.isEmpty())
+    const double videoEnd = m_playback->duration() / 1000.0;
+    // a moment the video has no picture for is shown in the data's own panels only: the video stays
+    // where it is (sent to its ends, the player's decoder came back with a broken picture)
+    const bool outside = !m_project.hasPicture() || videoTime < 0.0 || (videoEnd > 0.0 && videoTime > videoEnd);
+    if (!outside)
         {
-            m_player->setPosition(position);
+            // not quite the end either
+            const qint64 last = std::max<qint64>(0, m_playback->duration() - kEndMargin);
+            const qint64 position = std::clamp<qint64>(qint64(std::llround(videoTime * 1000.0)), 0, last);
+            // for finding out what a broken picture came after
+            DiagnosticLog::note("video", QString("to %1 ms (data %2 s), from %3 ms, %4").arg(position).arg(time, 0, 'f', 1)
+                                .arg(m_playback->position()).arg(enumKey(m_player->mediaStatus())));
+            m_playback->setPosition(position);
         }
-    // a moment the video has no picture for is still shown in the data's own panels
-    const bool outside = m_project.videoPath.isEmpty() || videoTime < 0.0 || (videoEnd > 0.0 && videoTime > videoEnd);
+    else if (m_project.hasPicture())
+        {
+            DiagnosticLog::note("video", QString("data %1 s is not in the video: it stays at %2 ms").arg(time, 0, 'f', 1)
+                                .arg(m_playback->position()));
+        }
     m_heldTime = outside ? time : -1.0;
-    m_heldVideoPosition = outside ? (m_project.videoPath.isEmpty() ? -1 : position) : -1;
+    m_heldVideoPosition = outside && m_project.hasPicture() ? m_playback->position() : -1;
+    m_canvas->setHeldTime(outside && m_project.hasPicture() ? time : -1.0);
     m_dataPanel->setTime(shownTelemetryTime());
     m_lapsPanel->setTime(shownTelemetryTime());
 }
@@ -2759,7 +3261,7 @@ double MainWindow::shownTelemetryTime() const
     if (m_heldTime >= 0.0)
         {
             // held until the video is played or moved
-            if (m_project.videoPath.isEmpty() || std::llabs(m_player->position() - m_heldVideoPosition) < 50)
+            if (!m_project.hasPicture() || std::llabs(m_playback->position() - m_heldVideoPosition) < 50)
                 {
                     return m_heldTime;
                 }
@@ -2942,10 +3444,71 @@ void MainWindow::updateTo(const ReleaseCheck::Release &release)
                     return;
                 }
         }
-    // the installer waits for the program to end; unsaved work is asked about first
-    if (close())
+    // the installer waits for the program to end; unsaved work is asked about first, and
+    // the window stays if the new version does not start
+    if (!maybeSave())
         {
-            QProcess::startDetached(next.program, next.arguments);
+            return;
+        }
+    if (!QProcess::startDetached(next.program, next.arguments))
+        {
+            QMessageBox::warning(this, tr("Update"), tr("Could not start %1. Start it by hand, or take the new version "
+                                                        "from the release page.").arg(QDir::toNativeSeparators(next.program)));
+            return;
+        }
+    // saved or let go already: not asked about again
+    m_modified = false;
+    close();
+}
+
+void MainWindow::openSimple()
+{
+    if (m_simple)
+        {
+            return;
+        }
+    m_playback->pause();
+    hide();
+    m_simple = SimpleUi::open([this](const Project &left, const QString &leftPath, bool unsaved)
+    {
+        // not inside the window's own handler, which asked for it
+        QTimer::singleShot(0, this, [this, left, leftPath, unsaved]()
+        {
+            delete m_simple;
+            m_simple = nullptr;
+            show();
+            takeFromSimple(left, leftPath, unsaved);
+        });
+    }, m_project, m_projectPath);
+}
+
+void MainWindow::takeFromSimple(const Project &left, const QString &leftPath, bool unsaved)
+{
+    if (left.videoPath != m_project.videoPath || left.telemetryPath != m_project.telemetryPath
+            || left.background != m_project.background || leftPath != m_projectPath)
+        {
+            // other files: as a project opened (saved there, or still to be)
+            m_projectPath = leftPath;
+            showProject(left);
+            setModified(unsaved || leftPath.isEmpty());
+            return;
+        }
+    // the same files: what changed, each a step to undo
+    m_project.layoutAspect = left.layoutAspect;
+    changeOverlay(tr("Change the gauges in the simplified interface"), OverlayState{left.overlay, left.theme});
+    setSoundtrack(left.soundtrack, tr("Change the music in the simplified interface"));
+    setLapLines(left.startFinish, left.sectors, tr("Change the laps in the simplified interface"));
+    if (left.referenceLap != m_project.referenceLap)
+        {
+            m_project.referenceLap = left.referenceLap;
+            setModified(true);
+            updateLaps();
+        }
+    if (left.syncOffset != m_project.syncOffset)
+        {
+            m_project.syncIsManual = left.syncIsManual;
+            setSyncOffset(left.syncOffset, left.syncIsManual ? tr("Set by hand.") : QString());
+            setModified(true);
         }
 }
 

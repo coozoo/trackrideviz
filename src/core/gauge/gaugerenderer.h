@@ -10,6 +10,10 @@
 #include <QMutex>
 #include <QPainterPath>
 
+#include <functional>
+#include <memory>
+
+class Flyover;
 class QPainter;
 
 // A gauge bound to a channel of a recording and ready to be drawn.
@@ -57,6 +61,10 @@ public:
     // Draws the gauge into `target` (painter coordinates) with the data at
     // `time` seconds from the session start.
     void render(QPainter &painter, const QRectF &target, double time) const;
+
+    // Copies share their flyovers' land; after this, the gauge has its own (an export, which
+    // should neither wait for the preview nor move its land elsewhere).
+    void ownFlyovers();
 
     // The scale `channel` got ("" = the bound channel). For tests and tooltips.
     MetricRange rangeOf(const QString &channel = QString()) const;
@@ -124,12 +132,13 @@ private:
         QPainterPath line;
         QPainterPath area;
         QColor fill;
-        double graphT0{0.0};
+        double graphT0{0.0};              // the across axis: seconds, or meters along the distance
         double graphT1{1.0};
         double graphV0{0.0};
         double graphV1{1.0};
         // TrackMap, LapMap
         QVector<Route> routes;
+        std::shared_ptr<Flyover> flyover; // in 3D (component.flyover): the land it draws, kept
         int lineSlot{-1};                 // which of the gauge's graphs and maps, for the picture cache
     };
     // How the current frame is being drawn.
@@ -149,6 +158,11 @@ private:
     Node bind(const GaugeComponent &component, const Units &units, const GaugeTheme &theme);
     QVector<Node> bindAll(const QVector<GaugeComponent> &components, const Units &units, const GaugeTheme &theme);
     void prepareGraph(Node &node) const;
+    // A graph's across axis: the time, or the distance ridden by then (GaugeComponent::byDistance).
+    bool alongDistance(const GaugeComponent &component) const;
+    double axisAt(const GaugeComponent &component, double time) const;
+    // ... and back: the time at that point of the axis.
+    double timeOnAxis(const GaugeComponent &component, double axis) const;
     void prepareRoutes(Node &node) const;
     void drawTiles(QPainter &painter, const Node &node, int route) const;
     void drawCredit(QPainter &painter, const Node &node) const;
@@ -156,6 +170,19 @@ private:
     void preparePhases(Node &node, const GaugeManipulation &strip) const;
     double phaseAt(const Node &node, const GaugeManipulation &strip, double time) const;
     bool positionAt(double time, QPointF *projected) const;
+    // The way the rider goes at `time`, degrees from north: over enough seconds around it that
+    // the GPS's wandering and stops do not turn it.
+    double headingAt(double time) const;
+    // The moment of the reference lap as long into it as `time` is into its own lap; false when
+    // there is none (no laps, the reference lap itself, past the reference lap's end).
+    bool ghostTime(double time, double *at) const;
+    // The knob, faint, where the ghost is (`place`: the frame's point of a projected position).
+    void drawGhost(QPainter &painter, const Node &node, double time, const Context &context,
+                   const std::function<QPointF(const QPointF &)> &place) const;
+    void prepareFlyover(Node &node) const;
+    void drawFlyover(QPainter &painter, const Node &node, double time, const Context &context) const;
+    // A close-up's meters across at `time`: its span, or with SpeedZoom what the speed then calls for.
+    double spanAt(const GaugeComponent &component, double time) const;
     void draw(QPainter &painter, const Node &node, double time, const Context &context) const;
     void drawAt(QPainter &painter, const QVector<Node> &nodes, const QPointF &origin, double time,
                 const Context &context, double angle = 0.0) const;
@@ -166,6 +193,8 @@ private:
     void drawLine(QPainter &painter, const Node &node, int route) const;
     void drawText(QPainter &painter, const Node &node, const Metric &metric, bool known, double value, double time) const;
     QString clockText(const GaugeComponent &component, double time) const;
+    // the recording's local time of day at `time`, in seconds since midnight: hands of a clock
+    bool secondsOfDay(double time, double *seconds) const;
     void drawShape(QPainter &painter, const Node &node) const;
     void drawGears(QPainter &painter, const Node &node, double time) const;
     void prepareLaps();
@@ -211,6 +240,8 @@ private:
     const Channel *m_lat{nullptr};
     const Channel *m_lon{nullptr};
     const Channel *m_heading{nullptr};
+    const Channel *m_speed{nullptr};
+    const Channel *m_distance{nullptr};     // for graphs along the distance
     TelemetrySessionPtr m_session;        // keeps the channels alive
     GaugeTheme m_theme;                   // its font, for texts
     QVector<Metric> m_metrics;

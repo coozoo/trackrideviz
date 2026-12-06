@@ -1,18 +1,23 @@
 #include "datapanel.h"
+
+#include "gpsproblemsdialog.h"
 #include "icons.h"
 #include "settings/appsettings.h"
 
 #include "chartsmoothing.h"
 #include "telemetry/channelids.h"
 #include "telemetry/smoothing.h"
+#include "telemetry/surfaces.h"
 
 #include <QAbstractTableModel>
 #include <QColorDialog>
+#include <QContextMenuEvent>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QListWidget>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -102,9 +107,14 @@ public:
         const double t = m_channel->timeAt(index.row());
         if (role == Qt::DisplayRole)
             {
-                return index.column() == 0 ? clock(t, true)
-                       : QVariant(QString::number(m_display.convert(m_channel->valueAtIndex(index.row())), 'f',
-                                                  std::max(m_display.decimals, 1)));
+                if (index.column() == 0)
+                    {
+                        return clock(t, true);
+                    }
+                const double shown = m_display.convert(m_channel->valueAtIndex(index.row()));
+                // a pace as the chart has it, 5:18
+                return m_display.minutesSeconds ? m_display.text(shown)
+                       : QString::number(shown, 'f', std::max(m_display.decimals, 1));
             }
         if (role == Qt::TextAlignmentRole)
             {
@@ -166,6 +176,10 @@ public:
     std::function<void(double)> seek;
     std::function<void(const QString &)> laneClicked;
     std::function<void()> selectionChanged;
+    // a click (start == end) or a stretch picked on the chart, data time: for the table to show it
+    std::function<void(double, double)> picked;
+    // a right click, where on the screen
+    std::function<void(const QPoint &)> menuAt;
 
     void setLanes(const QVector<Lane> &lanes, double duration, const QVector<DataEdit> &edits)
     {
@@ -263,43 +277,74 @@ protected:
             {
                 laneClicked(m_lanes.at(lane).id);
             }
+        m_pressX = event->position().x();
+        m_pressLane = lane;
         if ((event->modifiers() & Qt::ShiftModifier) && lane >= 0)
             {
-                m_selecting = true;
-                m_selection = m_lanes.at(lane).id;
-                m_selectFrom = m_selectTo = t;
-                update();
+                startSelecting(t);
                 return;
             }
         if (seek)
             {
                 seek(t);
             }
+        if (picked)
+            {
+                picked(t, t);
+            }
     }
 
     void mouseMoveEvent(QMouseEvent *event) override
     {
         m_hoverX = int(event->position().x());
+        // a drag over a channel picks a stretch of it, as Shift+drag does
+        if (!m_selecting && (event->buttons() & Qt::LeftButton) && m_pressLane >= 0
+                && std::abs(event->position().x() - m_pressX) >= kDragPixels)
+            {
+                startSelecting(std::clamp(timeOf(m_pressX), 0.0, m_duration));
+            }
         if (m_selecting)
             {
                 m_selectTo = std::clamp(timeOf(event->position().x()), 0.0, m_duration);
-            }
-        else if ((event->buttons() & Qt::LeftButton) && seek)
-            {
-                seek(std::clamp(timeOf(event->position().x()), 0.0, m_duration));
+                // the video and the data go along with the end being dragged: what is picked is seen
+                if (seek)
+                    {
+                        seek(m_selectTo);
+                    }
             }
         update();
     }
 
     void mouseReleaseEvent(QMouseEvent *) override
     {
+        m_pressLane = -1;
         if (m_selecting)
             {
                 m_selecting = false;
+                if (picked && m_selectTo != m_selectFrom)
+                    {
+                        picked(std::min(m_selectFrom, m_selectTo), std::max(m_selectFrom, m_selectTo));
+                    }
                 if (selectionChanged)
                     {
                         selectionChanged();
                     }
+            }
+    }
+
+    void startSelecting(double t)
+    {
+        m_selecting = true;
+        m_selection = m_lanes.at(m_pressLane).id;
+        m_selectFrom = m_selectTo = t;
+        update();
+    }
+
+    void contextMenuEvent(QContextMenuEvent *event) override
+    {
+        if (menuAt)
+            {
+                menuAt(event->globalPos());
             }
     }
 
@@ -581,6 +626,9 @@ private:
     double m_time{0.0};
     int m_hoverX{-1};
     bool m_selecting{false};
+    static constexpr double kDragPixels = 4.0;  // a press that moves less is a click
+    double m_pressX{0.0};
+    int m_pressLane{-1};
     QString m_selection;     // the lane's channel
     double m_selectFrom{0.0};
     double m_selectTo{0.0};
@@ -644,10 +692,23 @@ DataPanel::DataPanel(QWidget *parent)
 
     m_chart = new DataChart(this);
     m_chart->setToolTip(tr("Click to go there, wheel to zoom (Shift+wheel: move).\n"
-                           "Shift+drag over a channel picks samples to take out."));
+                           "Drag over a channel to pick samples; the table shows them."));
     m_chart->seek = [this](double t) { emit seekRequested(t); };
     m_chart->laneClicked = [this](const QString &id) { showTableOf(id); };
     m_chart->selectionChanged = [this]() { updateButtons(); };
+    m_chart->picked = [this](double start, double end)
+    {
+        // a click on the chart goes there: its row is shown, not picked; a stretch dragged is a pick
+        const bool follows = start == end;
+        const bool changed = follows != m_tableFollows;
+        m_tableFollows = follows;
+        showInTable(start, end);
+        if (changed)
+            {
+                updateButtons();
+            }
+    };
+    m_chart->menuAt = [this](const QPoint &at) { showPickMenu(at); };
 
     m_model = new DataTableModel(this);
     m_table = new QTableView(this);
@@ -657,6 +718,20 @@ DataPanel::DataPanel(QWidget *parent)
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setToolTip(tr("Double-click a sample to go there; select samples to take them out"));
+    m_table->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_table, &QWidget::customContextMenuRequested, this, [this](const QPoint &at)
+    {
+        showPickMenu(m_table->viewport()->mapToGlobal(at));
+    });
+    // a row pressed is picked, also the one the table followed to (the selection stays the same)
+    connect(m_table, &QTableView::pressed, this, [this]()
+    {
+        if (m_tableFollows)
+            {
+                m_tableFollows = false;
+                updateButtons();
+            }
+    });
     connect(m_table, &QTableView::doubleClicked, this, [this](const QModelIndex &index)
     {
         if (m_model->channel())
@@ -666,9 +741,15 @@ DataPanel::DataPanel(QWidget *parent)
     });
     connect(m_table->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this]()
     {
-        if (m_table->hasFocus())
+        // picked in the table by hand: that is the pick now; shown there for the chart: it stays the chart's
+        if (m_table->hasFocus() && !m_showingInTable)
             {
                 m_chart->clearSelection();
+            }
+        // picked by hand, not where the table followed to
+        if (!m_showingInTable)
+            {
+                m_tableFollows = false;
             }
         updateButtons();
     });
@@ -690,6 +771,37 @@ DataPanel::DataPanel(QWidget *parent)
     m_restoreButton = button(tr("Put back"), tr("Put back samples taken out in the picked stretch"));
     m_restoreButton->setIcon(Icons::named("edit-undo"));
     connect(m_restoreButton, &QToolButton::clicked, this, &DataPanel::restoreSelected);
+    m_cutVideoButton = button(tr("Cut video"), tr("Leave the video of the picked stretch out of the export, "
+                                                  "as a cut on the timeline; the data stays whole"));
+    m_cutVideoButton->setIcon(Icons::named("media-skip-forward"));
+    connect(m_cutVideoButton, &QToolButton::clicked, this, [this]()
+    {
+        QString channel;
+        double start = 0.0;
+        double end = 0.0;
+        if (selection(&channel, &start, &end))
+            {
+                m_chart->clearSelection();
+                m_table->clearSelection();
+                emit cutVideoRequested(start, end);
+            }
+    });
+    m_gpsButton = button(tr("GPS problems"), tr("Find gaps, jumps and frozen stretches in the positions, and fix them"));
+    m_gpsButton->setIcon(Icons::named("find-location", "edit-find"));
+    connect(m_gpsButton, &QToolButton::clicked, this, [this]()
+    {
+        if (!m_gpsDialog)
+            {
+                m_gpsDialog = new GpsProblemsDialog(this);
+                connect(m_gpsDialog, &GpsProblemsDialog::chosen, this, [this](double start, double end)
+                {
+                    emit seekRequested(start);
+                    emit stretchPicked(start, end);
+                });
+                connect(m_gpsDialog, &GpsProblemsDialog::fixed, this, &DataPanel::editsChanged);
+            }
+        m_gpsDialog->show(m_raw, m_edits);
+    });
     m_smoothingCombo = ChartSmoothing::makeCombo(this);
     m_smoothing = ChartSmoothing::saved();
     connect(m_smoothingCombo, QOverload<int>::of(&QComboBox::activated), this, [this]()
@@ -706,6 +818,8 @@ DataPanel::DataPanel(QWidget *parent)
     QHBoxLayout *tools = new QHBoxLayout;
     tools->addWidget(m_removeButton);
     tools->addWidget(m_restoreButton);
+    tools->addWidget(m_cutVideoButton);
+    tools->addWidget(m_gpsButton);
     tools->addStretch(1);
     tools->addWidget(m_smoothingCombo);
     tools->addWidget(m_tableButton);
@@ -736,6 +850,11 @@ void DataPanel::setSessions(const TelemetrySessionPtr &raw, const TelemetrySessi
                        || session->channelIds() != m_session->channelIds();
     m_raw = raw;
     m_session = session;
+    m_gpsButton->setEnabled(raw && raw->channel(ChannelId::PositionLat));
+    if (m_gpsDialog && m_gpsDialog->isVisible())
+        {
+            m_gpsDialog->show(m_raw, m_edits);
+        }
     m_units = units;
     if (other)
         {
@@ -750,6 +869,11 @@ void DataPanel::setEdits(const QVector<DataEdit> &edits)
     m_edits = edits;
     updateCharts();
     showTableOf(m_tableChannel);
+    // what is left to fix, after a fix or an undo
+    if (m_gpsDialog && m_gpsDialog->isVisible())
+        {
+            m_gpsDialog->show(m_raw, m_edits);
+        }
 }
 
 void DataPanel::setSmoothing(double seconds)
@@ -759,9 +883,56 @@ void DataPanel::setSmoothing(double seconds)
     updateCharts();
 }
 
+void DataPanel::showInTable(double start, double end)
+{
+    const Channel *channel = m_model->channel();
+    if (!channel || channel->isEmpty())
+        {
+            return;
+        }
+    const QVector<double> &times = channel->times();
+    int first = int(std::lower_bound(times.cbegin(), times.cend(), start) - times.cbegin());
+    int last = int(std::upper_bound(times.cbegin(), times.cend(), end) - times.cbegin()) - 1;
+    if (start == end || last < first)
+        {
+            // a click, or a stretch between two samples: the nearest one
+            const int after = std::min(first, int(times.size()) - 1);
+            const int before = std::max(0, after - 1);
+            first = last = std::abs(times[before] - start) < std::abs(times[after] - start) ? before : after;
+        }
+    // the chart's stretch stays what is picked; the table only shows it
+    const QItemSelection rows(m_model->index(first, 0), m_model->index(last, m_model->columnCount() - 1));
+    m_showingInTable = true;
+    m_table->selectionModel()->select(rows, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    m_showingInTable = false;
+    m_table->scrollTo(m_model->index(first, 0), QAbstractItemView::PositionAtCenter);
+}
+
 void DataPanel::setTime(double time)
 {
     m_chart->setTime(time);
+    // the table follows the moment shown, wherever it was chosen, while nothing is picked there
+    // (one row is no pick: it may be where the table followed to)
+    if (time != m_shownTime && m_table->isVisible())
+        {
+            QString channel;
+            double start = 0.0;
+            double end = 0.0;
+            const QItemSelection rows = m_table->selectionModel()->selection();
+            if (!m_chart->selected(&channel, &start, &end)
+                    && (rows.isEmpty() || (rows.size() == 1 && rows.first().height() == 1)))
+                {
+                    const bool changed = !m_tableFollows;
+                    m_tableFollows = true;
+                    showInTable(time, time);
+                    // the same row may stay selected: then no change of selection tells the buttons
+                    if (changed)
+                        {
+                            updateButtons();
+                        }
+                }
+        }
+    m_shownTime = time;
 }
 
 void DataPanel::fillChannels()
@@ -967,7 +1138,8 @@ bool DataPanel::selection(QString *channel, double *start, double *end) const
         {
             return true;
         }
-    const QModelIndexList rows = m_table->isVisible() && m_model->channel()
+    // the row the table followed to is only shown, not picked
+    const QModelIndexList rows = m_table->isVisible() && m_model->channel() && !m_tableFollows
                                  ? m_table->selectionModel()->selectedRows() : QModelIndexList();
     if (rows.isEmpty())
         {
@@ -991,8 +1163,49 @@ void DataPanel::updateButtons()
     double end = 0.0;
     const bool picked = selection(&channel, &start, &end);
     m_removeButton->setEnabled(picked);
+    m_cutVideoButton->setEnabled(picked && m_canCutVideo);
     emit stretchPicked(picked ? start : 0.0, picked ? end : 0.0);
     m_restoreButton->setEnabled(picked && DataEdits::restored(m_edits, channel, start, end).size() != m_edits.size());
+}
+
+void DataPanel::showPickMenu(const QPoint &at)
+{
+    QString channel;
+    double start = 0.0;
+    double end = 0.0;
+    if (!selection(&channel, &start, &end))
+        {
+            return;
+        }
+    QMenu menu(this);
+    menu.addAction(m_removeButton->icon(), m_removeButton->text(), this, &DataPanel::removeSelected);
+    if (m_cutVideoButton->isEnabled())
+        {
+            menu.addAction(m_cutVideoButton->icon(), m_cutVideoButton->text(), m_cutVideoButton, &QToolButton::click);
+        }
+    // the road picked: what it is ridden on, for the power estimate
+    QMenu *surfaces = menu.addMenu(tr("Mark as surface"));
+    surfaces->setEnabled(m_session && m_session->channel(ChannelId::Distance));
+    for (const SurfaceType &type : AppSettings::surfaceTypes())
+        {
+            surfaces->addAction(type.name, this, [this, start, end, type]()
+            {
+                emit surfaceMarked(start, end, type.name, type.factor);
+            });
+        }
+    menu.exec(at);
+}
+
+void DataPanel::clearPick()
+{
+    m_chart->clearSelection();
+    m_table->clearSelection();
+}
+
+void DataPanel::setCanCutVideo(bool can)
+{
+    m_canCutVideo = can;
+    updateButtons();
 }
 
 void DataPanel::removeSelected()

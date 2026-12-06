@@ -32,6 +32,11 @@ void GaugeFonts::load()
             {
                 QFontDatabase::addApplicationFont(QString(":/gaugefonts/BarlowSemiCondensed-%1.ttf").arg(file));
             }
+        // monospaced, for readouts in columns
+        for (const char *file : {"FiraMono-Regular", "FiraMono-Bold"})
+            {
+                QFontDatabase::addApplicationFont(QString(":/gaugefonts/%1.ttf").arg(file));
+            }
         // for imported gauges
         for (const char *file : {"Roboto-Light", "Roboto-Regular", "Roboto-Italic", "Roboto-Bold", "Roboto-BoldItalic",
                                  "RobotoCondensed-Regular", "RobotoCondensed-Bold", "Orbitron-Medium", "Orbitron-Bold",
@@ -47,7 +52,7 @@ void GaugeFonts::load()
         QFont::insertSubstitutions("Impact", {"Roboto Condensed"});
         for (const char *mono : {"Consolas", "Courier New", "Lucida Console"})
             {
-                QFont::insertSubstitutions(mono, {"Cascadia Mono", "Menlo", "DejaVu Sans Mono", "Liberation Mono",
+                QFont::insertSubstitutions(mono, {"Fira Mono", "Cascadia Mono", "Menlo", "DejaVu Sans Mono", "Liberation Mono",
                                                   "Noto Sans Mono", "Courier New", "Courier"});
             }
         for (const char *sans : {"Arial", "Helvetica", "Microsoft Sans Serif", "sans-serif"})

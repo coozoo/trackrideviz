@@ -6,10 +6,12 @@
 #include "telemetry/channelids.h"
 #include "telemetry/gpmfimporter.h"
 #include "telemetry/gpximporter.h"
+#include "telemetry/gpsproblems.h"
 #include "telemetry/nmeaimporter.h"
 #include "telemetry/vboimporter.h"
 #include "telemetry/tcximporter.h"
 #include "telemetry/telemetryimporter.h"
+#include "telemetry/telemetrywriter.h"
 #include "video/videojoin.h"
 
 #include <QTemporaryDir>
@@ -20,6 +22,8 @@ class TestGpx : public QObject
 
 private slots:
     void basicTrackWithExtensions();
+    void savedDataReadsBack();
+    void gpsProblemsAreFoundAndFixed();
     void derivesSpeedAndDistance();
     void joinsSegmentsAndTracks();
     void utf8BomAndFractionalSeconds();
@@ -39,6 +43,7 @@ private slots:
     void vboFile();
     void cameraNestingIsLimited();
     void strayTimesAreLeftOut();
+    void knownByContent();
 
 private:
     static TelemetrySessionPtr parse(const QByteArray &gpx, QString *error = nullptr);
@@ -455,6 +460,14 @@ void TestGpx::cameraChapters()
     QVERIFY(std::fabs(lat->valueAtIndex(4) - 49.0010) < 1e-9);
     QCOMPARE(whole->startUtc(), QDateTime(QDate(2026, 6, 25), QTime(10, 0, 0), QTimeZone::utc()));
     QVERIFY(whole->sourceInfo().contains("2"));
+    // the camera's clock alone, read no further than its first fix
+    QDateTime clock;
+    double at = -1.0;
+    QVERIFY(GpmfImporter::cameraClock(dir.filePath("GX020042.MP4"), &clock, &at));
+    QCOMPARE(clock, QDateTime(QDate(2026, 6, 25), QTime(10, 0, 4), QTimeZone::utc()));
+    QCOMPARE(at, 0.0);
+    QVERIFY(!GpmfImporter::cameraClock(dir.filePath("GX010042_joined.MP4"), &clock, &at));
+    QVERIFY(!GpmfImporter::cameraClock(dir.filePath("missing.MP4"), &clock, &at));
     // from the second: that one on its own clock
     const TelemetrySessionPtr second = GpmfImporter::load(dir.filePath("GX020042.MP4"), &error);
     QCOMPARE(second->channel(ChannelId::PositionLat)->count(), 3);
@@ -654,6 +667,173 @@ void TestGpx::strayTimesAreLeftOut()
     QVERIFY(session->warnings().join(' ').contains("away from the rest"));
     // worked out second by second without going through 56 years
     QVERIFY(TelemetryImporter::load(file.fileName()));
+}
+
+// A file whose name does not tell what it is (Android hands files over as content:// addresses)
+// is known by what it holds.
+void TestGpx::knownByContent()
+{
+    QTemporaryDir dir;
+    QFile gpx(dir.filePath("document_1234"));
+    QVERIFY(gpx.open(QIODevice::WriteOnly));
+    gpx.write(R"(<?xml version="1.0"?><gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>
+        <trkpt lat="49.0" lon="28.0"><time>2026-06-25T10:00:00Z</time></trkpt>
+        <trkpt lat="49.0001" lon="28.0"><time>2026-06-25T10:00:01Z</time></trkpt>
+        </trkseg></trk></gpx>)");
+    gpx.close();
+    QString error;
+    const TelemetrySessionPtr session = TelemetryImporter::loadRecorded(gpx.fileName(), &error);
+    QVERIFY2(session, qPrintable(error));
+    QCOMPARE(session->channel(ChannelId::PositionLat)->count(), 2);
+    // and one that is nothing known still says so
+    QFile other(dir.filePath("document_5678"));
+    QVERIFY(other.open(QIODevice::WriteOnly));
+    other.write("nothing of a ride");
+    other.close();
+    QVERIFY(!TelemetryImporter::loadRecorded(other.fileName(), &error));
+    QVERIFY(error.contains("unsupported"));
+}
+
+// What is saved is what is read again: GPX with its extensions, CSV with every channel.
+void TestGpx::savedDataReadsBack()
+{
+    auto session = std::make_shared<TelemetrySession>();
+    session->setStartUtc(QDateTime(QDate(2025, 7, 15), QTime(7, 47, 10), QTimeZone::utc()));
+    Channel &lat = session->channelForWriting(ChannelId::PositionLat, "deg");
+    Channel &lon = session->channelForWriting(ChannelId::PositionLon, "deg");
+    Channel &ele = session->channelForWriting(ChannelId::Elevation, "m");
+    Channel &hr = session->channelForWriting(ChannelId::HeartRate, "bpm");
+    Channel &power = session->channelForWriting(ChannelId::Power, "W");
+    Channel &own = session->channelForWriting("dev.Core Temperature", "");
+    // a run's steps, and a unit only the file knew
+    Channel &steps = session->channelForWriting(ChannelId::Cadence, "spm");
+    Channel &pressure = session->channelForWriting("oilPressure", "bar");
+    // a device's field with brackets in its own name
+    Channel &bracketed = session->channelForWriting("dev.Power (W)", "");
+    for (int i = 0; i < 10; ++i)
+        {
+            steps.append(i, 170.0);
+            pressure.append(i, 3.5);
+            bracketed.append(i, 250.0);
+            lat.append(i, 50.4501 + i * 1e-4);
+            lon.append(i, 30.5234 + i * 1e-4);
+            ele.append(i, 150.0 + i * 0.5);
+            hr.append(i, 120 + i);
+            power.append(i, 200 + 10 * i);
+        }
+    // a channel of its own rate, between the others' samples
+    own.append(0.5, 37.1);
+    own.append(4.25, 37.4);
+
+    QTemporaryDir dir;
+    QString error;
+    const QString gpxPath = dir.filePath("saved.gpx");
+    QVERIFY2(TelemetryWriter::save(*session, gpxPath, &error), qPrintable(error));
+    const TelemetrySessionPtr gpx = TelemetryImporter::loadRecorded(gpxPath, &error);
+    QVERIFY2(gpx, qPrintable(error));
+    QCOMPARE(gpx->startUtc(), session->startUtc());
+    QCOMPARE(gpx->channel(ChannelId::PositionLat)->count(), 10);
+    QCOMPARE(gpx->channel(ChannelId::PositionLat)->valueAt(3.0), 50.4504);
+    QCOMPARE(gpx->channel(ChannelId::Elevation)->valueAt(9.0), 154.5);
+    QCOMPARE(gpx->channel(ChannelId::HeartRate)->valueAt(5.0), 125.0);
+    QCOMPARE(gpx->channel(ChannelId::Power)->valueAt(2.0), 220.0);
+    // as Garmin writes a run's cadence: strides, one leg's
+    QCOMPARE(gpx->channel(ChannelId::Cadence)->valueAt(2.0), 85.0);
+
+    const QString csvPath = dir.filePath("saved.csv");
+    QVERIFY2(TelemetryWriter::save(*session, csvPath, &error), qPrintable(error));
+    const TelemetrySessionPtr csv = TelemetryImporter::loadRecorded(csvPath, &error);
+    QVERIFY2(csv, qPrintable(error));
+    QCOMPARE(csv->startUtc(), session->startUtc());
+    for (const QString &id : session->channelIds())
+        {
+            const Channel *before = session->channel(id);
+            const Channel *after = csv->channel(id);
+            QVERIFY2(after, qPrintable(id));
+            QCOMPARE(after->unit(), before->unit());
+            QCOMPARE(after->count(), before->count());
+            for (int i = 0; i < before->count(); ++i)
+                {
+                    QCOMPARE(after->timeAt(i), before->timeAt(i));
+                    QCOMPARE(after->valueAtIndex(i), before->valueAtIndex(i));
+                }
+        }
+
+    // nothing to put on a track
+    auto noPositions = std::make_shared<TelemetrySession>();
+    noPositions->channelForWriting(ChannelId::HeartRate, "bpm").append(0.0, 100.0);
+    QVERIFY(!TelemetryWriter::save(*noPositions, dir.filePath("none.gpx"), &error));
+    QVERIFY(!error.isEmpty());
+}
+
+// A made-up ride at 10 m/s north, a position a second, with every kind of trouble.
+void TestGpx::gpsProblemsAreFoundAndFixed()
+{
+    const double north = 10.0 / 111195.0;   // 10 m in degrees of latitude
+    auto session = std::make_shared<TelemetrySession>();
+    Channel &lat = session->channelForWriting(ChannelId::PositionLat, "deg");
+    Channel &lon = session->channelForWriting(ChannelId::PositionLon, "deg");
+    Channel &speed = session->channelForWriting(ChannelId::Speed, "m/s");
+    for (int t = 0; t <= 400; ++t)
+        {
+            speed.append(t, 10.0);
+            if (t > 100 && t < 130)
+                {
+                    continue;   // a tunnel
+                }
+            if (t > 300 && t < 340)
+                {
+                    continue;   // the recording paused
+                }
+            double latitude = 50.0 + t * north;
+            double longitude = 30.0;
+            if (t == 50)
+                {
+                    longitude += 0.007;   // about 500 m off to the east, and back
+                }
+            if (t > 200 && t <= 210)
+                {
+                    latitude = 50.0 + 200 * north;   // the position stuck while the wheel turned
+                }
+            lat.append(t, latitude);
+            lon.append(t, longitude);
+        }
+    session->addPause({300.0, 340.0});
+
+    const QVector<GpsProblems::Problem> found = GpsProblems::find(*session);
+    QCOMPARE(found.size(), 3);
+    QCOMPARE(found[0].kind, GpsProblems::Problem::Jump);
+    QCOMPARE(found[0].start, 50.0);
+    QCOMPARE(found[0].end, 50.0);
+    QVERIFY2(found[0].meters > 450.0 && found[0].meters < 550.0, qPrintable(QString::number(found[0].meters)));
+    QCOMPARE(found[1].kind, GpsProblems::Problem::Gap);
+    QCOMPARE(found[1].start, 100.0);
+    QCOMPARE(found[1].end, 130.0);
+    QVERIFY(!found[1].fixable());
+    QCOMPARE(found[2].kind, GpsProblems::Problem::Frozen);
+    QCOMPARE(found[2].start, 201.0);
+    QCOMPARE(found[2].end, 210.0);
+
+    // fixed: only the gap is left, and the track goes straight on where the jump was
+    QVector<DataEdit> edits;
+    for (const GpsProblems::Problem &problem : found)
+        {
+            if (problem.fixable())
+                {
+                    edits.append(problem.fix());
+                }
+        }
+    const TelemetrySessionPtr fixed = DataEdits::apply(session, edits);
+    const QVector<GpsProblems::Problem> left = GpsProblems::find(*fixed, edits);
+    QCOMPARE(left.size(), 1);
+    QCOMPARE(left[0].kind, GpsProblems::Problem::Gap);
+    QCOMPARE(fixed->channel(ChannelId::PositionLon)->valueAt(50.0), 30.0);
+    QVERIFY(std::fabs(fixed->channel(ChannelId::PositionLat)->valueAt(205.0) - (50.0 + 205 * north)) < 1e-9);
+
+    // a speed worked out from the positions says nothing about them: nothing frozen
+    auto derived = std::make_shared<TelemetrySession>(*session);
+    derived->addDerivedChannel(ChannelId::Speed);
+    QCOMPARE(GpsProblems::find(*derived).size(), 2);
 }
 
 QTEST_APPLESS_MAIN(TestGpx)

@@ -14,7 +14,7 @@ namespace
 // The item's choices for its map (streets under it, close up), put into the gauge's routes;
 // says what it found.
 void chooseMap(QVector<GaugeComponent> &components, const OverlayItem &item, bool *route, bool *streets, double *closeUp,
-               bool *headingUp)
+               bool *headingUp, bool *flyover, GaugeComponent::FlyoverCamera *camera, bool *ghost)
 {
     const OverlayItem::Streets choice = item.streets;
     for (GaugeComponent &component : components)
@@ -24,10 +24,23 @@ void chooseMap(QVector<GaugeComponent> &components, const OverlayItem &item, boo
                     if (item.closeUp >= 0.0)
                         {
                             component.span = item.closeUp;
+                            component.speedZoom = item.speedZoom;
                         }
                     if (item.headingUp >= 0)
                         {
                             component.headingUp = item.headingUp > 0;
+                        }
+                    if (item.flyover >= 0)
+                        {
+                            component.flyover = item.flyover > 0;
+                        }
+                    if (item.flyoverCamera.isSet())
+                        {
+                            component.flyoverCamera = item.flyoverCamera;
+                        }
+                    if (item.ghost >= 0)
+                        {
+                            component.ghost = item.ghost > 0;
                         }
                     if (!item.map.isEmpty())
                         {
@@ -35,6 +48,9 @@ void chooseMap(QVector<GaugeComponent> &components, const OverlayItem &item, boo
                         }
                     *closeUp = component.span;
                     *headingUp = component.headingUp;
+                    *flyover = component.flyover;
+                    *camera = component.flyoverCamera;
+                    *ghost = component.ghost;
                     if (choice == OverlayItem::Shown && !component.tiles)
                         {
                             // a gauge drawn without a map in mind: dimmed, corners taken off
@@ -52,7 +68,26 @@ void chooseMap(QVector<GaugeComponent> &components, const OverlayItem &item, boo
                     *route = true;
                     *streets = *streets || component.tiles;
                 }
-            chooseMap(component.children, item, route, streets, closeUp, headingUp);
+            chooseMap(component.children, item, route, streets, closeUp, headingUp, flyover, camera, ghost);
+        }
+}
+
+// The item's choice for its graphs, over the time or along the distance; says what it found.
+void chooseGraphs(QVector<GaugeComponent> &components, const OverlayItem &item, bool *graph, bool *byDistance)
+{
+    for (GaugeComponent &component : components)
+        {
+            if (component.type == GaugeComponent::Graph)
+                {
+                    if (item.byDistance >= 0)
+                        {
+                            component.byDistance = item.byDistance > 0;
+                        }
+                    // the first one found tells
+                    *byDistance = *graph ? *byDistance : component.byDistance;
+                    *graph = true;
+                }
+            chooseGraphs(component.children, item, graph, byDistance);
         }
 }
 }
@@ -66,7 +101,9 @@ Overlay::Overlay(const QVector<OverlayItem> &items, const TelemetrySessionPtr &s
                                                   item.textScale);
             Placed placed;
             placed.item = item;
-            chooseMap(gauge.components, item, &placed.route, &placed.streets, &placed.closeUp, &placed.headingUp);
+            chooseMap(gauge.components, item, &placed.route, &placed.streets, &placed.closeUp, &placed.headingUp, &placed.flyover,
+                      &placed.flyoverCamera, &placed.ghost);
+            chooseGraphs(gauge.components, item, &placed.graph, &placed.byDistance);
             if (!gauge.isEmpty())
                 {
                     placed.gauge = BoundGauge(gauge, item.channel, session, item.unitsFor(units), item.ownTheme ? item.theme : theme,
@@ -130,6 +167,16 @@ Overlay Overlay::withGeometry(int index, double x, double y, double height, doub
     item.y = y;
     item.height = height;
     item.aspect = aspect;
+    return copy;
+}
+
+Overlay Overlay::withOwnFlyovers() const
+{
+    Overlay copy = *this;
+    for (Placed &placed : copy.m_placed)
+        {
+            placed.gauge.ownFlyovers();
+        }
     return copy;
 }
 
@@ -306,6 +353,14 @@ void OverlayItem::writeChoices(QJsonObject &object) const
         {
             object.insert("opacity", opacity);
         }
+    if (byDistance >= 0)
+        {
+            object.insert("byDistance", byDistance > 0);
+        }
+    if (ghost >= 0)
+        {
+            object.insert("ghost", ghost > 0);
+        }
 }
 
 void OverlayItem::readChoices(const QJsonObject &object)
@@ -327,4 +382,6 @@ void OverlayItem::readChoices(const QJsonObject &object)
     theme = ownTheme ? GaugeTheme::fromJson(object.value("ownTheme").toObject()) : GaugeTheme();
     textScale = std::clamp(object.value("textScale").toDouble(1.0), 0.2, 5.0);
     opacity = std::clamp(object.value("opacity").toDouble(1.0), 0.0, 1.0);
+    byDistance = object.contains("byDistance") ? (object.value("byDistance").toBool() ? 1 : 0) : -1;
+    ghost = object.contains("ghost") ? (object.value("ghost").toBool() ? 1 : 0) : -1;
 }

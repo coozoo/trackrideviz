@@ -1,5 +1,6 @@
 #include "csvimporter.h"
 
+#include "../channelids.h"
 #include "../datatypes.h"
 
 #include <QFile>
@@ -16,6 +17,7 @@ namespace
 {
 const double kNaN = std::numeric_limits<double>::quiet_NaN();
 const double kPi = 3.14159265358979323846;
+const double kStandardGravity = 9.80665;   // m/s2 in one g
 
 QStringList tokens(const QString &line, const QString &separators)
 {
@@ -575,7 +577,8 @@ Column aimTotalTime(const Column &lapTime, const QVector<double> &beacons)
     total[0] = lapTime.at(0);
     for (int r = 1; r < lapTime.size(); ++r)
         {
-            if (lapTime.at(r) == 0.0)
+            // a lap's clock starts again: at 0, or at the first reading after it
+            if (lapTime.at(r) < lapTime.at(r - 1))
                 {
                     ++lap;
                     if (lap < beacons.size())
@@ -953,7 +956,42 @@ TelemetrySessionPtr CsvImporter::parse(const QByteArray &data, const DataProfile
     const Column *lapValues = nullptr;
     const ColumnTime *timeOfDay = nullptr;
     const ColumnTime *dateOnly = nullptr;
+    // "*": every column no other mapping takes is the channel it is named after, in the unit
+    // channels store (the files this program saves), or in the one after its name in brackets
+    // when it has another: "cadence (spm)". A unit known is converted as for any column, one
+    // not known kept; empty brackets after a name that ends in its own: "dev.Power (W) ()"
+    QVector<DataProfile::Mapping> mappings;
+    static const QRegularExpression ownUnit("^(.*\\S)\\s+\\(([^()]*)\\)$");
     for (const DataProfile::Mapping &m : profile.mappings)
+        {
+            if (m.column != QLatin1String("*"))
+                {
+                    mappings.append(m);
+                    continue;
+                }
+            for (const QString &name : names)
+                {
+                    const bool taken = std::any_of(profile.mappings.cbegin(), profile.mappings.cend(),
+                                                   [&name](const DataProfile::Mapping &other)
+                    {
+                        return other.column != QLatin1String("*") && findColumn({name}, other) == 0;
+                    });
+                    if (!taken && !name.isEmpty())
+                        {
+                            DataProfile::Mapping own;
+                            own.column = name;
+                            own.channel = name;
+                            const QRegularExpressionMatch unit = ownUnit.match(name);
+                            if (unit.hasMatch())
+                                {
+                                    own.channel = unit.captured(1);
+                                    own.unit = unit.captured(2).trimmed();
+                                }
+                            mappings.append(own);
+                        }
+                }
+        }
+    for (const DataProfile::Mapping &m : mappings)
         {
             const int index = findColumn(available, m);
             if (index < 0)
@@ -989,6 +1027,14 @@ TelemetrySessionPtr CsvImporter::parse(const QByteArray &data, const DataProfile
                     double offset = 0.0;
                     QString stored;
                     DataTypes::toStored(m.unit, &scale, &offset, &stored);
+                    // a camera's motion sensors are kept in m/s2, as GoPro's are: a phone logger writes g
+                    const bool accel = m.channel == QLatin1String(ChannelId::AccelX) || m.channel == QLatin1String(ChannelId::AccelY)
+                                       || m.channel == QLatin1String(ChannelId::AccelZ);
+                    if (accel && stored == QLatin1String("g"))
+                        {
+                            scale = kStandardGravity;
+                            stored = QStringLiteral("m/s2");
+                        }
                     if (stored.isEmpty())
                         {
                             stored = DataTypes::storedUnitOf(m.channel);

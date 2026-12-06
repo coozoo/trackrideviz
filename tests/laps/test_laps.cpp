@@ -1,6 +1,7 @@
 #include "laps/lapengine.h"
 #include "project/project.h"
 #include "telemetry/channelids.h"
+#include "telemetry/demosession.h"
 #include "telemetry/derivedchannels.h"
 
 #include <QtTest>
@@ -60,9 +61,10 @@ private:
     // across the top of the circle
     static StartFinishLine topLine()
     {
-        const double north = (kRadius) / kMetersPerDegree;
-        const double halfWidth = 20.0 / (kMetersPerDegree * std::cos(kLat0 * kPi / 180.0));
-        return {kLat0 + north, 28.0 - halfWidth, kLat0 + north, 28.0 + halfWidth};
+        // north to south, as the way there goes east: 20 m either side of it
+        const double north = kRadius / kMetersPerDegree;
+        const double halfWidth = 20.0 / kMetersPerDegree;
+        return {kLat0 + north + halfWidth, 28.0, kLat0 + north - halfWidth, 28.0};
     }
 
     // 40 m across the circle's edge where it is `north`, `east` of the center, pointing at the center
@@ -103,6 +105,21 @@ private slots:
         away.lat2 += 0.01;
         QVERIFY(LapEngine::detect(*s, away).isEmpty());
         QVERIFY(LapEngine::detect(*s, StartFinishLine()).isEmpty());
+    }
+
+    void lineThroughASample()
+    {
+        // put where the rider is at a whole second, of data a sample a second: the line goes
+        // right through a sample, which the laps after cross just as exactly
+        const TelemetrySessionPtr s = DemoSession::create();
+        for (int t = 5; t < 300; t += 7)
+            {
+                const StartFinishLine line = LapEngine::lineAt(*s, t, LapEngine::lineWidthAt(*s, t));
+                QVERIFY(line.isValid());
+                const QVector<TelemetrySession::Lap> laps = LapEngine::detect(*s, line);
+                QVERIFY2(!laps.isEmpty(), qPrintable(QString::number(t)));
+                QVERIFY2(std::fabs(laps.first().startTime - t) < 1e-6, qPrintable(QString::number(t)));
+            }
     }
 
     void onlyOneDirectionAndNoJitter()
@@ -170,6 +187,132 @@ private slots:
         QVERIFY(std::fabs(at(s, ChannelId::SpeedLapMax, 110.0) - fast) < 0.3);
         QVERIFY(std::fabs(at(s, ChannelId::SpeedLapAvg, 160.0) - last) < 0.3);
         QVERIFY(at(s, ChannelId::SpeedLapMax, 160.0) < fast + 0.3);
+    }
+
+    void referenceLap()
+    {
+        // the fastest of the whole ride when none is chosen: lap 2, 50 s, starting at 65 s
+        const TelemetrySessionPtr s = LapEngine::apply(circuit({60.0, 50.0, 55.0}), topLine());
+        QVERIFY(std::fabs(s->referenceLap().startTime - 65.0) < 0.1);
+        QVERIFY(std::fabs(at(s, ChannelId::ReferenceLapTime, 30.0) - 50.0) < 0.1);
+        // the first lap is measured too, against a lap still to come: halfway, 5 s behind
+        QVERIFY(std::fabs(at(s, ChannelId::ReferenceDelta, 5.0 + 30.0) - 5.0) < 0.3);
+        QVERIFY(std::fabs(at(s, ChannelId::ReferenceDelta, 65.0 + 25.0)) < 0.3);       // itself
+        QVERIFY(std::fabs(at(s, ChannelId::ReferenceDelta, 115.0 + 27.5) - 2.5) < 0.3);
+        // lap 3 chosen: lap 2 is 2.5 s ahead of it halfway
+        const TelemetrySessionPtr third = LapEngine::apply(circuit({60.0, 50.0, 55.0}), topLine(), {}, 3);
+        QVERIFY(std::fabs(third->referenceLap().startTime - 115.0) < 0.1);
+        QVERIFY(std::fabs(at(third, ChannelId::ReferenceDelta, 65.0 + 25.0) + 2.5) < 0.3);
+        QVERIFY(std::fabs(at(third, ChannelId::ReferenceLapTime, 30.0) - 55.0) < 0.1);
+        // a lap that is not there: the fastest
+        QVERIFY(std::fabs(LapEngine::apply(circuit({60.0, 50.0, 55.0}), topLine(), {}, 9)->referenceLap().startTime - 65.0) < 0.1);
+        // no laps, no reference
+        const TelemetrySessionPtr none = LapEngine::apply(circuit({60.0}), StartFinishLine());
+        QVERIFY(none->referenceLap().endTime <= none->referenceLap().startTime);
+        QVERIFY(!none->channel(ChannelId::ReferenceDelta));
+    }
+
+    void lapsOfALoopLeftAtItsJunction()
+    {
+        // up a road to a loop of 100 m radius, round it twice in 60 s each, and off it to the west
+        // 20 m before getting back the second time, never crossing the line there again
+        auto ride = std::make_shared<TelemetrySession>();
+        Channel &lat = ride->channelForWriting(ChannelId::PositionLat, "deg");
+        Channel &lon = ride->channelForWriting(ChannelId::PositionLon, "deg");
+        const double east = kMetersPerDegree * std::cos(kLat0 * kPi / 180.0);
+        auto point = [&](double t, double x, double y)
+        {
+            lat.append(t, kLat0 + y / kMetersPerDegree);
+            lon.append(t, 10.0 + x / east);
+        };
+        for (double t = 0.0; t < 20.0; t += 0.5)
+            {
+                point(t, 0.0, -200.0 + 10.0 * t);          // the road, northwards
+            }
+        // the loop from its bottom (0, 0), anticlockwise as seen from above, centre (0, 100)
+        double t = 20.0;
+        for (; t < 20.0 + 120.0 - 2.0; t += 0.5)
+            {
+                const double angle = 2.0 * kPi * (t - 20.0) / 60.0;
+                point(t, 100.0 * std::sin(angle), 100.0 - 100.0 * std::cos(angle));
+            }
+        // just short of the bottom the second time: west, away
+        const double x0 = (lon.valueAtIndex(lon.count() - 1) - 10.0) * east;
+        const double y0 = (lat.valueAtIndex(lat.count() - 1) - kLat0) * kMetersPerDegree;
+        for (double away = 0.5; away <= 30.0; away += 0.5)
+            {
+                point(t + away, x0 - 10.0 * away, y0 - 2.0 * away);
+            }
+        const TelemetrySessionPtr worked = DerivedChannels::complete(ride);
+        // placed a little into the loop; found where it gives both laps
+        const StartFinishLine line = LapEngine::findLine(*worked, LapEngine::lineAt(*worked, 30.0), 150.0);
+        QVERIFY(line.isValid());
+        const TelemetrySessionPtr s = LapEngine::apply(worked, line);
+        QCOMPARE(s->laps().size(), 2);
+        QVERIFY2(std::fabs(s->laps()[0].endTime - s->laps()[0].startTime - 60.0) < 2.0, qPrintable(QString::number(s->laps()[0].startTime)));
+        // the second ends where it came nearest the line, the moments short of a whole lap that the
+        // rider turned off before it
+        QVERIFY2(s->laps()[1].endTime - s->laps()[1].startTime > 50.0 && s->laps()[1].endTime - s->laps()[1].startTime <= 60.5,
+                 qPrintable(QString("%1..%2, %3..%4").arg(s->laps()[0].startTime).arg(s->laps()[0].endTime)
+                            .arg(s->laps()[1].startTime).arg(s->laps()[1].endTime)));
+        // and no lap after it: the way off the loop is no lap
+        QCOMPARE(at(s, ChannelId::LapCount, 10.0), 2.0);
+        bool ok = false;
+        const double after = s->channel(ChannelId::Lap)->valueAt(t + 20.0, &ok);
+        QVERIFY(!ok || after <= 2.0);
+    }
+
+    // A ride along `corners` (meters east, north) at 10 m/s, a position every half second.
+    static TelemetrySessionPtr ridden(const QVector<QPointF> &corners)
+    {
+        auto ride = std::make_shared<TelemetrySession>();
+        Channel &lat = ride->channelForWriting(ChannelId::PositionLat, "deg");
+        Channel &lon = ride->channelForWriting(ChannelId::PositionLon, "deg");
+        const double east = kMetersPerDegree * std::cos(kLat0 * kPi / 180.0);
+        double t = 0.0;
+        for (int i = 1; i < corners.size(); ++i)
+            {
+                const QPointF from = corners.at(i - 1);
+                const QPointF to = corners.at(i);
+                const double length = std::hypot(to.x() - from.x(), to.y() - from.y());
+                for (double along = 0.0; along < length; along += 5.0, t += 0.5)
+                    {
+                        const QPointF at = from + (to - from) * (along / length);
+                        lat.append(t, kLat0 + at.y() / kMetersPerDegree);
+                        lon.append(t, 10.0 + at.x() / east);
+                    }
+            }
+        return DerivedChannels::complete(ride);
+    }
+
+    void aLoopRiddenOnceBetweenARoadThereAndBack()
+    {
+        // north up a road, east along a street to a square loop of 300 m sides, round it once, and
+        // back the same street and road
+        const TelemetrySessionPtr ride = ridden({{0, 0}, {0, 300}, {100, 300}, {100, 600}, {400, 600}, {400, 300},
+                                                 {100, 300}, {0, 300}, {0, 0}});
+        // placed on the street to it; found at the loop
+        const StartFinishLine line = LapEngine::findLine(*ride, LapEngine::lineAt(*ride, 35.0), 150.0);
+        QVERIFY(line.isValid());
+        const TelemetrySessionPtr s = LapEngine::apply(ride, line);
+        QCOMPARE(s->laps().size(), 1);
+        // the loop, 1200 m, not the road and the street with it
+        const double length = s->channel(ChannelId::Distance)->valueAt(s->laps().first().endTime)
+                              - s->channel(ChannelId::Distance)->valueAt(s->laps().first().startTime);
+        QVERIFY2(std::fabs(length - 1200.0) < 150.0, qPrintable(QString::number(length)));
+        // and no lap under way after it: the way home is none
+        bool ok = false;
+        s->channel(ChannelId::Lap)->valueAt(s->duration() - 1.0, &ok);
+        QVERIFY(!ok || s->channel(ChannelId::Lap)->valueAt(s->duration() - 1.0) <= 1.0);
+        // a line placed by hand on the street, gone out and come back along: the street and the loop
+        const StartFinishLine street = LapEngine::lineAt(*ride, 35.0);
+        const TelemetrySessionPtr there = LapEngine::apply(ride, street);
+        QCOMPARE(there->laps().size(), 1);
+        QVERIFY(there->laps().first().endTime - there->laps().first().startTime > 120.0);
+        // a road there and back is no lap, by hand or found
+        const TelemetrySessionPtr road = ridden({{0, 0}, {0, 800}, {0, 0}});
+        QVERIFY(!LapEngine::findLine(*road, LapEngine::lineAt(*road, 30.0), 300.0).isValid());
+        QCOMPARE(LapEngine::apply(road, LapEngine::lineAt(*road, 30.0))->laps().size(), 0);
     }
 
     void recordedLapsWithoutALine()

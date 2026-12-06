@@ -10,6 +10,7 @@
 #include "../sync/syncmap.h"
 #include "../video/cutlist.h"
 #include "../video/soundtrack.h"
+#include "../video/videobackground.h"
 
 #include <QCoreApplication>
 #include <QString>
@@ -21,23 +22,31 @@
 struct Project
 {
     QString videoPath;        // absolute, or empty
+    // without a video: the gauges over this, as long as the data (see VideoBackground)
+    VideoBackground background;
+    bool hasPicture() const { return !videoPath.isEmpty() || background.isOn(); }
     QString telemetryPath;    // absolute, or empty
     // files whose channels are added to it, such as a heart-rate strap's
     QVector<DataSource> moreData;
 
-    // telemetry time = video time + syncOffset
+    // telemetry time = video time x syncRate + syncOffset
     double syncOffset{0.0};
+    // a time-lapse video: seconds of the data in one of its seconds; 1 = an ordinary video
+    double syncRate{1.0};
     // false: the offset is whatever automatic sync finds; true: the user's value
     bool syncIsManual{false};
     // a video joined from recordings with breaks between them: each part's shift
     QVector<TimeShift> videoShifts;
 
-    SyncMap sync() const { return SyncMap(syncOffset, videoShifts); }
+    // without a video the data plays on its own clock: no rate
+    SyncMap sync() const { return SyncMap(syncOffset, videoShifts, videoPath.isEmpty() ? 1.0 : syncRate); }
 
     // where laps begin; invalid = the laps the device recorded
     StartFinishLine startFinish;
     // lines inside the lap that split it into sectors, in any order
     QVector<StartFinishLine> sectors;
+    // the lap the others are measured against, by its number from 1; 0 = the fastest
+    int referenceLap{0};
 
     // parts of the video left out of the export, video time
     QVector<TimeRange> cuts;
@@ -73,6 +82,9 @@ public:
     // a file that is not where it was is also looked for next to the project.
     static bool save(const QString &path, const Project &project, QString *error = nullptr);
     static bool load(const QString &path, Project *project, QString *error = nullptr);
+    // The file is a project by what it holds, whatever its name: Android's file picker may save
+    // one without the ending.
+    static bool isProject(const QString &path);
 
     // The same, without touching the disk. projectDir is where relative
     // references start from.

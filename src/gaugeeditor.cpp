@@ -2303,13 +2303,40 @@ void GaugeEditor::fillProperties()
                     addNumber(form, tr("Close-up, meters across:"), part.span, 0, 100000, 0, [](Part &p, double v) { p.span = v; },
                               tr("0: the whole route. Otherwise this much around the rider, the map moving under them."));
                     addCheck(form, tr("The way ahead up (close-up)"), part.headingUp, [](Part &p, bool on) { p.headingUp = on; });
+                    addCheck(form, tr("Ghost of the reference lap"), part.ghost, [](Part &p, bool on) { p.ghost = on; },
+                             tr("The rider of the reference lap too, faint, as far into their lap; not in 3D"));
+                    addCheck(form, tr("3D flyover"), part.flyover, [](Part &p, bool on) { p.flyover = on; },
+                             tr("The land in 3D, seen from behind the rider"), true);
+                    if (part.flyover)
+                        {
+                            addNumber(form, tr("3D camera tilt, °:"), part.flyoverCamera.tilt, 10, 85, 0,
+                                      [](Part &p, double v) { p.flyoverCamera.tilt = v; },
+                                      tr("From looking straight down: more looks further ahead, towards the horizon"));
+                            addNumber(form, tr("3D camera height, m:"), part.flyoverCamera.height, 10, 20000, 0,
+                                      [](Part &p, double v) { p.flyoverCamera.height = v; },
+                                      tr("Above the rider; the camera is behind them as far as its tilt takes it"));
+                            addNumber(form, tr("3D hills, times their height:"), part.flyoverCamera.hills, 1.0, 5.0, 1,
+                                      [](Part &p, double v) { p.flyoverCamera.hills = v; },
+                                      tr("Hills higher than they are: true ones look flat from above"));
+                        }
                     addNumber(form, tr("Corners rounded by:"), part.cornerRadius, 0, far, 1, [](Part &p, double v) { p.cornerRadius = v; });
                 }
             else
                 {
-                    addNumber(form, tr("Seconds before now:"), part.windowBefore, 0, 86400, 0, [](Part &p, double v) { p.windowBefore = v; },
-                              tr("Both 0: the whole recording"));
-                    addNumber(form, tr("Seconds after now:"), part.windowAfter, 0, 86400, 0, [](Part &p, double v) { p.windowAfter = v; });
+                    addCheck(form, tr("Along the distance"), part.byDistance, [](Part &p, bool on) { p.byDistance = on; },
+                             tr("Across the distance ridden, not the time: an elevation profile; stops take no room"), true);
+                    if (part.byDistance)
+                        {
+                            addNumber(form, tr("Meters before now:"), part.windowBefore, 0, 1e6, 0, [](Part &p, double v) { p.windowBefore = v; },
+                                      tr("Both 0: the whole recording"));
+                            addNumber(form, tr("Meters after now:"), part.windowAfter, 0, 1e6, 0, [](Part &p, double v) { p.windowAfter = v; });
+                        }
+                    else
+                        {
+                            addNumber(form, tr("Seconds before now:"), part.windowBefore, 0, 86400, 0, [](Part &p, double v) { p.windowBefore = v; },
+                                      tr("Both 0: the whole recording"));
+                            addNumber(form, tr("Seconds after now:"), part.windowAfter, 0, 86400, 0, [](Part &p, double v) { p.windowAfter = v; });
+                        }
                 }
             QLabel *note = new QLabel(part.type == GaugeComponent::TrackMap
                                       ? tr("The parts under it in the list are drawn at the current point, their place counted "

@@ -499,6 +499,10 @@ QJsonObject componentToJson(const GaugeComponent &c)
         case GaugeComponent::TrackMap:
         case GaugeComponent::LapMap:
             object["lineWidth"] = c.lineWidth;
+            if (c.byDistance)
+                {
+                    object["byDistance"] = true;
+                }
             if (c.windowBefore > 0.0 || c.windowAfter > 0.0)
                 {
                     object["window"] = QJsonArray{c.windowBefore, c.windowAfter};
@@ -515,6 +519,18 @@ QJsonObject componentToJson(const GaugeComponent &c)
                         {
                             object["headingUp"] = true;
                         }
+                }
+            if (c.flyover)
+                {
+                    object["flyover"] = true;
+                    if (!(c.flyoverCamera == GaugeComponent::FlyoverCamera()))
+                        {
+                            object["flyoverCamera"] = c.flyoverCamera.toJson();
+                        }
+                }
+            if (c.ghost)
+                {
+                    object["ghost"] = true;
                 }
             if (c.tiles)
                 {
@@ -626,6 +642,7 @@ GaugeComponent componentFromJson(const QJsonObject &object)
     const QJsonArray window = object.value("window").toArray();
     c.windowBefore = window.at(0).toDouble();
     c.windowAfter = window.at(1).toDouble();
+    c.byDistance = object.value("byDistance").toBool();
     c.lineWidth = object.value("lineWidth").toDouble(c.lineWidth);
     c.padding = object.value("padding").toDouble();
     c.rows = std::max(1, object.value("rows").toInt(c.rows));
@@ -635,6 +652,12 @@ GaugeComponent componentFromJson(const QJsonObject &object)
     c.smooth = object.value("smooth").toBool();
     c.span = object.value("span").toDouble();
     c.headingUp = object.value("headingUp").toBool();
+    c.flyover = object.value("flyover").toBool();
+    c.ghost = object.value("ghost").toBool();
+    if (object.contains("flyoverCamera"))
+        {
+            c.flyoverCamera = GaugeComponent::FlyoverCamera::fromJson(object.value("flyoverCamera"));
+        }
     c.fillAlpha = object.value("fillAlpha").toInt(-1);
     if (object.contains("fillColor"))
         {

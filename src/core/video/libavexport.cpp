@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
+#include <utility>
 #include <vector>
 
 #ifdef RTV_LIBAV
@@ -19,9 +21,11 @@ extern "C" {
 #include <libavfilter/buffersrc.h>
 #include <libavformat/avformat.h>
 #include <libavutil/channel_layout.h>
+#include <libavutil/display.h>
 #include <libavutil/hwcontext.h>
 #include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
+#include <libswscale/swscale.h>
 }
 
 namespace
@@ -31,6 +35,57 @@ QString avError(int code)
     char text[AV_ERROR_MAX_STRING_SIZE] = {};
     av_strerror(code, text, sizeof(text));
     return QString::fromUtf8(text);
+}
+
+// The filters that turn a picture upright as its display matrix says (a phone held upright
+// stores it on its side), as the ffmpeg program does on its own: the plan is laid out for
+// the picture as shown. None for one shown as stored.
+std::vector<std::pair<const char *, QString>> uprightFilters(const AVStream *stream)
+{
+    const AVPacketSideData *side = av_packet_side_data_get(stream->codecpar->coded_side_data,
+                                   stream->codecpar->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+    if (!side || side->size < 9 * sizeof(int32_t))
+        {
+            return {};
+        }
+    const int32_t *matrix = reinterpret_cast<const int32_t *>(side->data);
+    const double rotation = av_display_rotation_get(matrix);
+    if (std::isnan(rotation))
+        {
+            return {};
+        }
+    // clockwise, 0 to 360
+    double theta = -std::round(rotation);
+    theta -= 360.0 * std::floor(theta / 360.0 + 0.9 / 360.0);
+    std::vector<std::pair<const char *, QString>> filters;
+    if (std::abs(theta - 90.0) < 1.0)
+        {
+            filters.push_back({"transpose", matrix[3] > 0 ? "cclock_flip" : "clock"});
+        }
+    else if (std::abs(theta - 180.0) < 1.0)
+        {
+            if (matrix[0] < 0)
+                {
+                    filters.push_back({"hflip", QString()});
+                }
+            if (matrix[4] < 0)
+                {
+                    filters.push_back({"vflip", QString()});
+                }
+        }
+    else if (std::abs(theta - 270.0) < 1.0)
+        {
+            filters.push_back({"transpose", matrix[3] < 0 ? "clock_flip" : "cclock"});
+        }
+    else if (std::abs(theta) > 1.0)
+        {
+            filters.push_back({"rotate", QString("%1*PI/180").arg(theta, 0, 'f', 6)});
+        }
+    else if (matrix[4] < 0)
+        {
+            filters.push_back({"vflip", QString()});
+        }
+    return filters;
 }
 
 // ffmpeg's flag as libav names the option: "-b:v" -> "b", "-movflags" -> "movflags"
@@ -73,6 +128,13 @@ struct Feed
     AVCodecContext *decoder{nullptr};
     AVFilterContext *source{nullptr};
     bool ended{false};          // its source has been told so
+    // pictures as the graph's source was told they come: a phone's decoder knows its own form
+    // only once it gives one, and what comes otherwise is converted on the way
+    AVPixelFormat format{AV_PIX_FMT_NONE};
+    int width{0};
+    int height{0};
+    SwsContext *convert{nullptr};
+    AVFrame *converted{nullptr};
 };
 
 // A file among the inputs: the video, a piece of music.
@@ -156,6 +218,8 @@ LibavExport::Private::~Private()
         {
             avcodec_free_context(&file.video.decoder);
             avcodec_free_context(&file.audio.decoder);
+            sws_freeContext(file.video.convert);
+            av_frame_free(&file.video.converted);
             avformat_close_input(&file.format);
         }
     avfilter_graph_free(&graph);
@@ -227,17 +291,57 @@ bool LibavExport::Private::openInputs()
 bool LibavExport::Private::openDecoder(FileInput &file, Feed &feed)
 {
     const AVStream *stream = file.format->streams[feed.index];
-    const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
-    if (!codec)
+    auto open = [&](const AVCodec *codec)
+    {
+        feed.decoder = avcodec_alloc_context3(codec);
+        avcodec_parameters_to_context(feed.decoder, stream->codecpar);
+        feed.decoder->pkt_timebase = stream->time_base;
+        feed.decoder->thread_count = 0;
+        const int opened = avcodec_open2(feed.decoder, codec, nullptr);
+        if (opened < 0)
+            {
+                avcodec_free_context(&feed.decoder);
+            }
+        return opened;
+    };
+    const AVCodec *codec = nullptr;
+    bool phones = false;
+#ifdef Q_OS_ANDROID
+    // the phone's own decoder where it has one for the picture: many times quicker
+    if (stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
         {
-            return fail(QCoreApplication::translate("LibavExport", "No decoder for %1").arg(QLatin1String(avcodec_get_name(stream->codecpar->codec_id))));
+            const QByteArray own = QByteArray(avcodec_get_name(stream->codecpar->codec_id)) + "_mediacodec";
+            codec = avcodec_find_decoder_by_name(own.constData());
+            if (codec && open(codec) < 0)
+                {
+                    codec = nullptr;
+                }
+            phones = codec != nullptr;
         }
-    feed.decoder = avcodec_alloc_context3(codec);
-    avcodec_parameters_to_context(feed.decoder, stream->codecpar);
-    feed.decoder->pkt_timebase = stream->time_base;
-    feed.decoder->thread_count = 0;
-    const int opened = avcodec_open2(feed.decoder, codec, nullptr);
-    return opened < 0 ? fail("Opening a decoder", opened) : true;
+#endif
+    if (!feed.decoder)
+        {
+            codec = avcodec_find_decoder(stream->codecpar->codec_id);
+            if (!codec)
+                {
+                    return fail(QCoreApplication::translate("LibavExport", "No decoder for %1").arg(QLatin1String(avcodec_get_name(stream->codecpar->codec_id))));
+                }
+            const int opened = open(codec);
+            if (opened < 0)
+                {
+                    return fail("Opening a decoder", opened);
+                }
+        }
+    if (feed.decoder->codec_type == AVMEDIA_TYPE_VIDEO)
+        {
+            qInfo().noquote() << "export: the picture decoded by" << codec->name;
+            // the form most phones' decoders give, whatever the file says (the stream's own until
+            // the first picture); else the decoder's
+            feed.format = phones || feed.decoder->pix_fmt == AV_PIX_FMT_NONE ? AV_PIX_FMT_NV12 : feed.decoder->pix_fmt;
+            feed.width = feed.decoder->width;
+            feed.height = feed.decoder->height;
+        }
+    return true;
 }
 
 bool LibavExport::Private::buildGraph()
@@ -361,7 +465,8 @@ bool LibavExport::Private::buildGraph()
                     const AVCodecContext *decoder = feed.decoder;
                     if (isAudio)
                         {
-                            AVChannelLayout layout;
+                            // zeroed: av_channel_layout_copy frees what the target held before
+                            AVChannelLayout layout{};
                             if (decoder->ch_layout.order == AV_CHANNEL_ORDER_UNSPEC)
                                 {
                                     av_channel_layout_default(&layout, decoder->ch_layout.nb_channels);
@@ -385,7 +490,7 @@ bool LibavExport::Private::buildGraph()
                                                       : AVRational{1, 1};
                             const AVRational rate = stream->avg_frame_rate.num > 0 ? stream->avg_frame_rate : stream->r_frame_rate;
                             args = QString("video_size=%1x%2:pix_fmt=%3:time_base=%4/%5:pixel_aspect=%6/%7")
-                                   .arg(decoder->width).arg(decoder->height).arg(int(decoder->pix_fmt))
+                                   .arg(feed.width).arg(feed.height).arg(int(feed.format))
                                    .arg(stream->time_base.num).arg(stream->time_base.den).arg(aspect.num).arg(aspect.den);
                             if (rate.num > 0 && rate.den > 0)
                                 {
@@ -400,7 +505,30 @@ bool LibavExport::Private::buildGraph()
                 {
                     return fail("An input of the filter graph", result);
                 }
-            result = avfilter_link(source, 0, in->filter_ctx, unsigned(in->pad_idx));
+            // a video's picture turned as it is shown before the graph gets it
+            AVFilterContext *last = source;
+            if (file.format && !isAudio)
+                {
+                    int turn = 0;
+                    for (const auto &[filter, filterArgs] : uprightFilters(file.format->streams[file.video.index]))
+                        {
+                            AVFilterContext *added = nullptr;
+                            const QByteArray turnName = name + "turn" + QByteArray::number(++turn);
+                            result = avfilter_graph_create_filter(&added, avfilter_get_by_name(filter), turnName.constData(),
+                                                                  filterArgs.isEmpty() ? nullptr : filterArgs.toUtf8().constData(),
+                                                                  nullptr, graph);
+                            if (result >= 0)
+                                {
+                                    result = avfilter_link(last, 0, added, 0);
+                                }
+                            if (result < 0)
+                                {
+                                    return fail("Turning the picture upright", result);
+                                }
+                            last = added;
+                        }
+                }
+            result = avfilter_link(last, 0, in->filter_ctx, unsigned(in->pad_idx));
             if (result < 0)
                 {
                     return fail("Linking an input of the filter graph", result);
@@ -657,9 +785,44 @@ bool LibavExport::Private::pushDecoded(FileInput &file, Feed &feed, const AVPack
                         }
                     continue;
                 }
-            frame->pts = pts;
-            result = av_buffersrc_add_frame(feed.source, frame);
+            AVFrame *pushed = frame;
+            if (feed.format != AV_PIX_FMT_NONE
+                && (frame->format != feed.format || frame->width != feed.width || frame->height != feed.height))
+                {
+                    feed.convert = sws_getCachedContext(feed.convert, frame->width, frame->height, AVPixelFormat(frame->format),
+                                                        feed.width, feed.height, feed.format, SWS_BILINEAR,
+                                                        nullptr, nullptr, nullptr);
+                    if (feed.convert)
+                        {
+                            // the levels kept as the picture has them (a yuvj format counts as full)
+                            const int full = frame->color_range == AVCOL_RANGE_JPEG;
+                            const int *coefficients = sws_getCoefficients(SWS_CS_DEFAULT);
+                            sws_setColorspaceDetails(feed.convert, coefficients, full, coefficients, full, 0, 1 << 16, 1 << 16);
+                        }
+                    if (!feed.converted)
+                        {
+                            qInfo().noquote() << "export: decoded pictures converted from"
+                                              << av_get_pix_fmt_name(AVPixelFormat(frame->format)) << "to"
+                                              << av_get_pix_fmt_name(feed.format);
+                            feed.converted = av_frame_alloc();
+                        }
+                    feed.converted->format = feed.format;
+                    feed.converted->width = feed.width;
+                    feed.converted->height = feed.height;
+                    result = feed.convert ? sws_scale_frame(feed.convert, feed.converted, frame) : AVERROR(EINVAL);
+                    if (result < 0)
+                        {
+                            av_frame_unref(frame);
+                            av_frame_unref(feed.converted);
+                            return fail("Converting a decoded picture", result);
+                        }
+                    av_frame_copy_props(feed.converted, frame);
+                    pushed = feed.converted;
+                }
+            pushed->pts = pts;
+            result = av_buffersrc_add_frame(feed.source, pushed);
             av_frame_unref(frame);
+            av_frame_unref(feed.converted);
             if (result < 0 && result != AVERROR_EOF)
                 {
                     return fail("Feeding the filter graph", result);

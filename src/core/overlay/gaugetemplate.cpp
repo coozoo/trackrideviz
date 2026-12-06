@@ -46,7 +46,12 @@ QVector<OverlayItem> GaugeTemplate::overlayItems(double frameAspect) const
             placed.height = item.height / height;
             placed.streets = item.streets;
             placed.closeUp = item.closeUp;
+            placed.speedZoom = item.speedZoom;
             placed.headingUp = item.headingUp;
+            placed.flyover = item.flyover;
+            placed.flyoverCamera = item.flyoverCamera;
+            placed.byDistance = item.byDistance;
+            placed.ghost = item.ghost;
             placed.units = item.units;
             placed.channels = item.channels;
             placed.scaleMax = item.scaleMax;
@@ -86,7 +91,12 @@ GaugeTemplate GaugeTemplate::fromOverlay(const Overlay &overlay, const GaugeThem
             item.height = rect.height();
             item.streets = placed.streets;
             item.closeUp = placed.closeUp;
+            item.speedZoom = placed.speedZoom;
             item.headingUp = placed.headingUp;
+            item.flyover = placed.flyover;
+            item.flyoverCamera = placed.flyoverCamera;
+            item.byDistance = placed.byDistance;
+            item.ghost = placed.ghost;
             item.units = placed.units;
             item.channels = placed.channels;
             item.scaleMax = placed.scaleMax;
@@ -124,9 +134,21 @@ QByteArray TemplateFile::toJson(const GaugeTemplate &t)
                 {
                     object.insert("closeUp", item.closeUp);
                 }
+            if (item.speedZoom.isOn())
+                {
+                    object.insert("speedZoom", item.speedZoom.toJson());
+                }
             if (item.headingUp >= 0)
                 {
                     object.insert("headingUp", item.headingUp > 0);
+                }
+            if (item.flyover >= 0)
+                {
+                    object.insert("flyover", item.flyover > 0);
+                }
+            if (item.flyoverCamera.isSet())
+                {
+                    object.insert("flyoverCamera", item.flyoverCamera.toJson());
                 }
             if (item.units != OverlayItem::AsSettings)
                 {
@@ -141,6 +163,8 @@ QByteArray TemplateFile::toJson(const GaugeTemplate &t)
             choices.theme = item.theme;
             choices.textScale = item.textScale;
             choices.opacity = item.opacity;
+            choices.byDistance = item.byDistance;
+            choices.ghost = item.ghost;
             choices.writeChoices(object);
             items.append(object);
         }
@@ -202,9 +226,18 @@ bool TemplateFile::fromJson(const QByteArray &json, GaugeTemplate *t, QString *e
                     item.streets = object.value("streets").toBool() ? OverlayItem::Shown : OverlayItem::Hidden;
                 }
             item.closeUp = object.value("closeUp").toDouble(-1.0);
+            item.speedZoom = GaugeComponent::SpeedZoom::fromJson(object.value("speedZoom"));
             if (object.contains("headingUp"))
                 {
                     item.headingUp = object.value("headingUp").toBool() ? 1 : 0;
+                }
+            if (object.contains("flyover"))
+                {
+                    item.flyover = object.value("flyover").toBool() ? 1 : 0;
+                }
+            if (object.contains("flyoverCamera"))
+                {
+                    item.flyoverCamera = GaugeComponent::FlyoverCamera::fromJson(object.value("flyoverCamera"));
                 }
             if (object.contains("units"))
                 {
@@ -221,6 +254,8 @@ bool TemplateFile::fromJson(const QByteArray &json, GaugeTemplate *t, QString *e
             item.theme = choices.theme;
             item.textScale = choices.textScale;
             item.opacity = choices.opacity;
+            item.byDistance = choices.byDistance;
+            item.ghost = choices.ghost;
             if (!item.gaugeId.isEmpty() && item.height > 0.0)
                 {
                     loaded.items.append(item);

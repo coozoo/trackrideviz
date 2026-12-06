@@ -3,6 +3,9 @@
 #include "ffmpegtools.h"
 #include "libav.h"
 
+#include <QHash>
+#include <QMutex>
+
 #include <future>
 #include <vector>
 
@@ -88,6 +91,14 @@ QVector<VideoEncoder> VideoEncoders::known()
     list.append(make("h264_amf", tr("H.264 (graphics card, AMD)"), true, VideoEncoder::H264));
     list.append(make("hevc_amf", tr("H.265 / HEVC (graphics card, AMD)"), true, VideoEncoder::Hevc));
     list.append(make("av1_amf", tr("AV1 (graphics card, AMD)"), true, VideoEncoder::Av1));
+
+    // a phone's or tablet's own (Android's MediaCodec): a bitrate is what every one of them takes
+    VideoEncoder h264Phone = make("h264_mediacodec", tr("H.264 (the device's own encoder)"), true, VideoEncoder::H264);
+    h264Phone.hasQuality = false;
+    list.append(h264Phone);
+    VideoEncoder hevcPhone = make("hevc_mediacodec", tr("H.265 / HEVC (the device's own encoder)"), true, VideoEncoder::Hevc);
+    hevcPhone.hasQuality = false;
+    list.append(hevcPhone);
 
     // VideoToolbox has constant quality only on some Macs; bitrate works on all
     VideoEncoder h264Vt = make("h264_videotoolbox", tr("H.264 (Apple VideoToolbox)"), true, VideoEncoder::H264);
@@ -271,6 +282,16 @@ QVector<VideoEncoder> VideoEncoders::detectOwn()
 
 VideoEncoders::ForEngine VideoEncoders::detectFor(bool preferOwn, const QString &ffmpegProgram)
 {
+    // the graphics card does not change while the program runs: tried once for each engine
+    static QMutex mutex;
+    static QHash<QString, ForEngine> detected;
+    const QString key = (preferOwn ? QStringLiteral("own:") : QStringLiteral("program:")) + ffmpegProgram;
+    const QMutexLocker lock(&mutex);
+    const auto known = detected.constFind(key);
+    if (known != detected.constEnd())
+        {
+            return *known;
+        }
     ForEngine result;
     result.own = preferOwn && Libav::available();
     result.encoders = result.own ? detectOwn() : detect(ffmpegProgram);
@@ -288,5 +309,6 @@ VideoEncoders::ForEngine VideoEncoders::detectFor(bool preferOwn, const QString 
                         }
                 }
         }
+    detected.insert(key, result);
     return result;
 }

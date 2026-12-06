@@ -24,7 +24,12 @@ struct TemplateItem
     double height{0.0};      // reference pixels
     OverlayItem::Streets streets{OverlayItem::AsDesigned};
     double closeUp{-1.0};    // as OverlayItem's
+    GaugeComponent::SpeedZoom speedZoom;
     int headingUp{-1};
+    int flyover{-1};
+    GaugeComponent::FlyoverCamera flyoverCamera{0.0, 0.0, 0.0};   // as OverlayItem's
+    int byDistance{-1};                 // as OverlayItem's
+    int ghost{-1};                      // as OverlayItem's
     OverlayItem::UnitSystem units{OverlayItem::AsSettings};
     QHash<QString, QString> channels;   // as OverlayItem's
     double scaleMax{0.0};
@@ -39,8 +44,8 @@ struct TemplateItem
     {
         return gaugeId == other.gaugeId && channel == other.channel && edgeX == other.edgeX && edgeY == other.edgeY
                && offsetX == other.offsetX && offsetY == other.offsetY && height == other.height
-               && streets == other.streets && closeUp == other.closeUp && headingUp == other.headingUp
-               && units == other.units && channels == other.channels && scaleMax == other.scaleMax
+               && streets == other.streets && closeUp == other.closeUp && speedZoom == other.speedZoom && headingUp == other.headingUp && flyover == other.flyover && flyoverCamera == other.flyoverCamera
+               && byDistance == other.byDistance && ghost == other.ghost && units == other.units && channels == other.channels && scaleMax == other.scaleMax
                && map == other.map && aspect == other.aspect && ownTheme == other.ownTheme && (!ownTheme || theme == other.theme)
                && textScale == other.textScale && opacity == other.opacity;
     }

@@ -1,0 +1,250 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Dial carbon",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "speed",
+        "cadence",
+        "power",
+        "heartRate",
+        "engineRpm",
+        "engineRpmX1000"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/scale.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                113.7,
+                286.3
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                80.3,
+                223.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                87.3,
+                153.3
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                132.2,
+                98.6
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                200.0,
+                78.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                267.8,
+                98.6
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                312.7,
+                153.3
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                319.7,
+                223.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                286.3,
+                286.3
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "italic": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                200,
+                260
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 24,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "upperCase": true
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                200,
+                310
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "image",
+            "image": "images/needle.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": -135,
+                    "maxAngle": 135,
+                    "pivot": [
+                        200,
+                        200
+                    ]
+                }
+            ]
+        }
+    ]
+}

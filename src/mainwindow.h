@@ -15,6 +15,7 @@
 
 #include <functional>
 
+class Playback;
 class QAction;
 class QAudioOutput;
 class QCheckBox;
@@ -23,6 +24,7 @@ class QDockWidget;
 class QDoubleSpinBox;
 class QLabel;
 class QMenu;
+class QQmlApplicationEngine;
 class QSlider;
 class QSpinBox;
 class QTimer;
@@ -91,7 +93,14 @@ private slots:
     void setGaugePartChannel(int index, const QString &own, const QString &shown);
     void setGaugeScaleMax(int index, double max);
     void setGaugeStreets(int index, bool shown);
-    void setGaugeCloseUp(int index, double meters);
+    // No video: the gauges over a background (a color, or see-through), as long as the data.
+    void chooseBackground();
+    void useBackground(const VideoBackground &background);
+    void setGaugeCloseUp(int index, double meters, const GaugeComponent::SpeedZoom &zoom = {});
+    // Asks for a close-up of its own, fixed or widening with the speed, and sets it.
+    void askGaugeCloseUp(int index, bool withSpeed);
+    // Asks how a gauge's 3D flyover is seen: the camera's tilt and height, the hills' height.
+    void askFlyoverCamera(int index);
     // Works the data out again from the file's (corrections, terrain heights, what follows from them).
     void recomputeData();
     void saveAsTemplate();
@@ -116,6 +125,12 @@ private slots:
     void applySettings();
     void applyMapSettings();
     void showAbout();
+    // The simplified interface in place of this window, with a way back.
+    void openSimple();
+    // back from the simplified interface: what was done there, kept
+    void takeFromSimple(const Project &left, const QString &leftPath, bool unsaved);
+    // a project shown as it is, its files read again
+    void showProject(const Project &project);
     // Newer releases: looked for quietly once a day, or at once from the Help menu.
     void checkForUpdates(bool asked);
     void showNewRelease();
@@ -159,6 +174,11 @@ private:
     void setModified(bool modified);
     void updateWindowTitle();
     void setSyncOffset(double seconds, const QString &explanation);
+    void showSyncExplanation(const QString &explanation);
+    // the data panel's picked stretch (data time) as a cut of the video
+    void cutVideoOfData(double start, double end);
+    // File > Save data as...: the data with its corrections, GPX or CSV
+    void saveData();
     void updateSourcesInfo();
     // Fills the "now" column of the channel table for the frame on screen.
     // Laps from the project's start/finish line on the recorded session; m_session follows.
@@ -168,6 +188,8 @@ private:
     void placeStartFinish(double lat, double lon);
     void placeSector(double lat, double lon);
     void markSurface(double fromLat, double fromLon, double toLat, double toLon, const QString &surface, double factor);
+    // the stretch start..end (data time) ridden on `surface`
+    void markSurfaceBetween(double start, double end, const QString &surface, double factor);
     void setSurfaces(const QVector<SurfaceStretch> &surfaces, const QString &description);
     void setCuts(const QVector<TimeRange> &cuts, const QString &description);
     void setSoundtrack(const Soundtrack &soundtrack, const QString &description);
@@ -179,6 +201,7 @@ private:
     void updateTimeLabel();
 
     QMediaPlayer *m_player{nullptr};
+    Playback *m_playback{nullptr};
     QAudioOutput *m_audioOutput{nullptr};
     QVideoSink *m_videoSink{nullptr};
     // the music under the video, in step with it
@@ -201,8 +224,8 @@ private:
     QSlider *m_seekSlider{nullptr};
     QLabel *m_timeLabel{nullptr};
     QDoubleSpinBox *m_offsetSpin{nullptr};
+    QDoubleSpinBox *m_rateSpin{nullptr};
     QToolButton *m_autoSyncButton{nullptr};
-    QLabel *m_syncLabel{nullptr};
     QLabel *m_sourcesLabel{nullptr};
     QComboBox *m_elevationCombo{nullptr};
     // heights of the terrain were missing when the data was last worked out
@@ -210,6 +233,7 @@ private:
     QTreeWidget *m_channelTree{nullptr};
     QAction *m_exportAction{nullptr};
     QAction *m_dataSourcesAction{nullptr};
+    QAction *m_saveDataAction{nullptr};
     GaugeLibraryPanel *m_libraryPanel{nullptr};
     LapsPanel *m_lapsPanel{nullptr};
     TimelinePanel *m_timelinePanel{nullptr};
@@ -284,4 +308,5 @@ private:
     QDoubleSpinBox *m_windFromSpin{nullptr};
     // Shows the project's wind in the Sources dock, in the units of the settings.
     void showWind();
+    QQmlApplicationEngine *m_simple{nullptr};   // while the simplified interface is shown instead
 };

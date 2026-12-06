@@ -358,10 +358,21 @@ and the pipe size); ffmpeg's four overlay filters alone take 19 s of that.
   Lines; Motorsport - Track day, Lap timer, Race, G-force, Dashboard; Outdoor - Climb, Hike, Descent,
   Field boxes, Instruments. The script reports gauges that overlap or leave the frame. Laid out for
   the data we read today; engine, boat and aircraft layouts wait for those channels
-- Own gauge set, vector: every imported raster gauge gets an SVG gauge of our own covering the same
+- ✅ Own gauge set, vector: every imported raster gauge gets an SVG gauge of our own covering the same
   job (speed dial, tape, G-plot, lap timer...), with open fonts and clear names, and templates are
   rebuilt from them. Nothing of an imported file goes into the repo. Reviewed one by one on a
   local page showing the imported gauge and ours side by side with the same sample data
+- ✅ Fifth batch (2026-12-06, 117 gauges, 41 templates): coordinates (degrees, minutes and seconds or
+  decimal), an analog clock and date and time (the time of day turns hands), a data list in Fira Mono
+  (shipped, OFL), an LCD panel, LED bars, heart rate zones; a pilot's altimeter, airspeed, vertical
+  speed (m/s and ft/min), turn coordinator, skydiving altimeter (ft and km), glide ratio bar; rev bar
+  with gear, throttle and brake, steering wheel, corner dial; carbon, white and neon dials. Two new
+  derived channels, altitude above the start and distance from the start. Templates: Drone, Six
+  pack, Skydive (Aerial), Motorcycle, Shift lights, Dashcam (Road), Boat (Water), Run, Training
+  zones, and woman versions of Run, Ride cluster and Twin dials. Compared on a sample flight and a
+  sample skydive, which found three scale bugs in drawing imported gauges: dials of hands that go
+  round (altimeters) and dials numbered in other units (thousands of feet) keep their numbers, and a
+  needle naming the dial's unit moves with the dial's end
 - ✅ Built-in gauge editor, first version (2026-11-15, `GaugeEditor`, from the library panel: "New
   gauge..." and "Edit..."): the parts as a list, a live picture with the sample ride where they are
   picked, moved and sized with the mouse, and the picked part's properties. Parts: texts, pictures
@@ -443,12 +454,192 @@ the automatic end of a fixed dial following the highest value held for a second,
   built by its own rules, without the .buildinfo (over a minute) and the debug symbols package that were never
   uploaded; the tests job builds the core and the tests only, the program being compiled by the release workflow
 
+## Next (agreed 2026-11-21, after comparing with other overlay tools)
+In order:
+- ✅ Speed-dependent map zoom (2026-11-21, `GaugeComponent::SpeedZoom`): "Custom..." and "Dynamic, by
+  speed..." in the close-up menu, each asking for its values; the close-up's meters across go from the
+  slow one to the fast one in proportion to the speed averaged over ±3 s; the line keeps its width; the
+  tiles of every zoom level in between are fetched ahead, so an export needs no connection. Kept in
+  projects and templates
+- ✅ Video from data alone (2026-11-21, `VideoBackground`, `DataClock`/`Playback`, File > Without a video...,
+  `--background`): the gauges over a plain color or see-through, at a chosen size (landscape, upright,
+  square, 4K, 720p) and frame rate, as long as the data and on its own time (nothing to synchronize).
+  The preview plays on a clock of its own in place of the video player; the export draws over a color
+  source (the gauges input 0, music after); saved in projects. A Strava-like look comes from a big map
+  (the 3D flyover is next)
+- ✅ 3D terrain flyover, first part (2026-11-23, `Flyover`, a route map's "3D flyover"): the land around
+  the rider from the terrain's heights (x1.5), the gauge's map draped over it, hill shading from a low
+  north-west sun, haze into a sky; the camera as route videos have it (60° from straight down,
+  100 m up, looking at the rider), its heading from the way over enough seconds that stops and
+  GPS wander do not turn it; the route ridden in the gauge's color, the rest faint; the gauge's
+  marker on the rider. Our own software rasterizer (depth buffer, perspective-correct texture, one
+  band of rows per processor): the same in the preview, the export, the command line, tests and
+  Wine; about 35 ms a 1080p frame on a 4-core laptop. Land worked out again every 0.6 span; its
+  terrain and map tiles fetched ahead along the route; the export waits for terrain tiles too.
+  The camera's heading summed over 15 s either way, weighted to the middle: no jumps (2026-11-23).
+  Hill shading only on slopes, from slopes steepened x2.5 for the light, flat land keeping the map's
+  colors; haze growing with distance to the power 1.6 (2026-11-23).
+  The camera's tilt, height and the hills' height as settings: "3D flyover camera..." in the menu,
+  in the gauge editor, kept in gauges, projects and templates (2026-11-23). A terrain tile on its way
+  or refused is no longer looked for on the disk, and a patch with tiles missing is worked out again
+  once a second, not for every picture: without terrain a flyover cost seconds a picture
+- ✅ Time factor (2026-11-23): a time-lapse video's speed-up set by hand (**Time-lapse** x10, x30 under the
+  video, `SyncMap::rate`, `--timelapse`; data time = video time x rate + offset; the clock
+  match covers the video's length times the rate), and an export played faster (**Faster** x2, x4 in the
+  export dialog, `ExportSettings::speedUp`, `--faster`: `setpts` and `fps` after the cuts, the frames
+  in between left out, each picture's gauges at its own moment, the camera's sound left out, music as
+  usual); the same on both engines
+- ✅ Data editor, first part (2026-11-23): **Cut video** in the Data panel makes the stretch picked on
+  the chart or in the table a cut of the video (at the video's moments, time-lapse included), the data
+  staying whole for the sync; **File > Save data as...** writes the data with its corrections as GPX
+  (track, heights, times; heart rate, cadence, power, temperature, speed in the extensions) or CSV
+  (every channel, every sample, the clock; read back by the built-in "Race Track Visualizer" data
+  profile, whose "*" takes every column by its name) (`TelemetryWriter`). Laps are not saved
+- ✅ GPS problems (2026-11-23, `GpsProblems`, the Data panel's **GPS problems**): gaps (no position
+  for 10 s and 4 usual intervals at least, while moving 2 m/s or more across it; not a pause),
+  jumps (positions the last good one could not reach at 3x the speed 90% of the ride is below, and
+  20 m/s at least, that go more than 30 m off the line between where they left and came back; a
+  run longer than 60 s is taken as the way), frozen positions (still under 1 m a sample for 5 s
+  while a recorded speed says over 3 m/s). Jumps and frozen stretches fixed by taking the
+  positions out (DataEdit), gaps read straight across; none found again once fixed. Filling along
+  the road (routing) later, if wanted
+- ✅ Graph gauges along the distance (2026-11-23, `GaugeComponent::byDistance`, "Along the distance"
+  in the gauge editor): the line sampled along the meters ridden, the marker moving with them (still
+  while standing), a moving window in meters; chosen per gauge on the video too ("Graph along the
+  distance" in its menu, kept in projects and templates); over time stays the usual, the bundled
+  Profile gauge included; imported .xml charts over distance now drawn so. Without a distance in the
+  data, over time
+- ✅ Reference lap (2026-11-23): the fastest lap of the whole ride, or one chosen in the lap table's
+  menu (`Project::referenceLap`, kept in the project, undoable), marked there; the channels
+  `referenceDelta` (by the share of the lap done, as the delta to the best so far) and
+  `referenceLapTime`; on route maps a ghost of its rider, faint, as long into its lap as the rider is
+  into theirs ("Ghost of the reference lap" in the gauge's menu and the gauge editor; not in 3D).
+  Other rides' laps (a track database) and a 3D ghost later
+- ✅ Fixes from trying it (2026-11-24): the cursor and the video follow a stretch being dragged on the
+  Data chart; a stretch picked on the chart stays picked with the table open; the video waits
+  200 ms before its end when the data goes past it, sent there once (it came back broken after
+  being sent to its very end over and over); a start/finish line as wide as the other passes there
+  need (`lineWidthAt`, 40 to 120 m); **Find laps** (`findLine`); a last lap left at the course's
+  junction just before the line ends where it passed nearest; right-click on a picked stretch:
+  take out, cut the video, mark a surface
+- ✅ (2026-11-24) After the video has played to its end the player is stopped, and a seek of a
+  stopped player shows nothing or a broken picture: the next seek opens the video again, paused,
+  and goes there once it is loaded (`Playback`). Opening other data also clears the surfaces
+  marked and the reference lap chosen, as it did the corrections
+- ✅ (2026-11-24) A moment of the data outside the video leaves the video where it is (it was sent
+  to its ends, and came back broken). A lap picked in the table is shown on the map. A loop ridden
+  once between a road there and back is a lap: closed where the route comes back by the line in
+  the course's way (within 120 degrees of how it crossed), or back the way it went in when what
+  it rode encloses a loop (area over length squared 0.01 at least); a road ridden out and back,
+  or a ride ending where it began, is none. Find laps tries the course's way first, then such
+  returns, the shortest; laps under 240 m are stops the GPS wandered over the line in
+- ✅ (2026-11-24) A moment held outside the video: the gauges at it over no picture ("No video at
+  this moment of the data"), not over a frame of another moment. The Data table follows the moment
+  shown while nothing is picked; the Laps table marks the lap of it. Laps closed by passing the
+  line go on: a course gone round again from a junction its line runs along gives each lap; Find
+  laps prefers lines up to 60 m wide (the passes close together) among those with as many laps
+- ✅ (2026-11-24) Find laps searched the whole route and chose overlaps of paths that were no laps:
+  it works on top of the line placed now, within a radius asked for (100 m at first), the most laps
+  counted as the placed line gets them, then the nearest (the placed one, when as good). A near pass
+  ends a lap within 60 m of the line's middle. New data clears what was picked in the Data panel.
+  The Diagnostics log notes every seek of the video and the moments it was not sent to
+- ✅ (2026-11-24) The broken picture after a lap picked: a video joined (by another tool) from
+  recordings of different H.264 settings, the later part restating its own inside the stream
+  (level 4.0, a longer frame number) and the earlier ones only in the header. Qt's player that has
+  shown the later part keeps its settings, and a seek back shows the earlier parts broken; a fresh
+  open shows them right. `Libav::changesSettings` looks at the first picture after 24 places along
+  the file for a sequence parameter set the header does not hold (H.264 and HEVC, in MP4 and
+  Matroska; under a second, in the background when the video opens); for such a video a seek back
+  of more than a second opens it again first (`Playback::setReopenGoingBack`)
+- ✅ Per-lap export (2026-11-24, `LapExport`): **One video per lap** in the export dialog (all, or
+  laps as `3` or `1, 4-6`), exported one after another into `<name>_lapNN`, a stop or a failure
+  ending the rest; `--laps` on the command line. Each lap's stretch of the video from the laps
+  placed by the sync; cuts inside a lap still left out
+
 ## M8 - Touch UI
-- QML app on `rtvcore` for tablets/phones (needs backend B)
+- QML app on `rtvcore` (backend B, the built-in video engine, is done): the only UI on Android, one
+  layout for phones and tablets; on the desktop File > Simplified interface (with a button back to
+  the full window) and `--simple` on the command line. No second desktop icon
+- Few screens, most things automatic: video (chapters joined), data (from the video or a file, synced
+  by the clocks), look, export with presets. Video and data adjusted by hand on a preview frame
+  (always needed). A long tap opens a menu leading to lists: gauges, templates, music. No gauge
+  editor, no data panel; a minimal timeline
+
+### First version (2026-11-24)
+- ✅ `src/simple`: `SimpleController` (the command line's steps, without blocking: video probed, data
+  read out of the video or a file and worked out as the window does, a template laid out for the
+  video's shape, in step by the clocks, an export with a profile beside the video, never over a
+  file), `GaugeOverlay` (the gauges drawn over QML's `VideoOutput`), `SimpleUi` (Material style)
+- ✅ `qml/simple/Main.qml`: start screen, preview with play/pause by a tap, a timeline, the step moved
+  by -1 / -0.1 / +0.1 / +1 s or by the clocks, a list of looks (also by a long tap), the export
+  with its profile, progress, stop keeping what is done, and playing the result
+- ✅ Packages carry Qt Quick and its QML modules (deb, rpm, AppImage checked, Windows, macOS)
+- ✅ `tests/simple`: the controller's whole flow without a window
+
+### The whole interface (2026-11-24)
+- ✅ Sync beside the timeline: - / + by 0.1 s (held: repeated), a wheel dragged for anything between,
+  the offset tapped to type it (and "By the clocks" there)
+- ✅ A long tap on a gauge: Move (drag; two fingers or - / + for its size), Properties (what it shows,
+  size, letters, opacity, the end of its scale, remove), Remove; elsewhere: Dash, Add gauge, Music
+- ✅ Dash: the templates as a grid of pictures (the demo ride, as the library draws them); Add gauge:
+  the gauges the same way, the new one straight to where it goes
+- ✅ Music: tracks one after another, the volumes of the video and of the music, heard in the preview
+- ✅ Narrow screens: the rarer buttons behind a menu, the sync under the timeline
+- ✅ `--simple video data`: files opened in it from the command line
+- ✅ The full window's video slider goes where it is pressed
+- ✅ From the full window and back: its project goes along (video, data, gauges, step, music) and
+  what was done comes back as steps to undo; other files come back as a project opened
+- ✅ Properties: all of the full window's menu of a gauge too: units, the shape set free and its
+  width, the graph along the distance, the street map and the map, the close-up (fixed, other,
+  by speed), the way ahead up, 3D flyover and its camera, the ghost
+- ✅ A moved gauge stays where it is let go (the drag's translation is 0 again at the release)
+- ✅ One Open for all: a project (then only it), a video, data, music, several at once; Save, Save
+  as, New; unsaved changes asked about (Open of a project, New, closing); the same from the
+  command line. Back in the full window: the project's file and whether it is saved come along
+- ✅ Corners on the gauge being moved; Ratio: kept, it grows as a whole (− / + too), off, the
+  corners change its width and height each; on again, its own shape
+- ✅ Data without a video: the route in 3D the whole picture (300 m close-up, the way ahead up,
+  satellite), on the data's own clock, exported over a plain picture; a dash chosen rides
+  over it; a video takes the 3D away (and puts a dash there when nothing else is left). Demo beside Open on the first screen: the made-up ride, for a first look
+- ✅ Laps: the start/finish line where the picture is, the best place nearby, no line; each lap
+  against the reference, tapped to go there, chosen as the ghost, exported on its own
+- ✅ Laps with a map, as the full window's (one drawing for both, RoutePainter): zoomed with two
+  fingers or the wheel, moved with one, made bigger or smaller with the bar under it; the line
+  placed with a tap on the route; a lap tapped is shown on it and gone to
+- ✅ Colors of a gauge, or of all gauges, in its properties: text, plates, accents, picked with a
+  finger (swatches, opacity, #hex)
+- ✅ Recent projects, videos and data: on the first screen and under ⋮
+- ✅ Export of a part: from and to on a range slider, or from where the picture is
+- ✅ A graph under the video: one channel along it, the laps in bands, tapped or dragged to seek
+- ✅ Join: several videos opened together, or a camera chapter with more after it, are offered
+  for joining (copied when they can be, else encoded again after asking), the joined one opened
+  with the breaks between the recordings kept for the data
+- ✅ Faster exports: a built-in Fast profile (H.264 on the graphics card where there is one, the
+  video's own bitrate), and only the gauges on a see-through .webm, the video left as it is
+- Android, an APK from CI (`[build android]`): 64-bit ARM, Android 9 and later, no Google Play;
+  Qt's own Android build, with OpenSSL built from its source for HTTPS (map tiles, weather)
+  - Step 1: the simplified interface alone, without widgets; the gauges and templates in the
+    APK's assets; signed with a debug key (preview and gauges, no export yet)
+  - Step 2: FFmpeg built for Android (cached in CI) for the built-in engine and export; one
+    copy beside the one Qt Multimedia brings
+  - Step 3: files as content:// URLs (data through QFile, videos through an opened file); the
+    export saved to Movies or a place chosen
+  - ✅ Step 4 (2026-12-06): a release key from the repository's secrets (ANDROID_KEYSTORE and its
+    passwords; a debug key without them), so each APK installs over the last; the release tag built
+    in, so a release looks once a day for a newer one, offered under ⋮ and downloaded by the browser
+
+## After the simple UI: GoPro
+- ✅ GoPro GPS clock sync (2026-12-06, `GpmfImporter::cameraClock`, `VideoSync::byClocks`): the satellite
+  clock a GoPro writes into its video (GPSU, or GPS9's own time) at its first fix, read no further than that,
+  against the data's UTC; a time-lapse's rate taken into account; never shifted to fit, as a file name's time
+  is. Without a fix, the file name as before. The full window, the simplified one and the command line
+  alike. Not checked on a real camera's video beside other data yet
+- TimeWarp: the factor read from the camera's data, a speed ramp varying within a video
 
 ## Later / maybe
-Multi-camera picture-in-picture, side-by-side lap comparison with ghost, track database with
-auto-detected start/finish, 360 video, live OBD.
+Multi-camera picture-in-picture, side-by-side lap comparison with ghost (better still: a 3D rider
+drawn over the flyover, racing the ghost; complicated), track database with auto-detected
+start/finish, 360 video, live OBD.
 
 **Command line (`trackrideviz --render project.rtvproj -o out.mp4`, and video + data + template
 without a project).** Cheap once M2 exists, because project loading and `ExportJob` live in the

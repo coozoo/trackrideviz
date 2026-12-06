@@ -2,6 +2,7 @@
 
 #include "overlay/overlay.h"
 #include "sync/syncmap.h"
+#include "video/videobackground.h"
 
 #include <QMatrix4x4>
 #include <QOpenGLBuffer>
@@ -35,14 +36,21 @@ public:
     // Width / height of the picture as shown; 0 while there is none.
     double pictureAspect() const;
 
-    // Telemetry time of the frame on screen (video time + sync offset).
-    double telemetryTime() const { return m_sync.telemetryTime(m_videoTime); }
+    // Telemetry time shown: the frame's (video time + sync offset), or one held (setHeldTime).
+    double telemetryTime() const { return m_heldTime >= 0.0 ? m_heldTime : m_sync.telemetryTime(m_videoTime); }
+    // A moment of the data the video has no picture for: the gauges show it over no picture;
+    // negative: the video's frame again.
+    void setHeldTime(double telemetryTime);
 
 public slots:
     // Connected to QVideoSink::videoFrameChanged.
     void setFrame(const QVideoFrame &frame);
-    // Player position in ms; used for frames that carry no timestamp.
+    // Player position in ms; used for frames that carry no timestamp, and with a background
+    // as the time itself.
     void setPosition(qint64 positionMs);
+    // No video: the background's color (squares where it is see-through) at its size, the
+    // gauges over it. One that is not on goes back to waiting for video frames.
+    void setBackground(const VideoBackground &background);
     // telemetry time = video time + offset
     void setSync(const SyncMap &sync);
     void clear();
@@ -91,6 +99,7 @@ private:
     QRectF videoRect() const;
 
     QVideoFrame m_pendingFrame;     // not uploaded yet
+    VideoBackground m_background;   // shown in place of video frames when on
     bool m_hasPicture{false};       // textures hold something to show
     double m_announcedAspect{0.0};  // the shape pictureAspectChanged last told
     QSize m_pictureSize;            // as stored, before rotation
@@ -108,6 +117,7 @@ private:
     int m_textureFormats[3] {0, 0, 0};
 
     double m_videoTime{0.0};
+    double m_heldTime{-1.0};
     double m_positionTime{0.0};
     SyncMap m_sync;
     QRectF resizeHandle(const QRectF &itemRect) const;

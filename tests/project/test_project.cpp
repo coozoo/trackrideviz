@@ -206,6 +206,7 @@ private slots:
         project.telemetryPath = "/rides/2025/data/ride.fit";
         project.syncOffset = 141.25;
         project.syncIsManual = true;
+        project.syncRate = 15.0;
         project.overlay = {item(0.1, 0.2, 0.3), item(0.6, 0.7, 0.15)};
         project.overlay[1].gaugeId = "library:My dial";
         project.overlay[1].channel = "heartRate";
@@ -213,7 +214,19 @@ private slots:
         project.overlay[0].streets = OverlayItem::Shown;
         project.overlay[1].streets = OverlayItem::Hidden;
         project.overlay[1].closeUp = 600.0;
+        // ... widening to 2 km between 3 and 12 m/s
+        project.overlay[1].speedZoom = {2000.0, 3.0, 12.0};
+        // the picture without a video: vertical, see-through
+        project.background.size = QSize(1080, 1920);
+        project.background.fps = 60;
+        project.background.color = QColor(10, 20, 30, 0);
         project.overlay[1].headingUp = 1;
+        project.overlay[0].flyover = 1;
+        project.overlay[0].flyoverCamera = {50.0, 300.0, 2.5};
+        project.overlay[0].byDistance = 0;
+        project.overlay[1].byDistance = 1;
+        project.overlay[1].ghost = 1;
+        project.referenceLap = 3;
         project.overlay[1].units = OverlayItem::ImperialUnits;
         // a part made for the heading shows the wind's direction; the scale ends at 60
         project.overlay[1].channels.insert(ChannelId::Heading, ChannelId::WindDirection);
@@ -241,7 +254,10 @@ private slots:
         QCOMPARE(loaded.telemetryPath, project.telemetryPath);
         QCOMPARE(loaded.syncOffset, 141.25);
         QVERIFY(loaded.syncIsManual);
+        QCOMPARE(loaded.syncRate, 15.0);
         QCOMPARE(loaded.overlay, project.overlay);
+        QCOMPARE(loaded.referenceLap, 3);
+        QVERIFY(loaded.background == project.background);
         QCOMPARE(loaded.theme, project.theme);
         QCOMPARE(loaded.elevation, Terrain::Always);
         QCOMPARE(loaded.layoutAspect, 9.0 / 16.0);
@@ -277,6 +293,26 @@ private slots:
         const QJsonObject root = QJsonDocument::fromJson(ProjectFile::toJson(project, "/rides/2025")).object();
         QCOMPARE(root.value("video").toString(), QString("/camera/card/20250715_074932A.mp4"));
         QCOMPARE(root.value("data").toString(), QString("/rides/ride.fit"));
+    }
+
+    // Files Android hands over by address (content://), in a project of a folder or of an address
+    // itself: kept as they are, never made relative nor cleaned of a slash.
+    void androidAddressesAreKept()
+    {
+        Project project;
+        project.videoPath = "content://com.android.externalstorage.documents/document/primary%3AMovies%2Fride.mp4";
+        project.telemetryPath = "content://com.android.providers.downloads.documents/document/msf%3A1234";
+        for (const QString &folder : {QString("/rides/2025"), QString("content://com.android.externalstorage.documents/document")})
+            {
+                const QByteArray json = ProjectFile::toJson(project, folder);
+                const QJsonObject root = QJsonDocument::fromJson(json).object();
+                QCOMPARE(root.value("video").toString(), project.videoPath);
+                QCOMPARE(root.value("data").toString(), project.telemetryPath);
+                Project loaded;
+                QVERIFY(ProjectFile::fromJson(json, folder, &loaded));
+                QCOMPARE(loaded.videoPath, project.videoPath);
+                QCOMPARE(loaded.telemetryPath, project.telemetryPath);
+            }
     }
 
     void movedFileIsFoundNextToTheProject()
@@ -393,6 +429,21 @@ private slots:
         ]})", "/tmp", &project));
         QCOMPARE(project.overlay.size(), 1);
         QCOMPARE(project.overlay.first().height, 0.3);
+    }
+
+    // A project saved without its ending (Android's picker does so) is known by what it holds.
+    void projectKnownWithoutItsEnding()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(ProjectFile::save(dir.filePath("1"), Project()));
+        QVERIFY(ProjectFile::isProject(dir.filePath("1")));
+        QFile other(dir.filePath("ride"));
+        QVERIFY(other.open(QIODevice::WriteOnly));
+        other.write(R"({"format": "something else"})");
+        other.close();
+        QVERIFY(!ProjectFile::isProject(dir.filePath("ride")));
+        QVERIFY(!ProjectFile::isProject(dir.filePath("missing")));
     }
 
     void saveAndLoadFile()

@@ -13,11 +13,17 @@ namespace
 {
 const double kPi = 3.14159265358979323846;
 const double kEarthRadius = 6371008.8;
+// a lap closed where it passes by the line: coming back at most this many degrees off the way it
+// crossed, not along the way it came, ridden the other way
+const double kMostTurnedBack = 120.0;
+// ... unless it went round a loop: enclosing this much of its length squared at least (a circle 0.08)
+const double kLeastEnclosed = 0.01;
 const char *const kLapChannels[] =
 {
     ChannelId::Lap, ChannelId::LapTime, ChannelId::PreviousLapTime, ChannelId::BestLapTime,
     ChannelId::LapDelta, ChannelId::LapCount, ChannelId::Sector, ChannelId::SectorTime, ChannelId::PreviousSectorTime,
     ChannelId::SectorDelta, ChannelId::BestLapNumber, ChannelId::SpeedLapMax, ChannelId::SpeedLapAvg, ChannelId::PowerLapAvg,
+    ChannelId::ReferenceDelta, ChannelId::ReferenceLapTime,
 };
 
 // The top and the average speed and the average power of each stretch so far, starting
@@ -115,6 +121,154 @@ struct Crossing
     int side;   // which way: +1 or -1
 };
 
+// Whether the route from..to goes round something: the area it encloses against its length squared,
+// as a circle's 1/4pi is; a road ridden there and back encloses next to nothing.
+bool enclosesALoop(const TelemetrySession &session, double from, double to)
+{
+    const Channel *lat = session.channel(ChannelId::PositionLat);
+    const Channel *lon = session.channel(ChannelId::PositionLon);
+    bool ok = false;
+    const double lat0 = lat->valueAt(from, &ok);
+    if (!ok)
+        {
+            return false;
+        }
+    const Plane plane(lat0, lon->valueAt(from));
+    double area = 0.0;
+    double length = 0.0;
+    QPointF previous;
+    bool first = true;
+    for (int i = 0; i < lat->count(); ++i)
+        {
+            const double t = lat->timeAt(i);
+            if (t < from || t > to)
+                {
+                    continue;
+                }
+            const QPointF at = plane.toPlane(lat->valueAtIndex(i), lon->valueAt(t));
+            if (!first)
+                {
+                    area += previous.x() * at.y() - at.x() * previous.y();
+                    length += std::hypot(at.x() - previous.x(), at.y() - previous.y());
+                }
+            previous = at;
+            first = false;
+        }
+    // closing it back to where it began adds nothing: that is the plane's origin
+    return length > 0.0 && std::abs(area) / 2.0 / (length * length) >= kLeastEnclosed;
+}
+
+// The last lap of a course left at a junction just before the line: after the last crossing the
+// route goes round the course again, comes back by the line without crossing it, and goes
+// elsewhere. That lap ends where it came nearest the line; true when one was ended so.
+// With a finished lap it has to have gone about as far again; with none (a loop ridden once), it
+// has to have gone well away first. Either way it comes back the course's way, not along the way it
+// came reversed (a road ridden out and home), unless what it rode encloses a loop (the end of a road
+// to a loop and back, come back the way it went in).
+bool closeLeftLap(const TelemetrySession &session, const StartFinishLine &line, QVector<TelemetrySession::Lap> &laps,
+                  double minimumLap)
+{
+    const Channel *lat = session.channel(ChannelId::PositionLat);
+    const Channel *lon = session.channel(ChannelId::PositionLon);
+    const Channel *distance = session.channel(ChannelId::Distance);
+    const Channel *heading = session.channel(ChannelId::Heading);
+    if (!lat || !lon || !distance || !heading || laps.isEmpty())
+        {
+            return false;
+        }
+    const TelemetrySession::Lap last = laps.last();
+    // the last crossing: the end of the finished lap, or the only one, which began the lap under way
+    const bool finished = last.endTime > last.startTime;
+    const double start = finished ? last.endTime : last.startTime;
+    const double lapLength = finished ? distance->valueAt(last.endTime) - distance->valueAt(last.startTime) : 0.0;
+    const double from = distance->valueAt(start);
+    const double crossedHeading = heading->valueAt(start);
+    const Plane plane((line.lat1 + line.lat2) / 2.0, (line.lon1 + line.lon2) / 2.0);
+    // gone away: a lap's distance nearly, or (with none known) farther than the widest line twice
+    const double awayFirst = 2.0 * LapEngine::MaximumLineWidth;
+    bool wentAway = false;
+    // by the line: no farther from its middle than the widest line reaches
+    double nearest = LapEngine::MaximumLineWidth / 2.0;
+    double nearestTime = -1.0;
+    for (int i = 0; i < lat->count(); ++i)
+        {
+            const double t = lat->timeAt(i);
+            if (t <= start)
+                {
+                    continue;
+                }
+            const double done = distance->valueAt(t) - from;
+            const QPointF at = plane.toPlane(lat->valueAtIndex(i), lon->valueAt(t));
+            const double away = std::hypot(at.x(), at.y());
+            if (finished ? done < 0.9 * lapLength : !wentAway)
+                {
+                    wentAway = wentAway || away > awayFirst;
+                    continue;
+                }
+            if (finished && done > 1.2 * lapLength)
+                {
+                    break;
+                }
+            if (away < nearest)
+                {
+                    nearest = away;
+                    nearestTime = t;
+                }
+            else if (!finished && nearestTime >= 0.0 && away > LapEngine::MaximumLineWidth)
+                {
+                    // the first time back by the line, and gone again
+                    break;
+                }
+        }
+    if (nearestTime < 0.0 || nearestTime - start < minimumLap)
+        {
+            return false;
+        }
+    // a ride that only ends where it began is a round trip, not a lap: the route has to go on elsewhere
+    bool goesOn = false;
+    for (int i = 0; i < lat->count() && !goesOn; ++i)
+        {
+            const double t = lat->timeAt(i);
+            if (t > nearestTime)
+                {
+                    const QPointF at = plane.toPlane(lat->valueAtIndex(i), lon->valueAt(t));
+                    goesOn = std::hypot(at.x(), at.y()) > LapEngine::MaximumLineWidth;
+                }
+        }
+    if (!goesOn)
+        {
+            return false;
+        }
+    double turned = std::fmod(std::abs(heading->valueAt(nearestTime) - crossedHeading), 360.0);
+    turned = std::min(turned, 360.0 - turned);
+    if (turned > kMostTurnedBack && !enclosesALoop(session, start, nearestTime))
+        {
+            return false;
+        }
+    if (finished)
+        {
+            laps.append({start, nearestTime});
+        }
+    else
+        {
+            laps.last().endTime = nearestTime;
+        }
+    return true;
+}
+
+// closeLeftLap for as long as it ends laps: a course gone round again after a lap ended so, its
+// line passed by each time rather than crossed (the junction it is entered by). True when any was.
+bool closeLeftLaps(const TelemetrySession &session, const StartFinishLine &line, QVector<TelemetrySession::Lap> &laps,
+                   double minimumLap)
+{
+    bool closed = false;
+    while (closeLeftLap(session, line, laps, minimumLap))
+        {
+            closed = true;
+        }
+    return closed;
+}
+
 // Every time the route crosses `line`, timed between the samples either side.
 QVector<Crossing> crossingsOf(const TelemetrySession &session, const StartFinishLine &line)
 {
@@ -128,26 +282,31 @@ QVector<Crossing> crossingsOf(const TelemetrySession &session, const StartFinish
     const Plane plane((line.lat1 + line.lat2) / 2.0, (line.lon1 + line.lon2) / 2.0);
     const QPointF a = plane.toPlane(line.lat1, line.lon1);
     const QPointF ab = plane.toPlane(line.lat2, line.lon2) - a;
+    // Which side of the line each place is on, worked out once for it: a place right on the
+    // line (the line put at a sample) is then on the same side for the step to it and the one
+    // from it, and counted once, however the rounding goes. On the line counts as ahead of it.
     QPointF previous = plane.toPlane(lat->valueAtIndex(0), lon->valueAt(lat->timeAt(0)));
+    double previousSide = cross(previous - a, ab);
     for (int i = 1; i < lat->count(); ++i)
         {
             const double t0 = lat->timeAt(i - 1);
             const double t1 = lat->timeAt(i);
             const QPointF p = plane.toPlane(lat->valueAtIndex(i), lon->valueAt(t1));
-            const QPointF step = p - previous;
-            const double denominator = cross(step, ab);
-            if (denominator != 0.0)
+            const double side = cross(p - a, ab);
+            if ((previousSide < 0.0) != (side < 0.0))
                 {
+                    const QPointF step = p - previous;
+                    const double denominator = side - previousSide;
                     // where along the step (u) and along the line (v) the two meet
-                    const QPointF ap = a - previous;
-                    const double u = cross(ap, ab) / denominator;
-                    const double v = cross(ap, step) / denominator;
-                    if (u >= 0.0 && u < 1.0 && v >= 0.0 && v <= 1.0)
+                    const double u = -previousSide / denominator;
+                    const double v = cross(a - previous, step) / denominator;
+                    if (v >= 0.0 && v <= 1.0)
                         {
                             crossings.append({t0 + u * (t1 - t0), denominator > 0.0 ? 1 : -1});
                         }
                 }
             previous = p;
+            previousSide = side;
         }
     return crossings;
 }
@@ -324,6 +483,96 @@ StartFinishLine LapEngine::lineAt(const TelemetrySession &session, double time, 
     return line;
 }
 
+StartFinishLine LapEngine::findLine(const TelemetrySession &session, const StartFinishLine &near, double radius,
+                                   double minimumLap)
+{
+    const Channel *lat = session.channel(ChannelId::PositionLat);
+    const Channel *lon = session.channel(ChannelId::PositionLon);
+    const Channel *distance = session.channel(ChannelId::Distance);
+    if (!lat || !lon || lat->count() < 2 || !near.isValid())
+        {
+            return StartFinishLine();
+        }
+    const double midLat = (near.lat1 + near.lat2) / 2.0;
+    const double midLon = (near.lon1 + near.lon2) / 2.0;
+    // each place of the route near it, every couple of seconds, with how near
+    struct Candidate
+    {
+        StartFinishLine line;
+        double away;
+    };
+    const double step = 2.0;
+    QVector<Candidate> candidates;
+    for (double t = lat->startTime(); t <= lat->endTime(); t += step)
+        {
+            const double away = Geo::distanceMeters(midLat, midLon, lat->valueAt(t), lon->valueAt(t));
+            if (away > radius)
+                {
+                    continue;
+                }
+            const double width = lineWidthAt(session, t);
+            const StartFinishLine line = lineAt(session, t, width);
+            if (line.isValid())
+                {
+                    candidates.append({line, away});
+                }
+        }
+    // laps as the line placed would get them
+    const Candidate *best = nullptr;
+    int bestLaps = 0;
+    for (const Candidate &candidate : std::as_const(candidates))
+        {
+            QVector<TelemetrySession::Lap> laps = detect(session, candidate.line, minimumLap);
+            closeLeftLaps(session, candidate.line, laps, minimumLap);
+            int finished = 0;
+            for (const TelemetrySession::Lap &lap : std::as_const(laps))
+                {
+                    // a "lap" hardly going anywhere is a stop the GPS wandered across the line in
+                    const bool rode = distance && distance->valueAt(lap.endTime) - distance->valueAt(lap.startTime)
+                                      >= 2.0 * MaximumLineWidth;
+                    if (lap.endTime > lap.startTime && rode)
+                        {
+                            ++finished;
+                        }
+                }
+            // the most laps; then the nearest to where it was placed: as placed, when it gives as many
+            if (finished >= 1 && (finished > bestLaps || (finished == bestLaps && candidate.away < best->away)))
+                {
+                    best = &candidate;
+                    bestLaps = finished;
+                }
+        }
+    if (best)
+        {
+            return best->line;
+        }
+    return StartFinishLine();
+}
+
+double LapEngine::lineWidthAt(const TelemetrySession &session, double time)
+{
+    const Channel *lat = session.channel(ChannelId::PositionLat);
+    const Channel *lon = session.channel(ChannelId::PositionLon);
+    bool ok = false;
+    const double la = lat ? lat->valueAt(time, &ok) : 0.0;
+    if (!ok || !lon)
+        {
+            return DefaultLineWidth;
+        }
+    const double lo = lon->valueAt(time);
+    // the farthest the other passes went by, with room for the GPS on each side
+    const double margin = 10.0;
+    double farthest = 0.0;
+    for (double pass : passes(session, la, lo, MaximumLineWidth / 2.0 - margin))
+        {
+            if (std::abs(pass - time) > DefaultMinimumLap)
+                {
+                    farthest = std::max(farthest, Geo::distanceMeters(la, lo, lat->valueAt(pass), lon->valueAt(pass)));
+                }
+        }
+    return std::clamp(2.0 * (farthest + margin), DefaultLineWidth, MaximumLineWidth);
+}
+
 QVector<double> LapEngine::passes(const TelemetrySession &session, double la, double lo, double within)
 {
     QVector<double> times;
@@ -445,7 +694,7 @@ QVector<QPointF> LapEngine::deltaByDistance(const TelemetrySession &session, con
 }
 
 TelemetrySessionPtr LapEngine::apply(const TelemetrySessionPtr &base, const StartFinishLine &line,
-                                     const QVector<StartFinishLine> &givenSectors)
+                                     const QVector<StartFinishLine> &givenSectors, int reference)
 {
     QVector<StartFinishLine> sectors = givenSectors;
     bool openCourse = false;
@@ -454,11 +703,15 @@ TelemetrySessionPtr LapEngine::apply(const TelemetrySessionPtr &base, const Star
             return base;
         }
     auto session = std::make_shared<TelemetrySession>(*base);
+    // chosen again below, from the laps as they are now
+    session->setReferenceLap({});
     double end = session->duration();
     QVector<TelemetrySession::Lap> laps = session->laps();
     if (line.isValid())
         {
             laps = detect(*session, line);
+            // the course left just before the line: the last lap ends where it came nearest, no lap after it
+            openCourse = closeLeftLaps(*session, line, laps, DefaultMinimumLap);
             // A ride from one place to another crosses its start line once. The last of the
             // other lines it comes to is then the finish, and the stretch between is the lap.
             if (laps.size() == 1 && laps.first().endTime <= laps.first().startTime && !sectors.isEmpty())
@@ -638,6 +891,54 @@ TelemetrySessionPtr LapEngine::apply(const TelemetrySessionPtr &base, const Star
                     if (delta->isEmpty())
                         {
                             session->removeChannel(ChannelId::LapDelta);
+                        }
+                }
+        }
+
+    // against the reference lap: the one chosen, or the fastest of the whole ride
+    int referenceIndex = reference >= 1 && reference <= finished ? reference - 1 : -1;
+    if (referenceIndex < 0)
+        {
+            for (int k = 0; k < finished; ++k)
+                {
+                    const double took = all.at(k).endTime - all.at(k).startTime;
+                    if (referenceIndex < 0 || took < all.at(referenceIndex).endTime - all.at(referenceIndex).startTime)
+                        {
+                            referenceIndex = k;
+                        }
+                }
+        }
+    if (referenceIndex >= 0)
+        {
+            const TelemetrySession::Lap &chosen = all.at(referenceIndex);
+            session->setReferenceLap(chosen);
+            if (Channel *took = add(ChannelId::ReferenceLapTime, "s", Channel::Step))
+                {
+                    took->append(0.0, chosen.endTime - chosen.startTime);
+                    took->append(std::max(end, 1.0), chosen.endTime - chosen.startTime);
+                }
+            const double d0 = distance ? distance->valueAt(chosen.startTime) : 0.0;
+            const double length = distance ? distance->valueAt(chosen.endTime) - d0 : 0.0;
+            Channel *against = length > 0.0 ? add(ChannelId::ReferenceDelta, "s", Channel::Linear) : nullptr;
+            if (against)
+                {
+                    const QVector<QPointF> referenceProfile = profile(*distance, chosen.startTime, chosen.endTime, length);
+                    QVector<TelemetrySession::Lap> timed = all;
+                    if (underWay)
+                        {
+                            timed.append({lastStart, end});
+                        }
+                    for (int k = 0; k < timed.size(); ++k)
+                        {
+                            const TelemetrySession::Lap &lap = timed.at(k);
+                            const double start = distance->valueAt(lap.startTime);
+                            // an unfinished lap is measured against the reference's length
+                            const double lapLength = k < finished ? distance->valueAt(lap.endTime) - start : length;
+                            for (double t = lap.startTime; t < lap.endTime && lapLength > 0.0; t += 0.5)
+                                {
+                                    const double fraction = (distance->valueAt(t) - start) / lapLength;
+                                    against->append(t, (t - lap.startTime) - timeAt(referenceProfile, fraction));
+                                }
                         }
                 }
         }

@@ -80,11 +80,20 @@ Save the work with **File > Save project** (Ctrl+S) to come back to it later.
 
 - **Open video** takes MP4, MOV, MKV, AVI, M4V, MTS and WebM.
 - **Join videos** (File menu) puts several videos into one file. Videos of one kind (the same
-  camera and settings) are copied without encoding, in seconds; camera parts (GX01xxxx,
-  GX02xxxx...) are put in order. When they cannot be copied, the dialog says why and offers to
+  camera and settings; a video exported here is of another kind than the camera's own) are
+  copied without encoding, in seconds; camera parts (GX01xxxx,
+  GX02xxxx...) are put in order. The built-in engine also copies an .mkv and an .mp4 of the same
+  video together; the ffmpeg program cannot (its times would come out wrong) and encodes them
+  instead. When they cannot be copied, the dialog says why and offers to
   encode them again into one shape and frame rate. Breaks between recordings are found from their
   times and kept, so the data stays in step after each break. GoPro data is kept in the joined
   file when every part has it.
+- **Without a video** (File menu): no camera video needed. The gauges are drawn over a plain
+  color, or over nothing (see-through, to lay over another video in an editor), at a size and
+  frame rate you choose: 1920 x 1080, upright 1080 x 1920 for phones, square, 4K or 720p. The
+  picture is as long as the data and plays on the data's own time, so there is nothing to
+  synchronize. A big map of the route makes a video of the ride by itself; music, cuts and
+  templates work as with a video. Opening a video later puts the background aside.
 - The preview decodes on the graphics card where it can; Settings > Preview turns that off or
   picks the decoder.
 - **Space** plays and pauses; the slider or the timeline moves through the video.
@@ -105,7 +114,8 @@ chest strap, a power meter - to the main data, lined up by their clocks or shift
 
 What the recording lacks is **worked out** from the rest and shown in italics in the channel
 lists: distance, speed, heading, grade, climb and descent, vertical speed, G-forces, pace,
-averages, gears (from the speed and the cadence with the bike set up in Settings > Bike) and an
+averages, altitude (height above where the recording began, as a drone shows it) and the distance
+from the start in a straight line, gears (from the speed and the cadence with the bike set up in Settings > Bike) and an
 **estimated power** (Settings > Power, with the weather and the surfaces when known). An estimate
 never replaces a recorded power.
 
@@ -113,7 +123,7 @@ never replaces a recorded power.
 
 The program reads the recording time from the video (its file name or its own creation time)
 and from the data, and puts them in step by itself; time zones that disagree by whole hours are
-corrected. The status next to **Data offset** says what was found.
+corrected. What was found is shown in the status bar and in the tooltip of **Data offset**.
 
 When it is off:
 
@@ -121,7 +131,17 @@ When it is off:
 - or, on the **Timeline**, hold **Ctrl** and drag the data against the video until a moment you
   recognize (a start, a stop, a corner) lines up.
 
-The data of a GoPro video is already on the video's clock: there is nothing to synchronize.
+The data of a GoPro video is already on the video's clock: there is nothing to synchronize. With
+data from another device (a bike computer, a watch), a GoPro video is put in step by the camera's
+own satellite clock, which it writes into the video while it has a fix: exact to a fraction of a
+second, whatever time zones the camera and the data were set to. A video recorded without a fix
+falls back to the time in its file name.
+
+A **time-lapse** video (the camera's TimeLapse, a phone's hyperlapse) shows many seconds of the
+ride in each of its own. Set **Time-lapse** under the video to the camera's speed-up (x10, x30;
+x1 for an ordinary video): the gauges then run that much faster with the picture, in the preview
+and the export. Set it before pressing **Auto**. To make an ordinary video shorter, use **Faster**
+in the export instead.
 
 ## 7. Gauges on the video
 
@@ -131,8 +151,20 @@ The data of a GoPro video is already on the video's clock: there is nothing to s
   **Esc** deselects it.
 - **Right-click** a gauge for its menu:
   - *Show*: the measurement it shows;
-  - *Street map*, *Map*, *Close-up* (300 m to 5 km around the rider), *The way ahead up*: for
-    gauges with a route;
+  - *Street map*, *Map*, *Close-up* (300 m to 5 km around the rider, *Custom...* for any
+    distance, or *Dynamic, by speed...*: close when slow, wider when fast, in proportion between
+    two speeds you set, following the speed of the last few seconds), *The way ahead up*,
+    *3D flyover*: for gauges with a route. The flyover shows the land in 3D around the rider,
+    the camera behind and above them looking ahead: the terrain's heights (hills a bit higher than
+    they are, so that they show), the gauge's map laid over them, shaded by a low sun and fading
+    into the sky far away; the route ridden so far in the gauge's color, the rest faint. The
+    close-up sets how far the land reaches (two and a half times it each way; a kilometer
+    without one); *3D flyover camera...* sets the camera's tilt (60° from looking straight down:
+    more looks further ahead), its height above the rider (100 m) and how many times higher the
+    hills are drawn (x1.5), or puts back the gauge's own (the gauge editor has them too). Made big
+    over a background (*Without a video*) it is a video of the ride by itself. It is drawn
+    without the graphics card, the same in the preview and the export: a full HD flyover takes
+    a few hundredths of a second a frame;
   - *Units*: as in the settings, metric or imperial, for this gauge alone;
   - *Keep the gauge's shape*: off, the handles on the right and bottom edges change only the
     width or the height - an elevation profile or a graph can then run across the picture;
@@ -160,18 +192,34 @@ laid out for the video's shape.
   on as one file.
 - Gauges and templates that come with the program carry a padlock: they can be used and copied,
   not changed.
+- Templates come for cycling, running (each with a man or a woman figure where the gauges show
+  one), track days and cars, motorcycles, drones, light aircraft, skydiving, boats and dashcams.
+  Gauges that need a car's logger (engine speed, throttle, steering) rest at zero without one;
+  heart rate zones are counted from a maximum of 190 bpm.
 
 ## 9. Laps, sectors and surfaces
 
 The **Laps** panel shows the route on a street map (wheel or + and − to zoom, drag to move).
 
 - **Place start/finish**, then click on the route where laps begin: the line is put across the
-  route there and laps are timed between crossings. Without a line the laps the device recorded
-  are used.
+  route there, as wide as the passes there need (a lap ridden a little apart is still crossed),
+  and laps are timed between crossings. Without a line the laps the device recorded are used.
+- **Find laps**, with a line placed, looks around it (as far as you say, 100 m at first) for the
+  place giving the most whole laps and moves the line there; a line already giving as many stays.
+  A loop ridden once between a road there and back is a lap. A last lap that turns off the loop
+  just before the line ends where it passed nearest to it; a road ridden out and back again, or a
+  ride ending where it began, is no lap.
+- Select a lap in the table to see it on the map; the lap of the moment shown is marked in the
+  table.
 - **Add sector**, then click where a sector ends: each line splits the lap once more. The lap
   table then shows sector times, the fastest of each in purple.
 - The **lap table**: the best lap in bold; double-click a lap to go to its start; select several
   to compare them (section 12).
+- The **reference lap** (marked in the table) is the one every lap is measured against: the
+  fastest of the ride, or the one you right-click and choose (**Use lap N as the reference**). Its
+  channels are the **delta to the reference lap** (+ seconds behind it, - ahead, at the same point
+  of the lap) and the reference lap's time. On the video, right-click a route map: **Ghost of the
+  reference lap** shows its rider too, faint, as far into their lap as you are into yours.
 - **Surfaces** tab, **Mark surface**: click where a stretch begins and where it ends, and choose
   smooth, typical or rough asphalt, gravel or dirt. Used by the power estimate.
 
@@ -193,11 +241,29 @@ The **Timeline** shows the video and the data where the offset puts them, a chos
 ## 11. Data viewer and corrections
 
 The **Data** panel charts the ticked channels on the data's own time. Hover to read values,
-click to go there.
+click to go there; the **Table** selects the sample clicked.
 
-- A GPS jump or a spike: pick it with **Shift+drag** on the chart, or select samples in the
-  **Table**, and press **Take out**. Latitude and longitude go together; speed, distance, grade and
+- Going to a moment of the data the video does not show (a lap before it starts) leaves the
+  video where it is: the picture shows the gauges at that moment over no video, until you play
+  or go to a moment it shows. The table follows the moment shown while nothing is picked there.
+- A GPS jump or a spike: pick it by **dragging** over the channel on the chart (the video and the
+  cursor follow the end you drag; the table selects the same samples), or select samples in the
+  **Table**, and press **Take out**.
+- **Right-click** what is picked: **Take out**, **Cut video**, or **Mark as surface** (smooth or rough
+  asphalt, gravel, dirt...) for the power estimate. Latitude and longitude go together; speed, distance, grade and
   laps follow. **Put back** returns them. Corrections are kept in the project and can be undone.
+- **GPS problems** finds where the positions go wrong: **gaps** (no position for a while as you
+  went on, as in a tunnel), **jumps** (positions far off the way and back) and **frozen** stretches
+  (the position standing still while the speed sensor says you move). Select one to go there and
+  see it on the map; **Fix** or **Fix all** takes the wrong positions out, so the track goes
+  straight across (undo or **Put back** returns them). A gap needs no fix: it is read straight
+  across already. Stops, and pauses of the recording, are not problems.
+- A stretch you do not want in the video: pick it the same way and press **Cut video**. It becomes
+  a cut on the Timeline (see 10); the data itself stays whole, as the video file still holds that part.
+- **File > Save data as...** saves the data with its corrections: **GPX** (the track with heights and
+  times, heart rate, cadence, power, temperature and speed) for sport sites and other programs, or
+  **CSV** with every channel and every sample, which this program opens again as it was. Video cuts
+  do not change the saved data; laps are not saved.
 - One **smoothing** setting (none, 2, 5 or 15 s) applies to the Data, Timeline and Compare laps
   charts; it changes the drawing only, not the data.
 
@@ -259,6 +325,12 @@ preview and mixed into the export.
 - **Sound**: copied, converted (AAC, Opus, Vorbis) or left out; mixed with the music when there
   is any.
 - **Range**: only a part of the video.
+- **Laps** (when the data has laps): **One video per lap** exports each lap to its own file, named
+  `<name>_lap01.mp4` and so on; leave the field empty for all laps, or give some, as `3` or
+  `1, 4-6`. They are exported one after another; Stop ends the one under way and the rest.
+- **Faster**: the output plays this many times faster (x2, x4...), so a long, slow recording such as
+  a run becomes a short video; the length it will have is shown next to it. The gauges keep showing
+  the real values of each moment kept. The camera's sound is left out then; music plays as usual.
 
 Stopping an export keeps a playable video of what was done so far; a failed export leaves no
 file.
@@ -277,6 +349,8 @@ In the library, **New gauge...** starts an empty gauge and **Edit...** opens the
 - **Movements** make a part follow a value: turn, fill, slide, a ball moved by two values
   (g-forces, with a fading trail), a picture strip. A part can have several, applied in order.
 - Fills can fade to another color along a line; texts can sit in a box and wrap.
+- A graph runs over the time, or **along the distance** (stops take no room, and a moving window is
+  in meters). On the video, right-click a gauge with a graph: **Graph along the distance**.
 - Pick several parts with Ctrl or Shift to move them together and line them up.
 - Undo and redo work in the editor too.
 
@@ -325,6 +399,7 @@ trackrideviz --render ride.rtvproj                       # as the project was sa
 trackrideviz --render ride.rtvproj -o ride.mp4 --profile youtube --hardware
 trackrideviz --render --video GX010042.MP4 --data ride.fit --template "Track day"
 trackrideviz --render ride.rtvproj --gauges-only -o gauges.mov
+trackrideviz --render --data ride.fit --background 1920x1080@30,#202830 --template Ride
 trackrideviz --list-encoders                             # what this computer can encode with
 trackrideviz --list-profiles
 trackrideviz --list-templates
@@ -332,7 +407,13 @@ trackrideviz --help                                      # every option
 ```
 
 - A project is exported as it was saved. Without one, the video and the data are put in step by
-  their clocks, or by `--offset`.
+  their clocks, or by `--offset`. `--timelapse 10` is for a time-lapse video (ten seconds of the data
+  in each second of it); `--faster 4` makes the output play four times faster; `--laps all` (or
+  `--laps 2,4-6`) makes one video per lap, named `<output>_lap02.mp4` and so on.
+- `--background` in place of a video: the gauges over a color, as long as the data. A size, then
+  `@` a frame rate (30 if not given) and `,` a color (`#rrggbb`, black if not given, or
+  `transparent` for the gauges alone, written as with `--gauges-only`). The file is named after
+  the data.
 - `--engine builtin` or `--engine ffmpeg` picks the engine (otherwise as in the settings).
 - The profile and the kind of encoder are those the export dialog used last unless `--profile`,
   `--encoder`, `--hardware` or `--software` say otherwise; `--bitrate`, `--quality`, `--speed`,
@@ -360,6 +441,9 @@ version** stops it showing. **Help > Check for updates** looks at once.
   the program is closed.
 - **Packages** (.deb from the PPA, Copr) update with the system; the **zip** and **macOS** only
   link to the release page.
+- **Android**: a dot on the **⋮** button tells of a newer version; **Get version** there downloads
+  its APK in the browser, and opening the download installs it over the old one, projects and
+  settings kept (Android asks once to allow installing from the browser).
 
 ## 21. When something goes wrong: logs and diagnostics
 

@@ -30,6 +30,13 @@ QStringList audioEncoding(const ExportSettings &settings)
         }
     return {"-c:a", "aac", "-b:a", bitrate};
 }
+
+// With no video: a picture of the background's color, of the plan's size and rate.
+QString background(const ExportSettings &settings, const ExportPlan &plan)
+{
+    return QString("color=c=0x%1:s=%2x%3:r=%4/%5").arg(settings.background.name().mid(1))
+           .arg(plan.outputSize.width()).arg(plan.outputSize.height()).arg(plan.fpsNum).arg(plan.fpsDen);
+}
 }
 
 QSize ExportPlan::outputSizeFor(const QSize &source, int wantedHeight)
@@ -60,6 +67,8 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
         }
     plan.fpsNum = info.fpsNum;
     plan.fpsDen = info.fpsDen;
+    plan.speedUp = settings.isSpedUp() ? settings.speedUp : 1.0;
+    const bool spedUp = plan.speedUp > 1.0;
     plan.startTime = std::clamp(settings.start, 0.0, std::max(0.0, info.duration));
     const double available = std::max(0.0, info.duration - plan.startTime);
     const double length = settings.duration > 0.0 ? std::min(settings.duration, available) : available;
@@ -70,30 +79,37 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
             plan.kept = kept;
         }
     const bool cut = !plan.kept.isEmpty();
-    const double outputLength = cut ? CutList::keptLength(plan.kept) : length;
+    // what is kept of the video, then how long that plays
+    const double keptLength = cut ? CutList::keptLength(plan.kept) : length;
+    const double outputLength = keptLength / plan.speedUp;
     const bool piped = !plan.regions.isEmpty();
     // The output is as long as the shorter of the video and the pictures.
     // The exact count is used when the container gives it; otherwise the
     // estimate is rounded down, because one picture too many would be written
     // into a pipe ffmpeg has already left.
-    const bool wholeVideo = plan.startTime <= 0.0 && settings.duration <= 0.0 && !cut;
+    const bool wholeVideo = plan.startTime <= 0.0 && settings.duration <= 0.0 && !cut && !spedUp;
     const qint64 estimated = std::max<qint64>(1, qint64(std::floor(outputLength * info.fps() + 1e-6)));
     plan.frameCount = !piped ? 0 : wholeVideo && info.frameCount > 0 ? info.frameCount : estimated;
     plan.outputPath = settings.outputPath;
     // the gauges alone: no camera picture and no sound, the gauges on nothing
     const bool gaugesOnly = settings.picture == ExportSettings::GaugesOnly;
     plan.transparent = gaugesOnly;
-    // the video's own sound, unless turned all the way down, and the music
-    const bool videoSound = !gaugesOnly && info.hasAudio && soundtrack.videoGain() > 0.0;
+    // the video's own sound, unless turned all the way down or sped up, and the music
+    const bool videoSound = !gaugesOnly && !spedUp && info.hasAudio && soundtrack.videoGain() > 0.0;
     const bool music = !gaugesOnly && soundtrack.hasMusic() && settings.audio != ExportSettings::NoAudio;
     plan.hasAudio = settings.audio != ExportSettings::NoAudio && (videoSound || music);
     // made anew from the sound and the music, at their volumes
     const bool mixed = plan.hasAudio && soundtrack.changesSound();
 
     const VideoEncoder encoder = VideoEncoders::byId(settings.encoder);
+    // no video: the gauges over a plain color (VideoBackground), as long as asked for
+    const bool noVideo = videoPath.isEmpty();
     if (!gaugesOnly)
         {
             plan.globalOptions << VideoEncoders::globalArguments(encoder);
+        }
+    if (!gaugesOnly && !noVideo)
+        {
             // input 0: the video, cut on the input side so nothing outside the range is decoded
             Input video{{}, videoPath};
             if (plan.startTime > 0.0)
@@ -117,8 +133,8 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
                                  "-video_size", QString("%1x%2").arg(plan.stackSize.width()).arg(plan.stackSize.height()),
                                  "-framerate", QString("%1/%2").arg(plan.fpsNum).arg(plan.fpsDen)}, Pipe});
         }
-    // inputs 2, 3, ... (1, 2, ... without gauges): the music
-    const int firstMusicInput = piped ? 2 : 1;
+    // then the music: inputs 2, 3, ... (one fewer without gauges, one fewer without a video)
+    const int firstMusicInput = (noVideo ? 0 : 1) + (piped ? 1 : 0);
     if (music)
         {
             for (const MusicTrack &track : soundtrack.tracks)
@@ -143,6 +159,13 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
             // what is left closes up: timestamps counted again from the kept frames
             chain << QString("select=%1").arg(keptExpression) << "setpts=N/FRAME_RATE/TB";
         }
+    if (spedUp)
+        {
+            // played faster, then at the video's own rate again: the frames in between are left out
+            const QString factor = QString::number(plan.speedUp, 'g', 9);
+            chain << (cut ? QString("setpts=PTS/%1").arg(factor) : QString("setpts=(PTS-STARTPTS)/%1").arg(factor))
+                  << QString("fps=%1/%2").arg(plan.fpsNum).arg(plan.fpsDen);
+        }
     if (plan.outputSize != info.size)
         {
             chain << QString("scale=%1:%2").arg(plan.outputSize.width()).arg(plan.outputSize.height());
@@ -154,11 +177,12 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
             // Over nothing, overlay keeps the colors right only from straight alpha, which
             // the job then sends: premultiplied, it darkens every edge that is see-through.
             const QString alpha = gaugesOnly ? "straight:format=auto" : "premultiplied";
+            const bool overNothing = gaugesOnly || noVideo;
             auto overlayAt = [&alpha](const QRect &region)
             {
                 return QString("overlay=%1:%2:alpha=%3:eof_action=endall").arg(region.x()).arg(region.y()).arg(alpha);
             };
-            const QString gauges = gaugesOnly ? "[0:v]" : "[1:v]";
+            const QString gauges = overNothing ? "[0:v]" : "[1:v]";
             const QString finish = gaugesOnly ? QString() : "," + VideoEncoders::outputFilter(encoder);
             QStringList parts;
             QString video = "[0:v]";
@@ -166,6 +190,11 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
                 {
                     parts << QString("color=c=black@0:s=%1x%2:r=%3/%4,format=rgba[base]")
                           .arg(plan.outputSize.width()).arg(plan.outputSize.height()).arg(plan.fpsNum).arg(plan.fpsDen);
+                    video = "[base]";
+                }
+            else if (noVideo)
+                {
+                    parts << background(settings, plan) + "[base]";
                     video = "[base]";
                 }
             else if (!chain.isEmpty())
@@ -200,6 +229,19 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
                         }
                 }
             graph = parts.join(';');
+        }
+    else if (gaugesOnly)
+        {
+            // only the gauges, and none to draw: see-through, as long as asked for
+            graph = QString("color=c=black@0:s=%1x%2:r=%3/%4:d=%5,format=rgba[v]")
+                    .arg(plan.outputSize.width()).arg(plan.outputSize.height()).arg(plan.fpsNum).arg(plan.fpsDen)
+                    .arg(outputLength, 0, 'f', 3);
+        }
+    else if (noVideo)
+        {
+            // nothing to draw: the color alone, as long as asked for
+            graph = QString("%1:d=%2,%3[v]").arg(background(settings, plan)).arg(outputLength, 0, 'f', 3)
+                    .arg(VideoEncoders::outputFilter(encoder));
         }
     else
         {
@@ -248,8 +290,11 @@ ExportPlan ExportPlan::make(const QString &videoPath, const MediaInfo &info,
         {
             // what the music needs at the start of the export: when it is still to come, how
             // long to wait; when it has begun before, how much of it is gone
+            // music still to come starts at the moment of the video it is put at, which sped up comes
+            // sooner; it plays as it is, sped up or not
+            const double toCome = -soundtrack.musicTime(plan.startTime, cuts);
             const QString musicGraph = music ? SoundtrackMix::music(soundtrack, firstMusicInput,
-                                       -soundtrack.musicTime(plan.startTime, cuts), outputLength, "[mus]") : QString();
+                                       toCome > 0.0 ? toCome / plan.speedUp : toCome, outputLength, "[mus]") : QString();
             if (videoSound)
                 {
                     graph += QString(";%1volume=%2,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo%3")

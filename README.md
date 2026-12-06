@@ -7,7 +7,7 @@
 Telemetry overlays for action camera video: speed, lap times, G-force, track map, heart rate,
 power, OBD data and more, drawn as gauges on top of your footage and exported as a new video.
 
-A cross-platform (Linux, Windows, macOS) Qt application meant to replace older telemetry overlay
+A cross-platform (Linux, Windows, macOS, Android) Qt application meant to replace older telemetry overlay
 editors that are no longer maintained and hardly run on current systems.
 
 <p align="center">
@@ -24,16 +24,27 @@ no longer supported: old .NET applications that crash often or are painfully slo
 they simply do not work. So I decided to make such a program myself, with what AI makes possible
 today.
 
-> **Status: early development.** A video can be opened with a FIT, GPX or TCX file (or the data a GoPro wrote into the video itself), synchronized
-> automatically, dressed with gauges that are placed and sized with the mouse, and exported as a
-> new video. Gauges and templates made elsewhere (`.veg`, `.vet`, XML gauges and templates) can be imported,
-> including graphs, track maps, dials and tapes; a first set of own gauges and templates ships with it. Channels a
-> recording lacks (grade, G-force, heading...) are worked out from GPS; laps and sectors are timed from lines placed
-> on the route, and a timeline shows the laps over the whole recording. Videos can be joined, parts cut out
-> (stops found from the data), the data viewed and corrected. Our own gauges are drawn in SVG and can be
-> passed on as `.rtvgauge` / `.rtvtemplate` files. Routes can be drawn on a street map (OpenStreetMap and
-> others), whole or close up around the rider, and a missing or poor elevation taken from a terrain
-> model. See the [roadmap](docs/planning/04-roadmap.md).
+## What it does
+
+A video is opened with a FIT, GPX or TCX file (or the data a GoPro wrote into the video itself),
+synchronized automatically, dressed with gauges that are placed and sized with the mouse or a
+finger, and exported as a new video, or as the gauges alone to lay over it in an editor.
+
+- Gauges and templates made elsewhere (`.veg`, `.vet`, XML gauges and templates) can be imported,
+  including graphs, track maps, dials and tapes; a set of own gauges and templates ships with it.
+  Our own gauges are drawn in SVG and can be passed on as `.rtvgauge` / `.rtvtemplate` files.
+- Channels a recording lacks (grade, G-force, heading, power...) are worked out from GPS.
+- Laps and sectors are timed from lines placed on the route; a timeline shows the laps over the
+  whole recording, and laps can be compared.
+- Routes are drawn on a street map (OpenStreetMap and others), whole, close up around the rider or
+  in 3D over the terrain, seen from behind and above; a missing or poor elevation is taken from a
+  terrain model.
+- Videos can be joined, parts cut out (stops found from the data), the data viewed and corrected,
+  and music laid under the video.
+- Besides the full window there is a simplified interface made for fingers, which is also the
+  Android app; there it exports with the phone's own encoders.
+
+See the [roadmap](docs/planning/04-roadmap.md).
 
 ## Support Ukraine
 
@@ -111,13 +122,16 @@ trackrideviz --render ride.rtvproj                       # as the project was sa
 trackrideviz --render ride.rtvproj -o ride.mp4 --profile youtube --hardware
 trackrideviz --render --video GX010042.MP4 --data ride.fit --template "Track day"
 trackrideviz --render ride.rtvproj --gauges-only -o gauges.mov
+trackrideviz --render --data ride.fit --background 1920x1080@30,#202830   # no camera video
 trackrideviz --list-encoders                             # what this computer can encode with
 trackrideviz --render ride.rtvproj --engine ffmpeg         # with the ffmpeg program, not the built-in engine
 trackrideviz --help                                      # everything else
 ```
 
 A project is exported as it was saved. Without one, the video and the data are put in step by
-their clocks, as when they are opened in the window, or by `--offset`. The export profile and
+their clocks, as when they are opened in the window, or by `--offset`; `--timelapse` sets a
+time-lapse video's speed-up, `--faster` makes the output play faster and `--laps` makes one video
+per lap. The export profile and
 the kind of encoder (graphics card or processor) are those the export dialog used last unless
 `--profile`, `--encoder`, `--hardware` or `--software` say otherwise. Ctrl+C stops and keeps a
 playable file. Exit codes: 0 done, 1 failed, 2 wrong arguments, 130 stopped.
@@ -140,15 +154,37 @@ make -j$(nproc)
 ./trackrideviz 20250715_074932A.mp4 ride.fit    # or name the files directly
 ```
 
-**Windows build under Wine:** export has software encoders only. Qt finds no sound device unless
-each output device has a container ID, which Wine does not store; add one per device:
+**Windows build under Wine** (for trying the Windows build on Linux; Windows itself needs none of
+this). Export has software encoders only there.
 
-```bash
-for k in $(grep -o 'MMDevices\\\\Audio\\\\Render\\\\{[^}]*}\\\\Properties' ~/.wine/system.reg | sed 's/\\\\\\\\/\\\\/g' | sort -u); do
-  wine reg add "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\$k" /v "{8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C},2" \
-    /t REG_SZ /d "$(echo "$k" | grep -o '{[^}]*}')" /f
-done
-```
+1. Color profiles. Qt 6.12 reads each screen's color profile with `WcsCreateIccProfile`, which
+   Wine does not have: the program stops at start with "unimplemented function
+   mscms.dll.WcsCreateIccProfile". Windows' own `mscms.dll` has it. Take the 64-bit one out of
+   the Windows 7 SP1 update (winetricks keeps it in its cache once a verb has needed it; else
+   download it from Microsoft, about 900 MB), put it beside `trackrideviz.exe`, and run the
+   program with it:
+
+   ```bash
+   SP1=~/.cache/winetricks/win7sp1/windows6.1-KB976932-X64.exe
+   [ -f "$SP1" ] || { mkdir -p "$(dirname "$SP1")" && wget -O "$SP1" http://download.windowsupdate.com/msdownload/update/software/svpk/2011/02/windows6.1-kb976932-x64_74865ef2562006e51d7f9333b4a8d45b7a749dab.exe; }
+   echo "f4d1d418d91b1619688a482680ee032ffd2b65e420c6d2eaecf8aa3762aa64c8  $SP1" | sha256sum -c -
+   cabextract -q -d /tmp/mscms -F "amd64_microsoft-windows-icm-base_31bf3856ad364e35_6.1.7601.17514_none_80edefc3a002c386/mscms.dll" "$SP1"
+   cp /tmp/mscms/amd64_*/mscms.dll path/to/trackrideviz_WIN64/
+   cd path/to/trackrideviz_WIN64 && WINEDLLOVERRIDES="mscms=n,b" wine trackrideviz.exe
+   ```
+
+   Without it: move `sRGB Color Space Profile.icm` out of
+   `~/.wine/drive_c/windows/system32/spool/drivers/color/`; Qt then reads no profile and takes
+   sRGB, the same to the eye.
+2. Sound. Qt finds no sound device unless each output device has a container ID, which Wine
+   does not store; add one per device:
+
+   ```bash
+   for k in $(grep -o 'MMDevices\\\\Audio\\\\Render\\\\{[^}]*}\\\\Properties' ~/.wine/system.reg | sed 's/\\\\\\\\/\\\\/g' | sort -u); do
+     wine reg add "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\$k" /v "{8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C},2" \
+       /t REG_SZ /d "$(echo "$k" | grep -o '{[^}]*}')" /f
+   done
+   ```
 
 Tests:
 
@@ -284,11 +320,12 @@ part of your work, edit the description too.
 [GPL-3.0](LICENSE)
 
 Gauges use the Barlow Semi Condensed font by Jeremy Tribby, under the SIL Open Font License
-([text](src/core/gauge/fonts/OFL-BarlowSemiCondensed.txt)). Imported gauges are drawn with Roboto and
+([text](src/core/gauge/fonts/OFL-BarlowSemiCondensed.txt)), and for columns of numbers and liquid
+crystal displays Fira Mono by Mozilla ([text](src/core/gauge/fonts/OFL-FiraMono.txt)) and DSEG7 Classic
+by keshikan ([text](src/core/gauge/fonts/OFL-DSEG.txt)). Imported gauges are drawn with Roboto and
 Roboto Condensed ([text](src/core/gauge/fonts/OFL-Roboto.txt)), Orbitron by Matt McInerney
-([text](src/core/gauge/fonts/OFL-Orbitron.txt)) and DSEG7 Classic by keshikan
-([text](src/core/gauge/fonts/OFL-DSEG.txt)) where the computer lacks the fonts they name, all under the
-same license.
+([text](src/core/gauge/fonts/OFL-Orbitron.txt)), DSEG7 Classic and Fira Mono where the computer lacks
+the fonts they name, all under the same license.
 
 The icons that stand in where the desktop has none are from the Tango Desktop Project, in the
 public domain ([text](images/icons/COPYING.Tango)).

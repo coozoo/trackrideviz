@@ -46,6 +46,8 @@ signals:
     // The user clicked here on the map to place the line.
     void lineRequested(double lat, double lon);
     void removeLineRequested();
+    // a line where the route gives the most laps
+    void findLineRequested();
     void sectorRequested(double lat, double lon);
     void removeSectorsRequested();
     // The user clicked where a stretch begins and where it ends, and chose what it is ridden on.
@@ -58,6 +60,8 @@ signals:
     void seekRequested(double time);
     // the laps selected in the table, as indexes into the session's laps
     void lapsSelected(const QVector<int> &laps);
+    // the lap others are measured against: its number from 1; 0 = the fastest
+    void referenceChosen(int lap);
 
 private:
     void placeToggled(QPushButton *button, bool checked);
@@ -70,6 +74,8 @@ private:
     QComboBox *m_mapCombo{nullptr};
     QPushButton *m_placeButton{nullptr};
     QPushButton *m_removeButton{nullptr};
+    QPushButton *m_findButton{nullptr};
+    int m_currentLap{-1};   // marked in the table: the lap of the moment shown
     QPushButton *m_sectorButton{nullptr};
     QPushButton *m_clearSectorsButton{nullptr};
     QPushButton *m_surfaceButton{nullptr};

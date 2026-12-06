@@ -40,8 +40,18 @@ struct OverlayItem
     // Its route close up, the map moving under the rider: meters across;
     // 0 = the whole route, negative = as the gauge was drawn.
     double closeUp{-1.0};
+    // ... widening with the speed: `closeUp` meters across when slow, more when fast (with closeUp above 0).
+    GaugeComponent::SpeedZoom speedZoom;
     // The close-up turned so that the way ahead points up: 1, north up: 0, as the gauge was drawn: -1.
     int headingUp{-1};
+    // The route's land in 3D, seen from behind the rider (Flyover): 1, flat: 0, as the gauge was drawn: -1.
+    int flyover{-1};
+    // ... its camera; not set (tilt 0): as the gauge was drawn
+    GaugeComponent::FlyoverCamera flyoverCamera{0.0, 0.0, 0.0};
+    // Its graphs along the distance ridden: 1, over the time: 0, as the gauge was drawn: -1.
+    int byDistance{-1};
+    // Its route with the reference lap's rider too (GaugeComponent::ghost): 1, without: 0, as drawn: -1.
+    int ghost{-1};
     // The units this gauge shows its values in: those of the settings, or its own.
     enum UnitSystem { AsSettings, MetricUnits, ImperialUnits };
     UnitSystem units{AsSettings};
@@ -64,7 +74,7 @@ struct OverlayItem
         return own;
     }
 
-    // `channels`, `scaleMax`, `aspect` and the item's own look in a project's or a template's entry of the item (nothing when unchanged).
+    // `channels`, `scaleMax`, `aspect`, `byDistance`, `ghost` and the item's own look in a project's or a template's entry of the item (nothing when unchanged).
     void writeChoices(QJsonObject &object) const;
     void readChoices(const QJsonObject &object);
 
@@ -73,7 +83,8 @@ struct OverlayItem
         return gaugeId == other.gaugeId && channel == other.channel
                && x == other.x && y == other.y && height == other.height && map == other.map && aspect == other.aspect && ownTheme == other.ownTheme
                && (!ownTheme || theme == other.theme) && textScale == other.textScale && opacity == other.opacity && streets == other.streets
-               && closeUp == other.closeUp && headingUp == other.headingUp && units == other.units
+               && closeUp == other.closeUp && speedZoom == other.speedZoom && headingUp == other.headingUp
+               && flyover == other.flyover && flyoverCamera == other.flyoverCamera && byDistance == other.byDistance && ghost == other.ghost && units == other.units
                && channels == other.channels && scaleMax == other.scaleMax;
     }
     bool operator!=(const OverlayItem &other) const { return !(*this == other); }
@@ -83,8 +94,9 @@ struct OverlayItem
 //
 // Built once on the GUI thread (gauges are looked up in the library, bound
 // to their channels, colored for the theme), then only read: the preview
-// and an export worker can share one instance. One render() for every
-// consumer - what is seen while editing is what gets exported.
+// and an export worker can share one instance (an export takes
+// withOwnFlyovers()). One render() for every consumer - what is seen while
+// editing is what gets exported.
 class Overlay
 {
 public:
@@ -106,6 +118,13 @@ public:
     // Meters its route shows around the rider; 0 = the whole route.
     double closeUp(int index) const { return m_placed.at(index).closeUp; }
     bool headingUp(int index) const { return m_placed.at(index).headingUp; }
+    bool flyover(int index) const { return m_placed.at(index).flyover; }
+    // The camera the flyover has: the item's, else the gauge's.
+    GaugeComponent::FlyoverCamera flyoverCamera(int index) const { return m_placed.at(index).flyoverCamera; }
+    // True when the item's gauge draws a graph; whether that goes along the distance.
+    bool hasGraph(int index) const { return m_placed.at(index).graph; }
+    bool byDistance(int index) const { return m_placed.at(index).byDistance; }
+    bool ghost(int index) const { return m_placed.at(index).ghost; }
 
     // What a new project starts with: the dial in the lower left corner, showing speed.
     static QVector<OverlayItem> defaultItems();
@@ -121,6 +140,9 @@ public:
     // bound again), so it can follow the mouse while a gauge is dragged; a
     // new shape is drawn stretched until the overlay is built again.
     Overlay withGeometry(int index, double x, double y, double height, double aspect) const;
+    // The same overlay whose flyovers keep their land apart from this one's: an export's, drawn
+    // elsewhere along the route than the preview.
+    Overlay withOwnFlyovers() const;
 
     // Smallest pixel rectangle that holds every gauge on a frame of this
     // size, clipped to the frame, with even position and size (video chroma
@@ -147,6 +169,11 @@ private:
         bool streets{false};
         double closeUp{0.0};
         bool headingUp{false};
+        bool flyover{false};
+        GaugeComponent::FlyoverCamera flyoverCamera;
+        bool graph{false};
+        bool byDistance{false};
+        bool ghost{false};
     };
     QVector<Placed> m_placed;
 };

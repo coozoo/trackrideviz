@@ -135,9 +135,11 @@ private slots:
         t.items = {item(TemplateItem::Start, 20, TemplateItem::Start, 10, 270),
                    item(TemplateItem::End, -400, TemplateItem::End, -400, 400)};
         t.items[1].closeUp = 600.0;
+        t.items[1].speedZoom = {2000.0, 3.0, 12.0};
         t.items[1].units = OverlayItem::ImperialUnits;
         t.items[1].channels.insert(ChannelId::Heading, ChannelId::WindDirection);
         t.items[1].scaleMax = 60.0;
+        t.items[1].byDistance = 0;
         t.items[0].aspect = 2.0;
         const QVector<OverlayItem> placed = t.overlayItems(16.0 / 9.0);
         const Overlay overlay(placed, nullptr, Units(), t.theme);
@@ -150,9 +152,12 @@ private slots:
         QCOMPARE(made.items[1].edgeY, TemplateItem::End);
         QVERIFY(qAbs(made.items[1].offsetX + 400.0) < 1e-6);
         QCOMPARE(made.items[1].closeUp, 600.0);
+        QVERIFY(made.items[1].speedZoom == t.items[1].speedZoom);
         QCOMPARE(made.items[1].units, OverlayItem::ImperialUnits);
         QCOMPARE(made.items[1].channels.value(ChannelId::Heading), QString(ChannelId::WindDirection));
         QCOMPARE(made.items[1].scaleMax, 60.0);
+        QCOMPARE(made.items[1].byDistance, 0);
+        QCOMPARE(made.items[0].byDistance, -1);
         QCOMPARE(made.items[0].aspect, 2.0);
         QCOMPARE(made.items[1].aspect, 0.0);
         QCOMPARE(placed[1].unitsFor(Units()).speed, Units::MilesPerHour);
@@ -189,6 +194,8 @@ private slots:
         t.items[0].channels.insert(ChannelId::Cadence, ChannelId::Power);
         t.items[0].scaleMax = 180.0;
         t.items[0].aspect = 4.25;
+        t.items[0].byDistance = 1;
+        t.items[0].ghost = 0;
         GaugeTemplate loaded;
         QString error;
         QVERIFY2(TemplateFile::fromJson(TemplateFile::toJson(t), &loaded, &error), qPrintable(error));

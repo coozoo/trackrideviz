@@ -1,0 +1,218 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Corner dial",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "speed"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/band.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "radialClip",
+                    "minAngle": -85,
+                    "maxAngle": -5,
+                    "pivot": [
+                        380,
+                        380
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                115.0,
+                356.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                127.5,
+                296.3
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                153.6,
+                240.4
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                191.9,
+                191.9
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                240.4,
+                153.6
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                296.3,
+                127.5
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                356.8,
+                115.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                300,
+                270
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 84,
+                "bold": true,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                308,
+                284
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "italic": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                360,
+                340
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 30,
+                "bold": true
+            },
+            "color": "accent",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "elevation"
+        }
+    ]
+}

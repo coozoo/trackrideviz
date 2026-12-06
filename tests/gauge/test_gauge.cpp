@@ -7,6 +7,8 @@
 #include "gauge/metricrange.h"
 #include "gauge/veggaugeimporter.h"
 #include "gauge/xmlgaugeimporter.h"
+#include "laps/lapengine.h"
+#include "maps/flyover.h"
 #include "maps/tilestore.h"
 #include "settings/bundleddata.h"
 #include "telemetry/channelids.h"
@@ -18,6 +20,7 @@
 #include <QJsonObject>
 #include <QPainter>
 #include <QTemporaryDir>
+#include <QThreadPool>
 #include <QtTest>
 
 // A moment in UTC, built the same way on every Qt version.
@@ -712,6 +715,40 @@ private slots:
         QCOMPARE(BoundGauge::degreesText(10.0 - 0.1 / 3600.0, 0), QString("10° 0' 0\""));
     }
 
+    void clockHandsTurnWithTheTimeOfDay()
+    {
+        // a minute hand: once round an hour, pointing up at rest
+        GaugeComponent hand;
+        hand.type = GaugeComponent::Image;
+        QImage bar(4, 40, QImage::Format_ARGB32_Premultiplied);
+        bar.fill(Qt::blue);
+        hand.image = bar;
+        hand.frame = QRectF(48, 10, 4, 40);
+        GaugeManipulation turn;
+        turn.type = GaugeManipulation::Rotate;
+        turn.pivot = QPointF(50, 50);
+        turn.maxAngle = 360;
+        turn.hasValueRange = true;
+        turn.maxValue = 3600;
+        turn.wrapValue = true;
+        hand.manipulations.append(turn);
+        Gauge clock;
+        clock.size = QSizeF(100, 100);
+        clock.components.append(hand);
+        const TelemetrySessionPtr session = makeSession();
+        // at a quarter past eight, where the recording was made, the hand points to 3 o'clock
+        std::const_pointer_cast<TelemetrySession>(session)->setStartUtc(QDateTime(QDate(2026, 6, 14), QTime(6, 15), Qt::UTC));
+        std::const_pointer_cast<TelemetrySession>(session)->setUtcOffsetSeconds(2 * 3600);
+        const QImage quarterPast = draw(clock, 0.0, ChannelId::TimeOfDay, session);
+        QVERIFY(painted(quarterPast, 80, 50));
+        QVERIFY(!painted(quarterPast, 50, 20));
+        // ten minutes later, at twenty-five past: down and to the right
+        const QImage later = draw(clock, 600.0, ChannelId::TimeOfDay, session);
+        QVERIFY(painted(later, 65, 76));
+        // without a clock it rests at 12
+        QVERIFY(painted(draw(clock, 0.0, ChannelId::TimeOfDay), 50, 20));
+    }
+
     void scaleUpToAChosenEnd()
     {
         // as close to the count asked as gives a round step
@@ -991,6 +1028,136 @@ private slots:
         QVERIFY(painted(after, 75, 90));
     }
 
+    void graphAlongTheDistance()
+    {
+        // 10 m/s for 100 s, standing for 100 s, 10 m/s for 100 s; the elevation climbs on the move
+        auto session = std::make_shared<TelemetrySession>();
+        Channel &distance = session->channelForWriting(ChannelId::Distance, "m");
+        Channel &elevation = session->channelForWriting(ChannelId::Elevation, "m");
+        for (int t = 0; t <= 300; ++t)
+            {
+                const double meters = 10.0 * (std::min(t, 100) + std::max(0, t - 200));
+                distance.append(t, meters);
+                elevation.append(t, meters / 20.0);
+            }
+        GaugeComponent graph;
+        graph.type = GaugeComponent::Graph;
+        graph.frame = QRectF(0, 0, 100, 100);
+        graph.lineWidth = 2;
+        graph.color.role = GaugeColor::Foreground;
+        graph.byDistance = true;
+        GaugeComponent dot;
+        dot.type = GaugeComponent::Image;
+        dot.image = filled(Qt::red, 4);
+        dot.frame = QRectF(-2, -2, 4, 4);
+        graph.knob.append(dot);
+        Gauge gauge;
+        gauge.size = QSizeF(100, 100);
+        gauge.components.append(graph);
+
+        // along the distance the climb is one straight line: the stop takes no room
+        const QImage moving = draw(gauge, 50.0, ChannelId::Elevation, session);
+        QCOMPARE(moving.pixelColor(25, 75), QColor(Qt::red));
+        // standing, the marker stands at the middle; over time it would have gone on to a third
+        QCOMPARE(draw(gauge, 100.0, ChannelId::Elevation, session).pixelColor(50, 50), QColor(Qt::red));
+        QCOMPARE(draw(gauge, 150.0, ChannelId::Elevation, session).pixelColor(50, 50), QColor(Qt::red));
+        QCOMPARE(draw(gauge, 250.0, ChannelId::Elevation, session).pixelColor(75, 25), QColor(Qt::red));
+        // a window of 400 m before and after: the point in the middle, the line on both sides
+        graph.windowBefore = 400.0;
+        graph.windowAfter = 400.0;
+        gauge.components = {graph};
+        const QImage window = draw(gauge, 150.0, ChannelId::Elevation, session);
+        QCOMPARE(window.pixelColor(50, 50), QColor(Qt::red));
+        // 800 m (40 m up) at a quarter, 1200 m (60 m up) at three quarters
+        QVERIFY(painted(window, 25, 60));
+        QVERIFY(painted(window, 75, 40));
+        // without a distance in the data: over time, as before
+        graph.windowBefore = graph.windowAfter = 0.0;
+        gauge.components = {graph};
+        auto timeOnly = std::make_shared<TelemetrySession>(*session);
+        timeOnly->removeChannel(ChannelId::Distance);
+        QVERIFY(painted(draw(gauge, 150.0, ChannelId::Elevation, timeOnly), 50, 50));
+    }
+
+    void ghostOfTheReferenceLap()
+    {
+        // round a circle of 100 m: laps of 60, 40 and 60 s as the device recorded them; lap 2 the fastest
+        const double meters = 6371008.8 * 3.14159265358979323846 / 180.0;
+        auto ride = std::make_shared<TelemetrySession>();
+        Channel &lat = ride->channelForWriting(ChannelId::PositionLat, "deg");
+        Channel &lon = ride->channelForWriting(ChannelId::PositionLon, "deg");
+        const QVector<double> starts{0.0, 60.0, 100.0, 160.0};
+        for (double t = 0.0; t <= 160.0; t += 0.5)
+            {
+                int lap = 0;
+                while (lap < 2 && t >= starts[lap + 1])
+                    {
+                        ++lap;
+                    }
+                const double angle = 2.0 * 3.14159265358979323846 * (t - starts[lap]) / (starts[lap + 1] - starts[lap]);
+                lat.append(t, 49.0 + 100.0 * std::cos(angle) / meters);
+                lon.append(t, 10.0 + 100.0 * std::sin(angle) / (meters * std::cos(49.0 * 3.14159265358979323846 / 180.0)));
+            }
+        for (int i = 0; i < 3; ++i)
+            {
+                ride->addLap({starts[i], starts[i + 1]});
+            }
+        const TelemetrySessionPtr session = LapEngine::apply(ride, StartFinishLine());
+        QVERIFY(std::fabs(session->referenceLap().startTime - 60.0) < 1e-9);
+
+        GaugeComponent map;
+        map.type = GaugeComponent::TrackMap;
+        map.frame = QRectF(0, 0, 100, 100);
+        map.padding = 10;
+        GaugeComponent dot;
+        dot.type = GaugeComponent::Image;
+        dot.image = filled(Qt::red, 6);
+        dot.frame = QRectF(-3, -3, 6, 6);
+        map.knob.append(dot);
+        Gauge gauge;
+        gauge.size = QSizeF(100, 100);
+        auto reds = [](const QImage &image)
+        {
+            int strong = 0;
+            int faint = 0;
+            for (int y = 0; y < image.height(); ++y)
+                {
+                    for (int x = 0; x < image.width(); ++x)
+                        {
+                            const QColor c = image.pixelColor(x, y);
+                            if (c.red() > 200 && c.green() < 60)
+                                {
+                                    ++strong;
+                                }
+                            // faint: red laid lightly over the white canvas
+                            else if (c.red() > 200 && c.green() > 80 && c.green() < 200 && std::abs(c.green() - c.blue()) < 20)
+                                {
+                                    ++faint;
+                                }
+                        }
+                }
+            return QPair<int, int>(strong, faint);
+        };
+        map.ghost = true;
+        gauge.components = {map};
+        // 20 s into lap 3 the rider is a third round; the ghost, 20 s into lap 2, half round
+        const QPair<int, int> both = reds(draw(gauge, 120.0, ChannelId::Speed, session));
+        QVERIFY2(both.first > 10 && both.second > 10, qPrintable(QString("%1 %2").arg(both.first).arg(both.second)));
+        // on the reference lap itself, and past its 40 s on another lap: no ghost
+        QCOMPARE(reds(draw(gauge, 80.0, ChannelId::Speed, session)).second, 0);
+        QCOMPARE(reds(draw(gauge, 150.0, ChannelId::Speed, session)).second, 0);
+        map.ghost = false;
+        gauge.components = {map};
+        QCOMPARE(reds(draw(gauge, 120.0, ChannelId::Speed, session)).second, 0);
+        // kept in the gauge file
+        map.ghost = true;
+        gauge.components = {map};
+        Gauge loaded;
+        QString error;
+        QVERIFY2(GaugeFile::fromJson(GaugeFile::toJson(gauge), &loaded, &error), qPrintable(error));
+        QVERIFY(loaded.components.first().ghost);
+    }
+
     void trackMapKeepsTheShapeAndShowsWhereWeAre()
     {
         // north 0..10 s, then east: an L, twice as wide as high in meters
@@ -1179,6 +1346,68 @@ private slots:
         store->setFolder(m_dir.filePath("no-tiles"));
     }
 
+    // The tiles a picture needs now come before those asked for the places to come (a ride's
+    // whole route): a map waited behind them for half a minute.
+    void tilesNeededNowComeFirst()
+    {
+        TileStore *store = TileStore::instance();
+        store->setFolder(m_dir.filePath("queue-cache"));
+        // a server in a folder: Qt reads file:// addresses as it downloads
+        const QString server = m_dir.filePath("queue-server");
+        store->setSource(QUrl::fromLocalFile(server).toString() + "/{z}/{x}/{y}.png", QString());
+        QImage tile(8, 8, QImage::Format_RGB32);
+        tile.fill(Qt::gray);
+        auto serve = [&](const QRectF &area)
+        {
+            QStringList kept;
+            const TileStore::Block block = TileStore::blockFor(area);
+            for (int y = block.top; y <= block.bottom; ++y)
+                {
+                    for (int x = block.left; x <= block.right; ++x)
+                        {
+                            const QString path = QString("%1/%2/%3/%4.png").arg(server).arg(block.zoom).arg(x).arg(y);
+                            QDir().mkpath(QFileInfo(path).path());
+                            tile.save(path);
+                            kept.append(store->tilePath(block.zoom, x, y));
+                        }
+                }
+            return kept;
+        };
+        const auto there = [](const QStringList &paths)
+        {
+            return int(std::count_if(paths.cbegin(), paths.cend(), [](const QString &path) { return QFileInfo::exists(path); }));
+        };
+        // the places to come along a line, then the picture's own place away from them
+        QVector<QRectF> later;
+        QStringList laterTiles;
+        for (int i = 0; i < 12; ++i)
+            {
+                later.append(QRectF(10.0 + i * 0.05, -40.0, 0.02, 0.02));
+                laterTiles += serve(later.last());
+            }
+        const QRectF view(20.0, -40.0, 0.02, 0.02);
+        const QStringList viewTiles = serve(view);
+        QVERIFY(laterTiles.size() > 4 * viewTiles.size());
+        store->setDownloads(true);
+        store->want(later, 1024.0);
+        QVERIFY(store->picture(view, 1024.0).image.isNull());
+        QTRY_VERIFY_WITH_TIMEOUT(there(viewTiles) == viewTiles.size() && there(laterTiles) == laterTiles.size(), 30000);
+        // in the order they were kept: the picture's all before nearly any of the rest (two at a
+        // time are downloaded)
+        QDateTime viewDone;
+        for (const QString &path : viewTiles)
+            {
+                viewDone = std::max(viewDone, QFileInfo(path).lastModified());
+            }
+        const int before = int(std::count_if(laterTiles.cbegin(), laterTiles.cend(), [&](const QString &path)
+        {
+            return QFileInfo(path).lastModified() < viewDone;
+        }));
+        QVERIFY2(before <= 2, qPrintable(QString::number(before)));
+        store->setDownloads(false);
+        store->setSource(QString(), QString());
+    }
+
     void mapStandsInWithCoarserTiles()
     {
         // a server with nothing so close here (a map of one country, away from it): the tile a zoom
@@ -1205,6 +1434,8 @@ private slots:
             }
         const TileStore::Picture picture = store->picture(area);
         QVERIFY(!picture.image.isNull());
+        // every tile missing has a coarser one in its place: nothing left to wait for
+        QVERIFY(picture.complete);
         for (int y = block.top; y <= block.bottom; ++y)
             {
                 for (int x = block.left; x <= block.right; ++x)
@@ -1273,6 +1504,295 @@ private slots:
         QVERIFY(GaugeFile::fromJson(GaugeFile::toJson(gauge), &loaded));
         QCOMPARE(loaded.components.first().span, 100.0);
         QVERIFY(loaded.components.first().headingUp);
+    }
+
+    void mapCloseUpWidensWithSpeed()
+    {
+        // 111 m north, then as far east, as in mapFollowsTheRider, at one speed throughout
+        auto ride = [](double metersPerSecond)
+        {
+            auto session = std::make_shared<TelemetrySession>();
+            Channel &lat = session->channelForWriting(ChannelId::PositionLat, "deg");
+            Channel &lon = session->channelForWriting(ChannelId::PositionLon, "deg");
+            Channel &speed = session->channelForWriting(ChannelId::Speed, "m/s");
+            const double north = 0.001;
+            const double east = north / std::cos(60.0 * 3.14159265358979323846 / 180.0);
+            for (int t = 0; t <= 20; ++t)
+                {
+                    lat.append(t, 60.0 + north * std::min(t, 10) / 10.0);
+                    lon.append(t, 10.0 + east * std::max(0, t - 10) / 10.0);
+                    speed.append(t, metersPerSecond);
+                }
+            return session;
+        };
+        GaugeComponent map;
+        map.type = GaugeComponent::TrackMap;
+        map.frame = QRectF(0, 0, 100, 100);
+        map.lineWidth = 4;
+        map.span = 100.0;
+        Gauge gauge;
+        gauge.size = QSizeF(100, 100);
+        gauge.components.append(map);
+        const QImage fixed = draw(gauge, 5.0, ChannelId::Speed, ride(2.0));
+
+        // 100 m across up to 5 m/s, 400 m from 10 m/s on
+        gauge.components[0].speedZoom = {400.0, 5.0, 10.0};
+        // slow: as close as without
+        QCOMPARE(draw(gauge, 5.0, ChannelId::Speed, ride(2.0)), fixed);
+        // fast: four times as much shown; the 55 m to the corner are 14 pixels now, then east
+        const QImage wide = draw(gauge, 5.0, ChannelId::Speed, ride(20.0));
+        QVERIFY(painted(wide, 50, 50));
+        QVERIFY(painted(wide, 50, 40));
+        QVERIFY(painted(wide, 60, 36));
+        QVERIFY(!painted(wide, 50, 10));
+        QVERIFY(!painted(wide, 50, 90));
+        // the line as wide as ever: 4 pixels, not a quarter of it
+        int across = 0;
+        for (int x = 40; x < 60; ++x)
+            {
+                across += painted(wide, x, 45) ? 1 : 0;
+            }
+        QVERIFY2(across >= 3, qPrintable(QString::number(across)));
+        // half way between the speeds, half way between the spans: 250 m, the corner 22 pixels up
+        const QImage between = draw(gauge, 5.0, ChannelId::Speed, ride(7.5));
+        QVERIFY(painted(between, 50, 30));
+        QVERIFY(!painted(between, 50, 22 - 6));
+    }
+
+    // The land in 3D: without terrain or map tiles (no connection in a test) flat, in its own
+    // colors, the sky above it, the route ridden so far drawn from the rider back towards the
+    // camera, the rider's marker on them.
+    // Where a Patience lives, the next land is made in the background and the old one drawn
+    // meanwhile; taken over, it is the land made at once.
+    void flyoverLandMadeInTheBackground()
+    {
+        TileStore::terrain()->setFolder(m_dir.filePath("no-terrain"));
+        Flyover::View view;
+        view.latitude = 50.0;
+        view.longitude = 30.0;
+        view.span = 200.0;      // land 500 m to each side: new after 125 m, at once beyond 300 m
+        view.streets = false;
+        const QSize size(160, 90);
+        Flyover patient;
+        Flyover direct;
+        patient.render(size, view);
+        direct.render(size, view);
+        view.latitude += 200.0 / 111320.0;
+        {
+            const Flyover::Patience patience;
+            QVERIFY(!patient.render(size, view).isNull());   // the old land, the new asked for
+        }
+        QThreadPool::globalInstance()->waitForDone();
+        QCOMPARE(patient.render(size, view), direct.render(size, view));
+    }
+
+    // Which land a picture gets depends on that picture alone, not on what was drawn before (an
+    // export draws several at once, in no set order): the camera over it is the same.
+    void flyoverLandWhateverTheOrder()
+    {
+        TileStore::terrain()->setFolder(m_dir.filePath("no-terrain"));
+        Flyover::View here;
+        here.latitude = 50.0;
+        here.longitude = 30.0;
+        here.span = 200.0;      // land 500 m to each side, on a grid of 125 m
+        here.streets = false;
+        here.heading = 30.0;
+        const QSize size(160, 90);
+        QImage route(size, QImage::Format_ARGB32_Premultiplied);
+        auto toClip = [&](Flyover &flyover, const Flyover::View &view)
+        {
+            QPainter painter(&route);
+            return flyover.scene(size, view, &painter).toClip;
+        };
+        Flyover first;
+        Flyover later;
+        for (const double meters : {60.0, -60.0, 300.0})
+            {
+                Flyover::View before = here;
+                before.latitude += meters / 111320.0;
+                toClip(later, before);
+                QVERIFY(toClip(later, here) == toClip(first, here));
+            }
+    }
+
+    // For a graphics card: every point of the land, its triangles the farthest first; under a
+    // Capture a flyover gauge leaves the land out of its picture and says where it goes.
+    void flyoverSceneForTheGraphicsCard()
+    {
+        TileStore::terrain()->setFolder(m_dir.filePath("no-terrain"));
+        Flyover flyover;
+        Flyover::View view;
+        view.latitude = 50.0;
+        view.longitude = 30.0;
+        view.span = 200.0;
+        view.streets = false;
+        view.heading = 30.0;
+        const QSize size(320, 180);
+        QImage route(size, QImage::Format_ARGB32_Premultiplied);
+        route.fill(Qt::transparent);
+        QPointF rider;
+        QPainter painter(&route);
+        const Flyover::Scene scene = flyover.scene(size, view, &painter, &rider);
+        painter.end();
+        QVERIFY(scene.land);
+        const int n = scene.land->cells;
+        QCOMPARE(scene.land->vertices.size(), (n + 1) * (n + 1) * Flyover::LandStride);
+        QVERIFY(scene.land->texture.isNull());     // no map: the land's own colors
+        QVERIFY(!scene.indices.isEmpty() && scene.indices.size() % 6 == 0);
+        QVERIFY(scene.indices.size() <= n * n * 6);
+        QVERIFY(scene.hazeFrom > 0.0f && scene.hazeTo > scene.hazeFrom);
+        // the rider in the picture, a little below the middle
+        QVERIFY(rider.x() > 100 && rider.x() < 220 && rider.y() > 90 && rider.y() < 180);
+        // the cells by how far along the view their middle is, never one nearer first by more
+        // than the sorting's step (a thousandth of the farthest: about a meter, a cell is eight)
+        auto depthOf = [&](int cell)
+        {
+            float sum = 0.0f;
+            for (int corner : {0, 1, 2, 5})
+                {
+                    const float *p = scene.land->vertices.constData() + scene.indices.at(cell * 6 + corner) * Flyover::LandStride;
+                    sum += (scene.toClip * QVector4D(p[0], p[1], p[2] * scene.exaggeration, 1.0f)).w();
+                }
+            return sum / 4.0f;
+        };
+        const int cells = int(scene.indices.size() / 6);
+        QVERIFY(depthOf(0) > depthOf(cells - 1) * 2.0f);
+        const float step = depthOf(0) / 1000.0f;
+        int backwards = 0;
+        for (int cell = 1; cell < cells; ++cell)
+            {
+                backwards += depthOf(cell) > depthOf(cell - 1) + step ? 1 : 0;
+            }
+        QVERIFY2(backwards == 0, qPrintable(QString::number(backwards)));
+
+        // a gauge with the flyover in a Capture: its land not in the picture, but there
+        auto session = std::make_shared<TelemetrySession>();
+        Channel &lat = session->channelForWriting(ChannelId::PositionLat, "deg");
+        Channel &lon = session->channelForWriting(ChannelId::PositionLon, "deg");
+        for (int t = 0; t <= 60; ++t)
+            {
+                lat.append(t, 50.0 + t * 10.0 / 111320.0);
+                lon.append(t, 30.0);
+            }
+        GaugeComponent map;
+        map.type = GaugeComponent::TrackMap;
+        map.frame = QRectF(0, 0, 160, 90);
+        map.flyover = true;
+        map.span = 200.0;
+        map.tiles = false;
+        map.cornerRadius = 8;
+        Gauge gauge;
+        gauge.size = QSizeF(160, 90);
+        gauge.components.append(map);
+        const BoundGauge bound(gauge, ChannelId::Speed, session, Units(), GaugeTheme());
+        QImage image(320, 180, QImage::Format_ARGB32_Premultiplied);
+        // what was drawn there before (a plate under it) goes, as under the software picture
+        image.fill(Qt::red);
+        Flyover::Capture capture;
+        {
+            QPainter painter(&image);
+            bound.render(painter, QRectF(0, 0, 320, 180), 30.0);
+        }
+        QCOMPARE(capture.items.size(), 1);
+        QCOMPARE(capture.items.first().rect, QRectF(0, 0, 320, 180));
+        QCOMPARE(capture.items.first().radius, 16.0);
+        QVERIFY(capture.items.first().scene.land);
+        // sky and land left to the graphics card: see-through there
+        QCOMPARE(image.pixelColor(160, 2).alpha(), 0);
+        QCOMPARE(image.pixelColor(20, 175).alpha(), 0);
+    }
+
+    void flyoverDrawsTheLandBehindTheRider()
+    {
+        TileStore::terrain()->setFolder(m_dir.filePath("no-terrain"));
+        // 600 m north at 10 m/s
+        auto session = std::make_shared<TelemetrySession>();
+        Channel &lat = session->channelForWriting(ChannelId::PositionLat, "deg");
+        Channel &lon = session->channelForWriting(ChannelId::PositionLon, "deg");
+        for (int t = 0; t <= 60; ++t)
+            {
+                lat.append(t, 50.0 + t * 10.0 / 111320.0);
+                lon.append(t, 30.0);
+            }
+        GaugeComponent map;
+        map.type = GaugeComponent::TrackMap;
+        map.frame = QRectF(0, 0, 160, 90);
+        map.lineWidth = 4;
+        map.color.role = GaugeColor::Custom;
+        map.color.custom = QColor(255, 0, 255);
+        map.flyover = true;
+        map.span = 200.0;
+        GaugeComponent knob;
+        knob.type = GaugeComponent::Shape;
+        knob.frame = QRectF(-3, -3, 6, 6);
+        knob.color.role = GaugeColor::Custom;
+        knob.color.custom = QColor(0, 255, 0);
+        map.knob.append(knob);
+        Gauge gauge;
+        gauge.size = QSizeF(160, 90);
+        gauge.components.append(map);
+        const BoundGauge bound(gauge, ChannelId::Speed, session, Units(), GaugeTheme());
+        QImage image(320, 180, QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        bound.render(painter, QRectF(0, 0, 320, 180), 30.0);
+        painter.end();
+
+        // sky at the top, blue above grey
+        const QColor sky = image.pixelColor(160, 2);
+        QVERIFY2(sky.blue() > sky.red() + 40, qPrintable(sky.name()));
+        // land at the bottom: greenish, the haze not yet over it
+        const QColor land = image.pixelColor(20, 175);
+        QVERIFY2(land.green() > land.blue() && land.green() > 90, qPrintable(land.name()));
+        // the rider in the middle, a little below; the route ridden from there down to the camera
+        int marker = 0;
+        int ridden = 0;
+        for (int y = 0; y < 180; ++y)
+            {
+                for (int x = 0; x < 320; ++x)
+                    {
+                        const QColor c = image.pixelColor(x, y);
+                        marker += (c.green() > 200 && c.red() < 60 && c.blue() < 60) ? 1 : 0;
+                        if (c.red() > 200 && c.blue() > 200 && c.green() < 80)
+                            {
+                                ++ridden;
+                                QVERIFY2(y > 60, qPrintable(QString("ridden at %1,%2").arg(x).arg(y)));
+                            }
+                    }
+            }
+        QVERIFY2(marker > 10, qPrintable(QString::number(marker)));
+        QVERIFY2(ridden > 40, qPrintable(QString::number(ridden)));
+        // looking more steeply down: less sky
+        auto skyRows = [](const QImage &picture)
+        {
+            int rows = 0;
+            while (rows < picture.height())
+                {
+                    const QColor c = picture.pixelColor(picture.width() / 2, rows);
+                    if (c.blue() <= c.red() + 15)
+                        {
+                            break;
+                        }
+                    ++rows;
+                }
+            return rows;
+        };
+        gauge.components[0].flyoverCamera.tilt = 35.0;
+        const BoundGauge steeper(gauge, ChannelId::Speed, session, Units(), GaugeTheme());
+        QImage down(320, 180, QImage::Format_ARGB32_Premultiplied);
+        down.fill(Qt::transparent);
+        QPainter downPainter(&down);
+        steeper.render(downPainter, QRectF(0, 0, 320, 180), 30.0);
+        downPainter.end();
+        QVERIFY2(skyRows(down) < skyRows(image), qPrintable(QString("%1 %2").arg(skyRows(down)).arg(skyRows(image))));
+        // the settings are kept in the gauge's file, also without a close-up
+        gauge.components[0].span = 0.0;
+        gauge.components[0].flyoverCamera.height = 250.0;
+        gauge.components[0].flyoverCamera.hills = 3.0;
+        Gauge loaded;
+        QVERIFY(GaugeFile::fromJson(GaugeFile::toJson(gauge), &loaded));
+        QVERIFY(loaded.components.first().flyover);
+        QVERIFY(loaded.components.first().flyoverCamera == gauge.components[0].flyoverCamera);
     }
 
     void lapMapShowsTheCurrentLapWithItsStartLine()
@@ -1507,6 +2027,7 @@ private slots:
         graph.lineWidth = 3.5;
         graph.fillAlpha = 80;
         graph.fillColor = QColor(1, 2, 3);
+        graph.byDistance = true;
         GaugeComponent dot;
         dot.type = GaugeComponent::Image;
         dot.imagePath = "images/dot.png";
@@ -1558,6 +2079,7 @@ private slots:
         QCOMPARE(g.type, GaugeComponent::Graph);
         QCOMPARE(g.lineWidth, 3.5);
         QCOMPARE(g.fillAlpha, 80);
+        QVERIFY(g.byDistance);
         QCOMPARE(g.fillColor, QColor(1, 2, 3));
         QCOMPARE(g.knob.size(), 1);
         QCOMPARE(g.knob[0].imagePath, QString("images/dot.png"));
@@ -2146,7 +2668,8 @@ private slots:
     void fixedDialFollowsTheData()
     {
         // a dial made with its own numbers, as imported speedometers are, and a needle for them
-        auto speedometer = [](double max, double major)
+        auto speedometer = [](double max, double major, bool roundAndRound = false, const QString &unit = QString(),
+                              double needleMax = 0.0)
         {
             GaugeComponent dial;
             dial.type = GaugeComponent::Dial;
@@ -2173,8 +2696,10 @@ private slots:
             turn.minAngle = -90;
             turn.maxAngle = 90;
             turn.hasValueRange = true;
-            turn.maxValue = max;
+            turn.maxValue = needleMax > 0.0 ? needleMax : max;
+            turn.wrapValue = roundAndRound;
             needle.manipulations.append(turn);
+            needle.unit = unit;
             Gauge gauge;
             gauge.size = QSizeF(100, 100);
             gauge.components << dial << needle;
@@ -2183,6 +2708,13 @@ private slots:
         // a ride up to 36 km/h: the 0-160 dial ends at 40 as one made for 0-40 does
         QCOMPARE(draw(speedometer(160.0, 20.0), 10.0), draw(speedometer(40.0, 5.0), 10.0));
         QVERIFY(draw(speedometer(160.0, 20.0), 10.0) != draw(speedometer(160.0, 20.0), 10.0, ChannelId::Speed, nullptr));
+        // the needle naming the units the dial is shown in moves with it
+        QCOMPARE(draw(speedometer(160.0, 20.0, false, "km/h"), 10.0), draw(speedometer(40.0, 5.0), 10.0));
+        // numbers in thousands for a needle over 0..160 000: they stay as printed
+        QVERIFY(draw(speedometer(160.0, 20.0, false, QString(), 160000.0), 10.0)
+                != draw(speedometer(40.0, 5.0, false, QString(), 160000.0), 10.0));
+        // a hand that goes round and round counts turns, as an altimeter's: its numbers stay
+        QVERIFY(draw(speedometer(160.0, 20.0, true), 10.0) != draw(speedometer(40.0, 5.0, true), 10.0));
     }
 
     void dialDrawsArcTicksAndNumbers()

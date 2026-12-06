@@ -1,5 +1,6 @@
 #include "gaugerenderer.h"
 
+#include "../maps/flyover.h"
 #include "../maps/tilestore.h"
 #include "../telemetry/channelids.h"
 #include "channelicons.h"
@@ -21,6 +22,8 @@
 
 namespace
 {
+// the reference lap's rider on a map, behind the rider of the lap under way
+const double kGhostOpacity = 0.45;
 const double kPi = 3.14159265358979323846;
 // most points a graph line or a route is drawn with
 const int kMaxPathPoints = 2000;
@@ -29,6 +32,12 @@ const int kMaxFollowPoints = 20000;
 const int kRunLength = 64;
 // tile pixels across what such a map shows: sharp on a gauge a quarter of a 4K frame high
 const double kFollowPixels = 512.0;
+// a close-up widening with the speed takes the average of this many seconds before and after
+const int kZoomSeconds = 3;
+// a map in 3D without a close-up of its own shows this many meters across at the rider
+const double kFlyoverSpan = 1000.0;
+// ... the route given to it: a point for each second at most
+const int kMaxFlyoverPoints = 20000;
 const double kMetersPerDegree = 111320.0;
 
 // What a map that follows the rider shows around a point, in its frame's units: the frame,
@@ -557,6 +566,12 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
             m_lat = m_session->channel(ChannelId::PositionLat);
             m_lon = m_session->channel(ChannelId::PositionLon);
             m_heading = m_session->channel(ChannelId::Heading);
+            m_speed = m_session->channel(ChannelId::Speed);
+            m_distance = m_session->channel(ChannelId::Distance);
+            if (m_distance && m_distance->count() < 2)
+                {
+                    m_distance = nullptr;
+                }
             if (!m_lat || !m_lon || m_lat->isEmpty())
                 {
                     m_lat = m_lon = nullptr;
@@ -570,8 +585,58 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
     // numbers fixed when it was made (an imported 0-160 speedometer), a round number above the
     // highest value of the ride. Numbers printed in a picture cannot move: a gauge with no dial
     // of its own keeps its range.
+    // Hands that go round and round (an altimeter's, a clock's) count turns: their dial has no
+    // end to move, its numbers stay as printed.
+    std::function<bool(const QVector<Node> &)> turnsRound = [&](const QVector<Node> &nodes)
+    {
+        for (const Node &node : nodes)
+            {
+                for (const GaugeManipulation &m : node.component.manipulations)
+                    {
+                        if (m.type == GaugeManipulation::Rotate && m.wrapValue && node.component.channel.isEmpty())
+                            {
+                                return true;
+                            }
+                    }
+                if (turnsRound(node.children))
+                    {
+                        return true;
+                    }
+            }
+        return false;
+    };
+    // a part of the bound channel in the units its scale is shown in, whether it names them or not:
+    // an imported needle for "km/h" on a speedometer in km/h moves with the dial's end
+    auto onTheScale = [&](const Node &node)
+    {
+        return node.metric == 0 || (node.component.channel.isEmpty()
+                                    && m_metrics.at(node.metric).display.unit == m_metrics.first().display.unit);
+    };
+    // A needle turning over 0..16000 on a dial numbered 0..16: the numbers are thousands, not the
+    // values, and stay as printed.
+    std::function<bool(const QVector<Node> &, const GaugeScale &)> numbersInOtherUnits =
+        [&](const QVector<Node> &nodes, const GaugeScale &dial)
+    {
+        for (const Node &node : nodes)
+            {
+                for (const GaugeManipulation &m : node.component.manipulations)
+                    {
+                        if (m.type == GaugeManipulation::Rotate && m.hasValueRange && onTheScale(node)
+                                && std::abs(m.maxValue - dial.maxValue) > 0.01 * std::abs(dial.maxValue))
+                            {
+                                return true;
+                            }
+                    }
+                if (numbersInOtherUnits(node.children, dial))
+                    {
+                        return true;
+                    }
+            }
+        return false;
+    };
     m_scaleEnd = m_choices.scaleMax;
-    if (m_scaleEnd <= 0.0 && !m_metrics.isEmpty() && m_metrics.first().channel && !m_metrics.first().channel->isEmpty())
+    if (m_scaleEnd <= 0.0 && !m_metrics.isEmpty() && m_metrics.first().channel && !m_metrics.first().channel->isEmpty()
+            && !turnsRound(m_nodes))
         {
             const Metric &bound = m_metrics.first();
             // a GPS spike would stretch the dial for one wrong reading
@@ -593,7 +658,7 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
                     }
                 return static_cast<const GaugeScale *>(nullptr);
             };
-            if (const GaugeScale *dial = dialOf(m_nodes); dial && highest > dial->minValue)
+            if (const GaugeScale *dial = dialOf(m_nodes); dial && highest > dial->minValue && !numbersInOtherUnits(m_nodes, *dial))
                 {
                     const int majors = std::max(1, int(std::lround((dial->maxValue - dial->minValue) / dial->major.unit)));
                     m_scaleEnd = MetricRange::covering(dial->minValue, highest, majors + 1).max;
@@ -623,14 +688,14 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
         for (Node &node : nodes)
             {
                 // a tape slides by its numbers' spacing and has no end to move
-                if (movedEnd && node.metric == 0 && node.component.type == GaugeComponent::Dial)
+                if (movedEnd && onTheScale(node) && node.component.type == GaugeComponent::Dial)
                     {
                         rescale(node.component.scale);
                     }
                 for (GaugeManipulation &m : node.component.manipulations)
                     {
                         // a needle drawn for a scale of its own goes to the new end too
-                        if (movedEnd && node.metric == 0 && m.hasValueRange && m.curve.isEmpty() && !m.wrapValue
+                        if (movedEnd && onTheScale(node) && m.hasValueRange && m.curve.isEmpty() && !m.wrapValue
                                 && m_scaleEnd > m.minValue)
                             {
                                 m.maxValue = m_scaleEnd;
@@ -940,6 +1005,45 @@ BoundGauge::Node BoundGauge::bind(const GaugeComponent &component, const Units &
 
 // --- preparation, once per binding ---------------------------------------
 
+bool BoundGauge::alongDistance(const GaugeComponent &component) const
+{
+    // without a distance (no positions, no speed) the time it is
+    return component.byDistance && m_distance;
+}
+
+double BoundGauge::axisAt(const GaugeComponent &component, double time) const
+{
+    return alongDistance(component) ? m_distance->valueAt(time) : time;
+}
+
+double BoundGauge::timeOnAxis(const GaugeComponent &component, double axis) const
+{
+    if (!alongDistance(component))
+        {
+            return axis;
+        }
+    // the distance only grows: the first sample that far, and the time between it and the one before
+    int low = 0;
+    int high = m_distance->count() - 1;
+    if (axis <= m_distance->valueAtIndex(low))
+        {
+            return m_distance->timeAt(low);
+        }
+    if (axis >= m_distance->valueAtIndex(high))
+        {
+            return m_distance->timeAt(high);
+        }
+    while (high - low > 1)
+        {
+            const int middle = (low + high) / 2;
+            (m_distance->valueAtIndex(middle) < axis ? low : high) = middle;
+        }
+    const double d0 = m_distance->valueAtIndex(low);
+    const double d1 = m_distance->valueAtIndex(high);
+    const double f = d1 > d0 ? (axis - d0) / (d1 - d0) : 0.0;
+    return lerp(m_distance->timeAt(low), m_distance->timeAt(high), f);
+}
+
 void BoundGauge::prepareGraph(Node &node) const
 {
     const Metric &metric = m_metrics.at(node.metric);
@@ -948,15 +1052,22 @@ void BoundGauge::prepareGraph(Node &node) const
             return;
         }
     const QRectF frame = node.component.frame;
-    node.graphT0 = metric.channel->startTime();
-    node.graphT1 = metric.channel->endTime();
+    node.graphT0 = axisAt(node.component, metric.channel->startTime());
+    node.graphT1 = axisAt(node.component, metric.channel->endTime());
+    if (node.graphT1 <= node.graphT0)
+        {
+            // standing still all the way: along the time after all
+            node.component.byDistance = false;
+            node.graphT0 = metric.channel->startTime();
+            node.graphT1 = metric.channel->endTime();
+        }
     const int points = std::clamp(int(frame.width()), 50, kMaxPathPoints);
     QVector<double> values(points);
     double low = INFINITY;
     double high = -INFINITY;
     for (int i = 0; i < points; ++i)
         {
-            const double t = lerp(node.graphT0, node.graphT1, double(i) / (points - 1));
+            const double t = timeOnAxis(node.component, lerp(node.graphT0, node.graphT1, double(i) / (points - 1)));
             values[i] = metric.display.convert(metric.channel->valueAt(t));
             low = std::min(low, values[i]);
             high = std::max(high, values[i]);
@@ -1004,7 +1115,7 @@ void BoundGauge::prepareRoutes(Node &node) const
         {
             return;
         }
-    if (node.component.span > 0.0 && node.component.headingUp)
+    if (node.component.flyover || (node.component.span > 0.0 && node.component.headingUp))
         {
             // what shows the heading turns with the map
             QVector<Node> upright;
@@ -1013,6 +1124,11 @@ void BoundGauge::prepareRoutes(Node &node) const
                     (part.component.channel == QLatin1String(ChannelId::Heading) ? node.knobTurning : upright).append(part);
                 }
             node.knob = upright;
+        }
+    if (node.component.flyover)
+        {
+            prepareFlyover(node);
+            return;
         }
     // what to draw: the whole recording, or one route per lap
     QVector<QPair<double, double>> spans;
@@ -1101,21 +1217,37 @@ void BoundGauge::prepareRoutes(Node &node) const
                         {
                             // the tiles of the whole way, so that an export needs no connection:
                             // what the frame shows around points a third of it apart
-                            const QSizeF shown = followSize(node.component);
-                            const double step = std::min(node.component.frame.width(), node.component.frame.height()) / 3.0;
-                            const QTransform toMap = route.toFrame.inverted();
-                            QVector<QRectF> areas;
-                            QPointF last;
-                            for (const QPointF &p : std::as_const(route.points))
+                            // ... at each zoom level a close-up widening with the speed passes through:
+                            // the frame shows twice as much a level out
+                            QVector<double> widths{1.0};
+                            const GaugeComponent::SpeedZoom &zoom = node.component.speedZoom;
+                            if (zoom.isOn())
                                 {
-                                    if (areas.isEmpty() || std::hypot(p.x() - last.x(), p.y() - last.y()) >= step)
+                                    const double widest = std::max(zoom.far, node.component.span) / node.component.span;
+                                    for (double w = 2.0; w < widest; w *= 2.0)
                                         {
-                                            areas.append(toMap.mapRect(QRectF(p.x() - shown.width() / 2.0, p.y() - shown.height() / 2.0,
-                                                                              shown.width(), shown.height())));
-                                            last = p;
+                                            widths.append(w);
                                         }
+                                    widths.append(widest);
                                 }
-                            TileStore::forMap(node.component.mapProvider)->want(areas, followPixels(node.component));
+                            const QTransform toMap = route.toFrame.inverted();
+                            for (const double width : std::as_const(widths))
+                                {
+                                    const QSizeF shown = followSize(node.component) * width;
+                                    const double step = std::min(node.component.frame.width(), node.component.frame.height()) * width / 3.0;
+                                    QVector<QRectF> areas;
+                                    QPointF last;
+                                    for (const QPointF &p : std::as_const(route.points))
+                                        {
+                                            if (areas.isEmpty() || std::hypot(p.x() - last.x(), p.y() - last.y()) >= step)
+                                                {
+                                                    areas.append(toMap.mapRect(QRectF(p.x() - shown.width() / 2.0, p.y() - shown.height() / 2.0,
+                                                                                      shown.width(), shown.height())));
+                                                    last = p;
+                                                }
+                                        }
+                                    TileStore::forMap(node.component.mapProvider)->want(areas, followPixels(node.component));
+                                }
                         }
                 }
             else
@@ -1326,6 +1458,10 @@ void BoundGauge::draw(QPainter &painter, const Node &node, double time, const Co
         {
             value = metric.display.convert(metric.channel->valueAt(time, &known));
         }
+    else if (metric.clock == QLatin1String("HH:mm:ss"))
+        {
+            known = secondsOfDay(time, &value);
+        }
     if (component.hideWhenUnknown && !known)
         {
             return;
@@ -1504,16 +1640,20 @@ void BoundGauge::drawGraph(QPainter &painter, const Node &node, bool known, doub
         {
             // a window that moves along: the line changes with every frame
             const Metric &metric = m_metrics.at(node.metric);
-            const double t0 = time - c.windowBefore;
-            const double t1 = time + c.windowAfter;
+            const double now = axisAt(c, time);
+            const double t0 = now - c.windowBefore;
+            const double t1 = now + c.windowAfter;
             const int points = std::clamp(int(frame.width()), 50, 500);
             QVector<QPointF> line;
             line.reserve(points);
             for (int i = 0; i < points; ++i)
                 {
-                    const double t = lerp(t0, t1, double(i) / (points - 1));
+                    const double a = lerp(t0, t1, double(i) / (points - 1));
+                    // along the distance: nothing before the start or past the end
+                    const bool inside = !alongDistance(c) || (a >= node.graphT0 && a <= node.graphT1);
                     bool ok = false;
-                    const double v = metric.display.convert(metric.channel->valueAt(t, &ok));
+                    const double v = metric.display.convert(metric.channel->valueAt(timeOnAxis(c, a), &ok));
+                    ok = ok && inside;
                     if (ok)
                         {
                             line.append(QPointF(lerp(frame.left(), frame.right(), double(i) / (points - 1)),
@@ -1558,7 +1698,7 @@ void BoundGauge::drawGraph(QPainter &painter, const Node &node, bool known, doub
         {
             return;
         }
-    const double x = lerp(frame.left(), frame.right(), (time - node.graphT0) / (node.graphT1 - node.graphT0));
+    const double x = lerp(frame.left(), frame.right(), (axisAt(c, time) - node.graphT0) / (node.graphT1 - node.graphT0));
     const double y = frame.bottom() - (value - node.graphV0) / (node.graphV1 - node.graphV0) * frame.height();
     drawAt(painter, node.xMarker, QPointF(x, frame.top()), time, context);
     drawAt(painter, node.yMarker, QPointF(frame.left(), y), time, context);
@@ -1606,8 +1746,9 @@ void BoundGauge::drawFollowing(QPainter &painter, const Node &node, const Route 
     // where the rider is goes to the middle; before there is a position, the start does
     QPointF position;
     const QPointF here = positionAt(time, &position) ? route.toFrame.map(position) : route.startPoint;
-    const QPointF shift = frame.center() - here;
-    const QSizeF size = followSize(node.component);
+    // the route was laid out for `span`; a wider view at speed is that, made smaller
+    const double scale = node.component.span / spanAt(node.component, time);
+    const QSizeF size = followSize(node.component) / scale;
     const QRectF shown(here.x() - size.width() / 2.0, here.y() - size.height() / 2.0, size.width(), size.height());
     bool headingKnown = false;
     const double heading = node.component.headingUp && m_heading ? m_heading->valueAt(time, &headingKnown) : 0.0;
@@ -1623,7 +1764,10 @@ void BoundGauge::drawFollowing(QPainter &painter, const Node &node, const Route 
             painter.rotate(-heading);
             painter.translate(-frame.center());
         }
-    painter.translate(shift);
+    painter.save();
+    painter.translate(frame.center());
+    painter.scale(scale, scale);
+    painter.translate(-here);
     bool streets = false;
     if (node.component.tiles)
         {
@@ -1640,8 +1784,9 @@ void BoundGauge::drawFollowing(QPainter &painter, const Node &node, const Route 
                 }
         }
     painter.setBrush(Qt::NoBrush);
-    painter.setPen(QPen(node.color, node.component.lineWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    const double edge = node.component.lineWidth;
+    // the line as wide whatever the scale
+    painter.setPen(QPen(node.color, node.component.lineWidth / scale, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    const double edge = node.component.lineWidth / scale;
     const QRectF reach = shown.adjusted(-edge, -edge, edge, edge);
     for (int run = 0; run < route.runBounds.size(); ++run)
         {
@@ -1655,9 +1800,13 @@ void BoundGauge::drawFollowing(QPainter &painter, const Node &node, const Route 
                                          std::min(kRunLength + 1, int(route.points.size()) - from));
                 }
         }
-    drawAt(painter, node.startLine, route.startPoint, time, context, route.startAngle);
-    // (back at the frame, still turned)
-    painter.translate(-shift);
+    painter.restore();
+    // (back at the frame, still turned) the start line at its size, where the scale puts it
+    drawAt(painter, node.startLine, frame.center() + (route.startPoint - here) * scale, time, context, route.startAngle);
+    drawGhost(painter, node, time, context, [&](const QPointF &position)
+    {
+        return frame.center() + (route.toFrame.map(position) - here) * scale;
+    });
     drawAt(painter, node.knobTurning, frame.center(), time, context);
     painter.restore();
     if (streets)
@@ -1665,6 +1814,225 @@ void BoundGauge::drawFollowing(QPainter &painter, const Node &node, const Route 
             drawCredit(painter, node);
         }
     drawAt(painter, node.knob, frame.center(), time, context);
+}
+
+bool BoundGauge::ghostTime(double time, double *at) const
+{
+    if (!m_session || !m_lat)
+        {
+            return false;
+        }
+    const TelemetrySession::Lap reference = m_session->referenceLap();
+    const Channel *lapTime = m_session->channel(ChannelId::LapTime);
+    bool ok = false;
+    const double into = lapTime ? lapTime->valueAt(time, &ok) : 0.0;
+    // on the reference lap the ghost would be the rider
+    const bool itself = time >= reference.startTime && time < reference.endTime;
+    if (reference.endTime <= reference.startTime || !ok || itself || into > reference.endTime - reference.startTime)
+        {
+            return false;
+        }
+    *at = reference.startTime + into;
+    return true;
+}
+
+void BoundGauge::drawGhost(QPainter &painter, const Node &node, double time, const Context &context,
+                           const std::function<QPointF(const QPointF &)> &place) const
+{
+    double at = 0.0;
+    QPointF position;
+    if (!node.component.ghost || !ghostTime(time, &at) || !positionAt(at, &position))
+        {
+            return;
+        }
+    painter.save();
+    painter.setOpacity(painter.opacity() * kGhostOpacity);
+    drawAt(painter, node.knob, place(position), at, context);
+    painter.restore();
+}
+
+double BoundGauge::headingAt(double time) const
+{
+    // The rider's movement second by second around `time`, those nearest counting most and
+    // fading out to the edges: as time goes on the weights slide along, so the direction turns
+    // smoothly, never in a jump; standing adds nothing, and the GPS's wandering little. Only
+    // after a long stop is a wider stretch looked at.
+    for (const int reach : {15, 120})
+        {
+            double north = 0.0;
+            double east = 0.0;
+            bool known = false;
+            double latitude0 = m_lat->valueAt(time - reach, &known);
+            double longitude0 = m_lon->valueAt(time - reach, &known);
+            for (int k = -reach; k < reach; ++k)
+                {
+                    bool latitudeKnown = false;
+                    bool longitudeKnown = false;
+                    const double latitude1 = m_lat->valueAt(time + k + 1, &latitudeKnown);
+                    const double longitude1 = m_lon->valueAt(time + k + 1, &longitudeKnown);
+                    if (!latitudeKnown || !longitudeKnown)
+                        {
+                            continue;
+                        }
+                    const double weight = reach - std::abs(k + 0.5);
+                    north += weight * (latitude1 - latitude0) * kMetersPerDegree;
+                    east += weight * (longitude1 - longitude0) * kMetersPerDegree * std::cos(latitude1 * kPi / 180.0);
+                    latitude0 = latitude1;
+                    longitude0 = longitude1;
+                }
+            // a few meters of weighted way: enough to point somewhere
+            if (std::hypot(north, east) > 5.0 * reach)
+                {
+                    return std::atan2(east, north) * 180.0 / kPi;
+                }
+        }
+    return 0.0;
+}
+
+void BoundGauge::ownFlyovers()
+{
+    std::function<void(QVector<Node> &)> own = [&own](QVector<Node> &nodes)
+    {
+        for (Node &node : nodes)
+            {
+                if (node.flyover)
+                    {
+                        node.flyover = node.flyover->sameRoute();
+                    }
+                for (QVector<Node> *parts : {&node.children, &node.knob, &node.knobTurning, &node.xMarker,
+                                             &node.yMarker, &node.startLine})
+                    {
+                        own(*parts);
+                    }
+            }
+    };
+    own(m_nodes);
+}
+
+void BoundGauge::prepareFlyover(Node &node) const
+{
+    const double start = m_lat->startTime();
+    const double end = m_lat->endTime();
+    const int count = std::clamp(int(end - start) + 1, 2, kMaxFlyoverPoints);
+    QVector<Flyover::Point> route;
+    route.reserve(count);
+    for (int i = 0; i < count; ++i)
+        {
+            const double time = lerp(start, end, double(i) / (count - 1));
+            bool latitudeKnown = false;
+            bool longitudeKnown = false;
+            const double latitude = m_lat->valueAt(time, &latitudeKnown);
+            const double longitude = m_lon->valueAt(time, &longitudeKnown);
+            if (latitudeKnown && longitudeKnown)
+                {
+                    route.append({latitude, longitude, time});
+                }
+        }
+    if (route.size() < 2)
+        {
+            return;
+        }
+    node.flyover = std::make_shared<Flyover>();
+    node.flyover->setRoute(route);
+    // the land and the map of the whole way, so that an export needs no connection: where a
+    // new piece of land is worked out, about every half kilometer
+    const double span = node.component.span > 0.0 ? node.component.span : kFlyoverSpan;
+    QVector<Flyover::Point> places{route.first()};
+    for (const Flyover::Point &point : std::as_const(route))
+        {
+            const Flyover::Point &last = places.last();
+            const double north = (point.latitude - last.latitude) * kMetersPerDegree;
+            const double east = (point.longitude - last.longitude) * kMetersPerDegree * std::cos(last.latitude * kPi / 180.0);
+            if (std::hypot(north, east) > span * 0.5)
+                {
+                    places.append(point);
+                }
+        }
+    Flyover::want(places, span, node.component.mapProvider, node.component.tiles);
+}
+
+void BoundGauge::drawFlyover(QPainter &painter, const Node &node, double time, const Context &context) const
+{
+    const QRectF frame = node.component.frame;
+    // drawn at the size it has on the screen or in the video, not in design units
+    const QRectF onDevice = painter.deviceTransform().mapRect(frame);
+    const QSize size(std::max(2, int(std::lround(onDevice.width()))), std::max(2, int(std::lround(onDevice.height()))));
+    Flyover::View view;
+    bool latitudeKnown = false;
+    bool longitudeKnown = false;
+    view.latitude = m_lat->valueAt(time, &latitudeKnown);
+    view.longitude = m_lon->valueAt(time, &longitudeKnown);
+    view.heading = headingAt(time);
+    view.span = node.component.span > 0.0 ? node.component.span : kFlyoverSpan;
+    view.tilt = node.component.flyoverCamera.tilt;
+    view.height = node.component.flyoverCamera.height;
+    view.exaggeration = std::clamp(node.component.flyoverCamera.hills, 1.0, 5.0);
+    view.mapProvider = node.component.mapProvider;
+    view.streets = node.component.tiles;
+    view.line = node.color;
+    view.lineWidth = node.component.lineWidth * onDevice.width() / std::max(1.0, frame.width());
+    view.time = time;
+    QPointF rider;
+    painter.save();
+    QPainterPath shape;
+    shape.addRoundedRect(frame, node.component.cornerRadius, node.component.cornerRadius);
+    painter.setClipPath(shape, Qt::IntersectClip);
+    if (Flyover::Capture *capture = Flyover::Capture::current())
+        {
+            // the land drawn by the graphics card under the picture: here the route alone, drawn
+            // straight into it in the flyover's pixels. What was drawn under it goes, as the
+            // software picture covers it: the land shows through.
+            painter.setCompositionMode(QPainter::CompositionMode_Clear);
+            painter.fillPath(shape, Qt::transparent);
+            painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
+            const double scale = onDevice.width() / std::max(1.0, frame.width());
+            painter.translate(frame.topLeft());
+            painter.scale(frame.width() / size.width(), frame.height() / size.height());
+            capture->items.append({node.flyover->scene(size, view, &painter, &rider), onDevice,
+                                   node.component.cornerRadius * scale});
+        }
+    else
+        {
+            painter.drawImage(frame, node.flyover->render(size, view, &rider));
+        }
+    painter.restore();
+    if (node.component.tiles)
+        {
+            drawCredit(painter, node);
+        }
+    // the rider where they are on it; what shows the heading points ahead, which is up there
+    const QPointF at(frame.left() + rider.x() * frame.width() / size.width(), frame.top() + rider.y() * frame.height() / size.height());
+    drawAt(painter, node.knobTurning, at, time, context, -view.heading);
+    drawAt(painter, node.knob, at, time, context);
+}
+
+double BoundGauge::spanAt(const GaugeComponent &component, double time) const
+{
+    const GaugeComponent::SpeedZoom &zoom = component.speedZoom;
+    if (!zoom.isOn() || !m_speed || component.span <= 0.0)
+        {
+            return component.span;
+        }
+    // the speed of the last seconds and the next, so that the map does not breathe with every
+    // bump; the view widens with it, and narrows, over a few seconds
+    double sum = 0.0;
+    int count = 0;
+    for (int s = -kZoomSeconds; s <= kZoomSeconds; ++s)
+        {
+            bool known = false;
+            const double speed = m_speed->valueAt(time + s, &known);
+            if (known)
+                {
+                    sum += speed;
+                    ++count;
+                }
+        }
+    if (count == 0)
+        {
+            return component.span;
+        }
+    const double f = std::clamp((sum / count - zoom.slow) / (zoom.fast - zoom.slow), 0.0, 1.0);
+    return lerp(component.span, zoom.far, f);
 }
 
 void BoundGauge::drawCredit(QPainter &painter, const Node &node) const
@@ -1733,6 +2101,11 @@ QImage BoundGauge::linePicture(const Node &node, int route, const Context &conte
 
 void BoundGauge::drawRoute(QPainter &painter, const Node &node, double time, const Context &context) const
 {
+    if (node.flyover)
+        {
+            drawFlyover(painter, node, time, context);
+            return;
+        }
     if (node.routes.isEmpty())
         {
             return;
@@ -1762,6 +2135,7 @@ void BoundGauge::drawRoute(QPainter &painter, const Node &node, double time, con
             drawLine(painter, node, index);
         }
     drawAt(painter, node.startLine, route.startPoint, time, context, route.startAngle);
+    drawGhost(painter, node, time, context, [&route](const QPointF &position) { return route.toFrame.map(position); });
     QPointF position;
     if (positionAt(time, &position))
         {
@@ -1781,6 +2155,18 @@ QString BoundGauge::clockText(const GaugeComponent &component, double time) cons
             moment = m_session->hasUtcOffset() ? moment.toOffsetFromUtc(m_session->utcOffsetSeconds()) : moment.toLocalTime();
         }
     return moment.toString(component.clockFormat.isEmpty() ? QStringLiteral("HH:mm:ss") : component.clockFormat);
+}
+
+bool BoundGauge::secondsOfDay(double time, double *seconds) const
+{
+    if (!m_session || !m_session->startUtc().isValid())
+        {
+            return false;
+        }
+    QDateTime moment = m_session->startUtc().addMSecs(qint64(std::llround(time * 1000.0)));
+    moment = m_session->hasUtcOffset() ? moment.toOffsetFromUtc(m_session->utcOffsetSeconds()) : moment.toLocalTime();
+    *seconds = moment.time().msecsSinceStartOfDay() / 1000.0;
+    return true;
 }
 
 void BoundGauge::drawText(QPainter &painter, const Node &node, const Metric &metric, bool known, double value, double time) const
@@ -2245,7 +2631,14 @@ void BoundGauge::prepareLaps()
     const Channel *number = m_session->channel(ChannelId::Lap);
     if (number && !number->isEmpty() && int(number->valueAtIndex(number->count() - 1)) == m_laps.size() + 1)
         {
-            LapSpan open{int(m_laps.size()) + 1, number->timeAt(number->count() - 1), m_session->duration(), false, {}};
+            // where its number first shows: a lap number worked out has one reading a lap, one
+            // read from a file a reading at every row
+            int first = number->count() - 1;
+            while (first > 0 && int(number->valueAtIndex(first - 1)) == m_laps.size() + 1)
+                {
+                    --first;
+                }
+            LapSpan open{int(m_laps.size()) + 1, number->timeAt(first), m_session->duration(), false, {}};
             // its sectors so far: where the sector number went up
             if (const Channel *sector = m_session->channel(ChannelId::Sector))
                 {

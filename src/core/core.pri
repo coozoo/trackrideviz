@@ -25,6 +25,8 @@ SOURCES += \
     $$PWD/gauge/veggaugeimporter.cpp \
     $$PWD/gauge/xmlgaugeimporter.cpp \
     $$PWD/laps/lapengine.cpp \
+    $$PWD/maps/flyover.cpp \
+    $$PWD/maps/routepainter.cpp \
     $$PWD/maps/terrain.cpp \
     $$PWD/maps/tilestore.cpp \
     $$PWD/overlay/gaugetemplate.cpp \
@@ -56,11 +58,13 @@ SOURCES += \
     $$PWD/telemetry/fit/fitimporter.cpp \
     $$PWD/telemetry/gears.cpp \
     $$PWD/telemetry/gpmfimporter.cpp \
+    $$PWD/telemetry/gpsproblems.cpp \
     $$PWD/telemetry/gpximporter.cpp \
     $$PWD/telemetry/nmeaimporter.cpp \
     $$PWD/telemetry/tcximporter.cpp \
     $$PWD/telemetry/telemetryimporter.cpp \
     $$PWD/telemetry/telemetrysession.cpp \
+    $$PWD/telemetry/telemetrywriter.cpp \
     $$PWD/telemetry/vboimporter.cpp \
     $$PWD/units/units.cpp \
     $$PWD/util/gzip.cpp \
@@ -70,6 +74,7 @@ SOURCES += \
     $$PWD/video/exportplan.cpp \
     $$PWD/video/exportprofile.cpp \
     $$PWD/video/ffmpegtools.cpp \
+    $$PWD/video/lapexport.cpp \
     $$PWD/video/libav.cpp \
     $$PWD/video/libavexport.cpp \
     $$PWD/video/mediainfo.cpp \
@@ -79,6 +84,8 @@ SOURCES += \
     $$PWD/video/videojoinjob.cpp
 
 HEADERS += \
+    $$PWD/applog.h \
+    $$PWD/perfmeter.h \
     $$PWD/gauge/builtingauges.h \
     $$PWD/gauge/channelicons.h \
     $$PWD/gauge/gauge.h \
@@ -92,6 +99,8 @@ HEADERS += \
     $$PWD/gauge/veggaugeimporter.h \
     $$PWD/gauge/xmlgaugeimporter.h \
     $$PWD/laps/lapengine.h \
+    $$PWD/maps/flyover.h \
+    $$PWD/maps/routepainter.h \
     $$PWD/maps/terrain.h \
     $$PWD/maps/tilestore.h \
     $$PWD/overlay/gaugetemplate.h \
@@ -125,11 +134,13 @@ HEADERS += \
     $$PWD/telemetry/geo.h \
     $$PWD/telemetry/gears.h \
     $$PWD/telemetry/gpmfimporter.h \
+    $$PWD/telemetry/gpsproblems.h \
     $$PWD/telemetry/gpximporter.h \
     $$PWD/telemetry/nmeaimporter.h \
     $$PWD/telemetry/tcximporter.h \
     $$PWD/telemetry/telemetryimporter.h \
     $$PWD/telemetry/telemetrysession.h \
+    $$PWD/telemetry/telemetrywriter.h \
     $$PWD/telemetry/vboimporter.h \
     $$PWD/units/units.h \
     $$PWD/util/gzip.h \
@@ -140,11 +151,13 @@ HEADERS += \
     $$PWD/video/exportprofile.h \
     $$PWD/video/exportsettings.h \
     $$PWD/video/ffmpegtools.h \
+    $$PWD/video/lapexport.h \
     $$PWD/video/libav.h \
     $$PWD/video/libavexport.h \
     $$PWD/video/mediainfo.h \
     $$PWD/video/soundtrack.h \
     $$PWD/video/videoencoders.h \
+    $$PWD/video/videobackground.h \
     $$PWD/video/videojoin.h \
     $$PWD/video/videojoinjob.h
 

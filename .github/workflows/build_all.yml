@@ -18,7 +18,7 @@ permissions:
 #   * push to main          -> build everything, create a GitHub release, upload assets
 #   * push to slave / PR    -> build only, results are kept as workflow artifacts
 #   * [skip ci] in the commit message skips the run
-#   * [build linux] [build win] [build mac] [build mac dmg] [build mac zip]
+#   * [build linux] [build win] [build mac] [build mac dmg] [build mac zip] [build android]
 #     in the commit message (or PR title/body) limit the non-main build to those targets
 #
 # main uploads the source package to ppa:coozoo/trackrideviz, signed with the
@@ -46,6 +46,7 @@ jobs:
       build_mac_zip: ${{ steps.set_flags.outputs.build_mac_zip }}
       build_win: ${{ steps.set_flags.outputs.build_win }}
       build_lin: ${{ steps.set_flags.outputs.build_lin }}
+      build_and: ${{ steps.set_flags.outputs.build_and }}
       # the release's tag as GitHub names it, for the program to know which release it is
       release_tag: ${{ steps.build.outputs.VER_TAG_NAME }}_${{ github.ref }}
     steps:
@@ -105,24 +106,28 @@ jobs:
           BUILD_MAC_ZIP=0
           BUILD_WIN=0
           BUILD_LIN=0
+          BUILD_AND=0
 
           if echo "$SRC" | grep -iq '\[build mac dmg\]'; then BUILD_MAC_DMG=1; fi
           if echo "$SRC" | grep -iq '\[build mac\]'; then BUILD_MAC_DMG=1; fi
           if echo "$SRC" | grep -iq '\[build mac zip\]'; then BUILD_MAC_ZIP=1; fi
           if echo "$SRC" | grep -iq '\[build win\]'; then BUILD_WIN=1; fi
           if echo "$SRC" | grep -iq '\[build linux\]'; then BUILD_LIN=1; fi
+          if echo "$SRC" | grep -iq '\[build android\]'; then BUILD_AND=1; fi
 
-          if [[ "$BUILD_MAC_DMG" -eq 0 && "$BUILD_MAC_ZIP" -eq 0 && "$BUILD_WIN" -eq 0 && "$BUILD_LIN" -eq 0 ]]; then
+          if [[ "$BUILD_MAC_DMG" -eq 0 && "$BUILD_MAC_ZIP" -eq 0 && "$BUILD_WIN" -eq 0 && "$BUILD_LIN" -eq 0 && "$BUILD_AND" -eq 0 ]]; then
             BUILD_MAC_DMG=1
             BUILD_MAC_ZIP=1
             BUILD_WIN=1
             BUILD_LIN=1
+            BUILD_AND=1
           fi
 
           echo "build_mac_dmg=$BUILD_MAC_DMG" >> $GITHUB_OUTPUT
           echo "build_mac_zip=$BUILD_MAC_ZIP" >> $GITHUB_OUTPUT
           echo "build_win=$BUILD_WIN" >> $GITHUB_OUTPUT
           echo "build_lin=$BUILD_LIN" >> $GITHUB_OUTPUT
+          echo "build_and=$BUILD_AND" >> $GITHUB_OUTPUT
   build_release:
     name: Build release
     needs: create_release
@@ -173,6 +178,7 @@ jobs:
           # the runner's own libunwind-14-dev blocks libunwind-dev, which libgstreamer1.0-dev needs
           sudo apt-get -y remove libunwind-14-dev || true
           sudo apt-get -y install debhelper dput devscripts fakeroot zsync qt6-base-dev libqt6opengl6-dev qt6-multimedia-dev libqt6svg6-dev zlib1g-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libgl1-mesa-dev libfuse2 qt6-image-formats-plugins \
+            qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-dialogs qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtmultimedia \
             libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-gl
           # what the AppImage's own FFmpeg is built with (tools/appimage/ffmpeg-libraries.sh) and bundles
           sudo apt-get -y install nasm libx264-dev libx265-dev libvpx-dev libaom-dev libsvtav1enc-dev \
@@ -259,6 +265,15 @@ jobs:
           # display (go-appimage issue #301)
           wget -c -nv https://github.com/$(wget -q https://github.com/probonopd/go-appimage/releases/expanded_assets/continuous -O - | grep "appimagetool-.*-x86_64.AppImage" | head -n 1 | cut -d '"' -f 2)
           chmod +x appimagetool-*.AppImage
+          # The QML modules the simplified interface imports, copied in at the place Qt looks for
+          # them (its prefix, patched to inside the AppDir); the deploy then brings what their
+          # plugins link to. go-appimage would look for qmlimportscanner only under QTDIR, and
+          # 22.04 has it in /usr/lib/qt6/libexec.
+          scanner=$(ls /usr/lib/qt6/libexec/qmlimportscanner /usr/lib/qt6/bin/qmlimportscanner 2>/dev/null | head -n 1)
+          [ -n "$scanner" ] || { echo "::error::No qmlimportscanner"; exit 1; }
+          "$scanner" -rootPath qml -importPath /usr/lib/x86_64-linux-gnu/qt6/qml \
+            | python3 -c 'import json, sys; print("\n".join(sorted({i["path"] for i in json.load(sys.stdin) if i.get("type") == "module" and i.get("path")})))' \
+            | while read -r module; do echo "QML module: $module"; cp -a --parents "$module" appdir/; done
           # the folder holding Qt's plugins/; not whatever QTDIR the machine has
           QTDIR=/usr/lib/x86_64-linux-gnu/qt6 ./appimagetool-*.AppImage deploy appdir/usr/share/applications/*.desktop
           # the preview plays through GStreamer: an AppImage without its plugins crashes at start
@@ -266,6 +281,8 @@ jobs:
           echo "GStreamer plugins bundled: $plugins"
           find appdir -maxdepth 6 -type d -name plugins -exec ls {} \;
           if [ "$plugins" -eq 0 ]; then echo "::error::No GStreamer plugins in the AppImage"; exit 1; fi
+          # the simplified interface is QML: without its modules it opens no window
+          find appdir -type d -path '*/qml/QtQuick/Controls' | grep -q . || { echo "::error::No QML modules in the AppImage"; exit 1; }
           # Plugins that load modules of the system crash the bundled GStreamer as it looks them
           # over (LADSPA did, then waited forever): effects and synthesizers, and the bridges to
           # the graphics card's decoders. Pictures are decoded by the bundled FFmpeg (libav).
@@ -413,24 +430,26 @@ jobs:
       - name: Setup MSYS2 env
         if: matrix.config.os == 'windows-latest' && (github.ref == 'refs/heads/main' || needs.create_release.outputs.build_win == '1')
         uses: msys2/setup-msys2@v2
+        # UCRT64: MSYS2's MINGW64 lost Qt's multimedia, image formats and translations (2026-11)
         with:
           msystem: MSYS
           install: >-
-            mingw-w64-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-toolchain
             base-devel
             git
             p7zip
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-qt6-svg
-            mingw-w64-x86_64-qt6-multimedia
-            mingw-w64-x86_64-qt6-multimedia-ffmpeg
-            mingw-w64-x86_64-qt6-imageformats
-            mingw-w64-x86_64-qt6-translations
-            mingw-w64-x86_64-qt6-tools
-            mingw-w64-x86_64-ffmpeg
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-zlib
-            mingw-w64-x86_64-nsis
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-multimedia
+            mingw-w64-ucrt-x86_64-qt6-declarative
+            mingw-w64-ucrt-x86_64-qt6-multimedia-ffmpeg
+            mingw-w64-ucrt-x86_64-qt6-imageformats
+            mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-ffmpeg
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-nsis
             tar
       - name: get app version
         if: matrix.config.os == 'windows-latest' && (github.ref == 'refs/heads/main' || needs.create_release.outputs.build_win == '1')
@@ -444,8 +463,8 @@ jobs:
         run: |
           ls -l
           pwd
-          set MSYSTEM=MINGW64
-          ROOTMSYS=/d/a/_temp/msys64/mingw64
+          set MSYSTEM=UCRT64
+          ROOTMSYS=/d/a/_temp/msys64/ucrt64
           export PATH=$ROOTMSYS/bin:$PATH
           ls -l $ROOTMSYS/bin | grep qmake || echo "qmake not found"
           $ROOTMSYS/bin/qmake6 --version || echo "qmake failed to run"
@@ -459,8 +478,9 @@ jobs:
           # gauges and templates that come with the program, next to the .exe
           mkdir -p release/data
           cp -r data/gauges data/templates release/data/
-          windeployqt6.exe release/${{ steps.buildwin.outputs.APP_NAME }}.exe
-          # windeployqt brings Qt alone; the MinGW DLLs Qt, its plugins and FFmpeg load are named
+          # --qmldir: the QML modules the simplified interface imports
+          windeployqt6.exe --qmldir qml release/${{ steps.buildwin.outputs.APP_NAME }}.exe
+          # windeployqt brings Qt alone; the MinGW (UCRT) DLLs Qt, its plugins and FFmpeg load are named
           # here. FFmpeg's codec libraries above all: without them the video plugin does not
           # load and no video opens. libcrypto and libssl: map tiles come over https.
           shopt -s nullglob
@@ -492,7 +512,7 @@ jobs:
             # (under Wine it then recursed until the stack overflowed); ffmpeg gets it in ffmpeg/
             "libplacebo*.dll" "libdovi.dll" "libshaderc_shared.dll" "libspirv-cross-c-shared.dll"
             "libass*.dll" "libunibreak*.dll" "libvidstab.dll" "libzimg*.dll"
-            "libz-1*.dll" "libwhisper*.dll" "ggml*.dll"
+            "libz-1*.dll"
           )
           for pattern in "${DLL_PATTERNS[@]}"; do
             files=("$ROOTMSYS/bin"/$pattern)
@@ -501,6 +521,22 @@ jobs:
             fi
           done
           shopt -u nullglob
+          # and whatever those import from MSYS2, followed to the end: a list by hand misses what a
+          # new FFmpeg links (libcurl, libmpg123 came with 9.1). What is loaded only at run time
+          # (OpenSSL, plugins' backends) stays named above; vulkan-1.dll never goes here (see below)
+          while :; do
+            added=0
+            while IFS= read -r -d '' binary; do
+              for dll in $(objdump -p "$binary" | sed -n 's/^[[:space:]]*DLL Name: //p'); do
+                if [ "${dll,,}" != "vulkan-1.dll" ] && [ ! -e "release/$dll" ] && [ -e "$ROOTMSYS/bin/$dll" ]; then
+                  cp "$ROOTMSYS/bin/$dll" release/
+                  echo "also: $dll (for $(basename "$binary"))"
+                  added=1
+                fi
+              done
+            done < <(find release "$ROOTMSYS/bin/ffmpeg.exe" "$ROOTMSYS/bin/ffprobe.exe" \( -iname '*.dll' -o -iname '*.exe' \) -print0)
+            [ "$added" = 0 ] && break
+          done
           # export and the music's lengths run ffmpeg and ffprobe: in ffmpeg/ with vulkan-1.dll,
           # which their filters (libplacebo) import and Windows without a graphics driver lacks;
           # the other DLLs above they find in the program's folder, which the program puts on
@@ -556,4 +592,172 @@ jobs:
         with:
           name: ${{ steps.buildwin.outputs.APP_NAME }}_${{ steps.buildwin.outputs.VER_TAG_NAME }}_WIN64_setup.exe
           path: ./${{ steps.buildwin.outputs.APP_NAME }}_${{ steps.buildwin.outputs.VER_TAG_NAME }}_WIN64_setup.exe
+          overwrite: true
+
+  # ---------------------------------------------------------------- Android
+  # The simplified interface as an APK for 64-bit ARM. Qt for Android from Qt's own builds (with
+  # the desktop Qt of the same version, whose tools build it); the SDK and the NDK are those of
+  # the runner image. Signed with the release key from the repository's secrets (ANDROID_KEYSTORE:
+  # the keystore in base64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD), so
+  # each APK installs over the last; without them (a fork) with a debug key of the build's own.
+  build_android:
+    name: Build Android
+    needs: create_release
+    if: github.ref == 'refs/heads/main' || needs.create_release.outputs.build_and == '1'
+    runs-on: ubuntu-24.04
+    env:
+      QT_VERSION: 6.10.1
+      # the NDK that Qt was built with
+      NDK_VERSION: 27.2.12479018
+      # the Android that Qt 6.10 is made for (its target): the newest on the build machine can be
+      # a preview that Gradle does not take
+      ANDROID_PLATFORM: android-36
+      # for HTTPS (map tiles, weather): Qt for Android loads it but does not come with it
+      OPENSSL_VERSION: 3.5.9
+      # built in, as on the desktop: a release then tells when a newer one is out
+      RTV_RELEASE_TAG: ${{ github.ref == 'refs/heads/main' && needs.create_release.outputs.release_tag || '' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: get app version
+        id: build
+        run: |
+          VERSION=$(cat main.cpp |grep 'const QString APP'|awk -F\" '{print $2;}')
+          echo "VER_TAG_NAME=$VERSION-$(date +'%Y%m%d%H%M')" >> $GITHUB_OUTPUT
+          echo "APP_NAME=$(cat *.pro |grep 'TARGET ='|awk -F\= '{print $2;}'| tr -d ' ')" >> $GITHUB_OUTPUT
+          echo "RTV_ANDROID_VERSION=$VERSION" >> $GITHUB_ENV
+          # grows with every build: Android installs an update only over a lower number
+          echo "RTV_ANDROID_VERSION_CODE=$(( $(date +%s) / 60 ))" >> $GITHUB_ENV
+      - name: Java for Gradle
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Qt for the desktop (its tools build for Android)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          cache: true
+          set-env: false
+      # Qt's own Android builds: since Qt 6.7 under the host all_os, the same for every build machine
+      - name: Qt for Android
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: all_os
+          target: android
+          arch: android_arm64_v8a
+          modules: qtmultimedia
+          cache: true
+      - name: OpenSSL for Android (kept between runs)
+        id: openssl
+        uses: actions/cache@v6
+        with:
+          path: openssl-android
+          key: openssl-${{ env.OPENSSL_VERSION }}-arm64-ndk${{ env.NDK_VERSION }}-variant
+      # the program's own video engine, which exports (tools/android/ffmpeg-libraries.sh)
+      - name: FFmpeg for Android (kept between runs)
+        id: ffmpeg
+        uses: actions/cache@v6
+        with:
+          path: ffmpeg-android
+          key: ffmpeg-arm64-ndk${{ env.NDK_VERSION }}-${{ hashFiles('tools/android/ffmpeg-libraries.sh') }}
+      - name: Gradle downloads (kept between runs)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-qt${{ env.QT_VERSION }}
+      - name: Build APK
+        id: buildandroid
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          fi
+          if [ ! -d "$ANDROID_SDK_ROOT/platforms/$ANDROID_PLATFORM" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;$ANDROID_PLATFORM" > /dev/null
+          fi
+          export ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+          PLATFORM=$ANDROID_PLATFORM
+          HOST_BIN=$(dirname "$QT_ROOT_DIR")/gcc_64/bin
+          # OpenSSL from its source, named with _3 (what Qt looks for) so that Android's own
+          # libssl is not taken for it. The names come from OpenSSL's own build (shlib_variant):
+          # renamed afterwards with patchelf, the libraries' version tables broke. The target's name
+          # ends in the processor: OpenSSL takes the compiler from that part.
+          export RTV_ANDROID_OPENSSL="$PWD/openssl-android"
+          if [ "${{ steps.openssl.outputs.cache-hit }}" != "true" ]; then
+            curl -sSfL "https://github.com/openssl/openssl/releases/download/openssl-$OPENSSL_VERSION/openssl-$OPENSSL_VERSION.tar.gz" | tar xz
+            (
+              cd "openssl-$OPENSSL_VERSION"
+              export PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+              printf '%s\n' 'my %targets = (' \
+                '    "android-qt-arm64" => { inherit_from => [ "android-arm64" ], shlib_variant => "_3" },' \
+                ');' > qt-android.conf
+              ./Configure --config=qt-android.conf android-qt-arm64 shared -D__ANDROID_API__=28 no-tests no-docs > /dev/null
+              make -j$(nproc) build_libs > /dev/null
+              mkdir -p "$RTV_ANDROID_OPENSSL"
+              cp libcrypto_3.so libssl_3.so "$RTV_ANDROID_OPENSSL/"
+            )
+          fi
+          "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "$RTV_ANDROID_OPENSSL/libssl_3.so" | grep -E 'NEEDED|SONAME'
+          ls -l "$RTV_ANDROID_OPENSSL"
+          export RTV_ANDROID_FFMPEG="$PWD/ffmpeg-android"
+          if [ "${{ steps.ffmpeg.outputs.cache-hit }}" != "true" ]; then
+            tools/android/ffmpeg-libraries.sh "$ANDROID_NDK_ROOT" "$RTV_ANDROID_FFMPEG"
+          fi
+          "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "$RTV_ANDROID_FFMPEG/lib/libavcodec_rtv.so" | grep -E 'NEEDED|SONAME'
+          ls -l "$RTV_ANDROID_FFMPEG/lib"/*.so
+          echo "Qt: $QT_ROOT_DIR, NDK: $ANDROID_NDK_ROOT, platform: $PLATFORM"
+          mkdir -p build-android && cd build-android
+          "$QT_ROOT_DIR/bin/qmake" ../trackrideviz.pro CONFIG+=release
+          make -j$(nproc)
+          make INSTALL_ROOT="$PWD/android-build" install
+          SIGN=()
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            # the release key: kept outside the tree, gone with the runner
+            echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export QT_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            export QT_ANDROID_KEYSTORE_ALIAS="$ANDROID_KEY_ALIAS"
+            export QT_ANDROID_KEYSTORE_STORE_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            export QT_ANDROID_KEYSTORE_KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+            SIGN=(--release --sign)
+            echo "Signed with the release key"
+          else
+            echo "::warning::No release key in the secrets: signed with a debug key"
+          fi
+          "$HOST_BIN/androiddeployqt" --input android-trackrideviz-deployment-settings.json \
+            --output android-build --android-platform "$PLATFORM" --gradle "${SIGN[@]}"
+          # the signed one where there is a release key (an unsigned one lies beside it)
+          APK=$(find android-build/build/outputs/apk -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)
+          [ -n "$APK" ] || { echo "::error::No APK built"; exit 1; }
+          NAME=${{ steps.build.outputs.APP_NAME }}_${{ steps.build.outputs.VER_TAG_NAME }}_arm64.apk
+          mv "$APK" "../$NAME"
+          ls -l "../$NAME"
+          echo "APK_NAME=$NAME" >> $GITHUB_OUTPUT
+      - name: Upload Release Asset Android APK
+        if: github.ref == 'refs/heads/main'
+        uses: shogo82148/actions-upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create_release.outputs.upload_url }}
+          asset_path: ./${{ steps.buildandroid.outputs.APK_NAME }}
+          asset_name: ${{ steps.buildandroid.outputs.APK_NAME }}
+          asset_content_type: application/vnd.android.package-archive
+      - name: Archive Android APK
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.buildandroid.outputs.APK_NAME }}
+          path: ./${{ steps.buildandroid.outputs.APK_NAME }}
           overwrite: true

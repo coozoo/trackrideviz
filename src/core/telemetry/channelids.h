@@ -45,6 +45,8 @@ inline constexpr char DistanceTotal[] = "distanceTotal"; // m, the length of the
 inline constexpr char Braking[] = "braking";           // g, slowing down as a positive number; 0 otherwise
 inline constexpr char FallingSpeed[] = "fallingSpeed"; // m/s downwards; 0 while climbing
 inline constexpr char GlideRatio[] = "glideRatio";     // meters forwards per meter down; none unless descending
+inline constexpr char HeightAboveStart[] = "heightAboveStart"; // m above where the recording began: a drone's altitude
+inline constexpr char DistanceFromStart[] = "distanceFromStart"; // m in a straight line from where it began: from home
 // The time on the clock is not a channel: gauges bound to these show the recording's own
 // clock (TelemetrySession::startUtc) as text.
 inline constexpr char TimeOfDay[] = "timeOfDay";
@@ -62,6 +64,9 @@ inline constexpr char SectorTime[] = "sectorTime";         // s since the sector
 inline constexpr char PreviousSectorTime[] = "previousSectorTime"; // s, the last finished sector
 inline constexpr char SectorDelta[] = "sectorDelta";       // s, the last finished sector against the best of it so far
 inline constexpr char BestLapNumber[] = "bestLapNumber";   // which lap the fastest finished so far was
+// Against the reference lap (the fastest of the whole ride, or the one chosen)
+inline constexpr char ReferenceDelta[] = "referenceDelta";   // s behind (+) it at the same point of the lap
+inline constexpr char ReferenceLapTime[] = "referenceLapTime"; // s, how long it took
 // Within the lap under way, so far (the whole recording when it has no laps)
 inline constexpr char SpeedLapMax[] = "speedLapMax";       // m/s
 inline constexpr char SpeedLapAvg[] = "speedLapAvg";       // m/s
