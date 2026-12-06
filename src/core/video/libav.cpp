@@ -115,12 +115,15 @@ void Libav::useAndroid()
     // address (content://) are reached through Java
     QJniEnvironment env;
     av_jni_set_java_vm(env.javaVM(), nullptr);
+#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 3, 100)
+    // (FFmpeg 7.0 and later)
     const QJniObject context = QNativeInterface::QAndroidApplication::context();
     if (context.isValid())
         {
             // kept for as long as the program runs
             av_jni_set_android_app_ctx(env->NewGlobalRef(context.object()), nullptr);
         }
+#endif
 #endif
 }
 

@@ -62,6 +62,10 @@ public:
     // `time` seconds from the session start.
     void render(QPainter &painter, const QRectF &target, double time) const;
 
+    // Copies share their flyovers' land; after this, the gauge has its own (an export, which
+    // should neither wait for the preview nor move its land elsewhere).
+    void ownFlyovers();
+
     // The scale `channel` got ("" = the bound channel). For tests and tooltips.
     MetricRange rangeOf(const QString &channel = QString()) const;
 

@@ -2051,8 +2051,19 @@ void SimpleController::runExport()
         }
     const QString base = (m_demo ? QStringLiteral("demo") : source.completeBaseName()) + (m_gaugesOnly ? "_gauges" : "_overlay")
                          + (m_exportName.isEmpty() ? QString() : "_" + m_exportName);
+    // On a phone a file that an earlier install of the program left there is not seen, yet
+    // cannot be made again: the name is taken by making the file
+    auto taken = [](const QString &path)
+    {
+#ifdef Q_OS_ANDROID
+        QFile file(path);
+        return !file.open(QIODevice::WriteOnly | QIODevice::NewOnly);
+#else
+        return QFileInfo::exists(path);
+#endif
+    };
     QString path = QDir(folder).filePath(base + "." + suffix);
-    for (int n = 2; QFileInfo::exists(path); ++n)
+    for (int n = 2; taken(path) && n < 1000; ++n)
         {
             path = QDir(folder).filePath(QString("%1_%2.%3").arg(base).arg(n).arg(suffix));
         }

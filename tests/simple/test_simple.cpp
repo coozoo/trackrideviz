@@ -635,6 +635,12 @@ private slots:
         graph.setPosition(simple.dataDuration() / 4);
         QCOMPARE(graph.background(1.0).cacheKey(), drawn);
         QVERIFY(qAbs(graph.cursorX() - 150.0) < 1.0);
+        // narrower: the cursor (and the value's label) moves with it
+        QSignalSpy moved(&graph, &ChannelGraph::cursorXChanged);
+        graph.setWidth(300);
+        QCOMPARE(moved.count(), 1);
+        QVERIFY(qAbs(graph.cursorX() - 75.0) < 1.0);
+        graph.setWidth(600);
         // another channel: drawn again
         graph.setChannel(ChannelId::Elevation);
         QVERIFY(graph.background(1.0).cacheKey() != drawn);

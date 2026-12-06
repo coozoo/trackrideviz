@@ -305,6 +305,7 @@ bool LibavExport::Private::openDecoder(FileInput &file, Feed &feed)
         return opened;
     };
     const AVCodec *codec = nullptr;
+    bool phones = false;
 #ifdef Q_OS_ANDROID
     // the phone's own decoder where it has one for the picture: many times quicker
     if (stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
@@ -315,6 +316,7 @@ bool LibavExport::Private::openDecoder(FileInput &file, Feed &feed)
                 {
                     codec = nullptr;
                 }
+            phones = codec != nullptr;
         }
 #endif
     if (!feed.decoder)
@@ -333,8 +335,9 @@ bool LibavExport::Private::openDecoder(FileInput &file, Feed &feed)
     if (feed.decoder->codec_type == AVMEDIA_TYPE_VIDEO)
         {
             qInfo().noquote() << "export: the picture decoded by" << codec->name;
-            // the form most phones' decoders give, where it is not known yet
-            feed.format = feed.decoder->pix_fmt != AV_PIX_FMT_NONE ? feed.decoder->pix_fmt : AV_PIX_FMT_NV12;
+            // the form most phones' decoders give, whatever the file says (the stream's own until
+            // the first picture); else the decoder's
+            feed.format = phones || feed.decoder->pix_fmt == AV_PIX_FMT_NONE ? AV_PIX_FMT_NV12 : feed.decoder->pix_fmt;
             feed.width = feed.decoder->width;
             feed.height = feed.decoder->height;
         }
@@ -789,8 +792,18 @@ bool LibavExport::Private::pushDecoded(FileInput &file, Feed &feed, const AVPack
                     feed.convert = sws_getCachedContext(feed.convert, frame->width, frame->height, AVPixelFormat(frame->format),
                                                         feed.width, feed.height, feed.format, SWS_BILINEAR,
                                                         nullptr, nullptr, nullptr);
+                    if (feed.convert)
+                        {
+                            // the levels kept as the picture has them (a yuvj format counts as full)
+                            const int full = frame->color_range == AVCOL_RANGE_JPEG;
+                            const int *coefficients = sws_getCoefficients(SWS_CS_DEFAULT);
+                            sws_setColorspaceDetails(feed.convert, coefficients, full, coefficients, full, 0, 1 << 16, 1 << 16);
+                        }
                     if (!feed.converted)
                         {
+                            qInfo().noquote() << "export: decoded pictures converted from"
+                                              << av_get_pix_fmt_name(AVPixelFormat(frame->format)) << "to"
+                                              << av_get_pix_fmt_name(feed.format);
                             feed.converted = av_frame_alloc();
                         }
                     feed.converted->format = feed.format;

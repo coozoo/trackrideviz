@@ -21,7 +21,9 @@
 // draw it alike on any machine, with or without a graphics card.
 //
 // The camera is set as route videos usually are: high behind the rider and looking down at
-// them; the land around them is worked out once and kept until they have gone a good way.
+// them; the land around them is worked out once and kept until they have gone a good way. Its
+// middle is on a grid, so that which land a picture gets depends on the picture alone, not on
+// what was drawn before (an export draws several at once, in no set order).
 // Thread-safe: the preview and an export may draw with one at the same time.
 //
 // The next land is worked out while the last is drawn where a Patience lives on the drawing
@@ -119,6 +121,8 @@ public:
     static constexpr double SkyHazeFrom = 0.55;
 
     void setRoute(const QVector<Point> &route);
+    // Another flyover of the same route, with a land of its own.
+    std::shared_ptr<Flyover> sameRoute() const;
 
     // The picture, and where the rider is on it (pixels).
     QImage render(const QSize &size, const View &view, QPointF *rider = nullptr);
@@ -176,6 +180,12 @@ private:
     void drawRoute(QPainter &painter, const QSize &size, const Camera &camera, const View &view,
                    const std::function<bool(const QPointF &, double)> &hidden) const;
     bool needsPatch(const View &view) const;
+    // The land's middle for `view`: where the rider is, on a grid of a share of its radius.
+    static QPointF middleFor(const View &view);
+    // The land is the one for `view`: the same middle, size and map.
+    static bool fits(const Patch &patch, const View &view);
+    // `patch` becomes the land; one of another place is kept, the rider may come back to it.
+    void usePatch(Patch &&patch);
     // The land around `view`; reads nothing of the flyover, so it may be made in any thread.
     static Patch makePatch(const View &view);
     static std::shared_ptr<const Land> makeLand(const Patch &patch);
@@ -186,6 +196,8 @@ private:
     mutable QMutex m_mutex;
     QVector<Point> m_route;
     Patch m_patch;
+    // the land before it: frames drawn at once on both sides of a line of the grid take turns
+    Patch m_previous;
     std::shared_ptr<Pending> m_pending{std::make_shared<Pending>()};
     QElapsedTimer m_built;      // since the patch was worked out: one with tiles missing waits a while
     bool m_lastComplete{true};

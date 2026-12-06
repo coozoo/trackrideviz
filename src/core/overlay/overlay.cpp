@@ -170,6 +170,16 @@ Overlay Overlay::withGeometry(int index, double x, double y, double height, doub
     return copy;
 }
 
+Overlay Overlay::withOwnFlyovers() const
+{
+    Overlay copy = *this;
+    for (Placed &placed : copy.m_placed)
+        {
+            placed.gauge.ownFlyovers();
+        }
+    return copy;
+}
+
 namespace
 {
 // Grown outwards to even coordinates and kept inside the frame.
