@@ -130,7 +130,11 @@ When it is off:
 - or, on the **Timeline**, hold **Ctrl** and drag the data against the video until a moment you
   recognize (a start, a stop, a corner) lines up.
 
-The data of a GoPro video is already on the video's clock: there is nothing to synchronize.
+The data of a GoPro video is already on the video's clock: there is nothing to synchronize. With
+data from another device (a bike computer, a watch), a GoPro video is put in step by the camera's
+own satellite clock, which it writes into the video while it has a fix: exact to a fraction of a
+second, whatever time zones the camera and the data were set to. A video recorded without a fix
+falls back to the time in its file name.
 
 A **time-lapse** video (the camera's TimeLapse, a phone's hyperlapse) shows many seconds of the
 ride in each of its own. Set **Time-lapse** under the video to the camera's speed-up (x10, x30;

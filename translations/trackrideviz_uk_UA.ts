@@ -773,7 +773,7 @@
     </message>
     <message>
         <location filename="../src/commandline.cpp" line="394"/>
-        <location filename="../src/commandline.cpp" line="773"/>
+        <location filename="../src/commandline.cpp" line="770"/>
         <source>%1 is there already; --overwrite replaces it.</source>
         <translation>%1 вже є; --overwrite його замінює.</translation>
     </message>
@@ -813,147 +813,147 @@
         <translation>--offset потребує секунд, як-от 12.5 або -3600.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="481"/>
+        <location filename="../src/commandline.cpp" line="478"/>
         <source>The video and the data could not be put in step: %1 Give --offset.</source>
         <translation>Не вдалося узгодити відео й дані: %1 Задайте --offset.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="485"/>
+        <location filename="../src/commandline.cpp" line="482"/>
         <source>In step: %1</source>
         <translation>Узгоджено: %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="494"/>
+        <location filename="../src/commandline.cpp" line="491"/>
         <source>Waiting for the street maps...</source>
         <translation>Очікування вуличних карт...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="513"/>
+        <location filename="../src/commandline.cpp" line="510"/>
         <source>Finding the encoders this computer can use...</source>
         <translation>Пошук кодувальників, якими може користуватися цей комп’ютер...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="519"/>
+        <location filename="../src/commandline.cpp" line="516"/>
         <source>ffmpeg could not be run, or has none of the encoders this program knows: %1</source>
         <translation>Не вдалося запустити ffmpeg, або в ньому немає жодного кодувальника, відомого цій програмі: %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="530"/>
+        <location filename="../src/commandline.cpp" line="527"/>
         <source>No encoder of a graphics card works on this computer.</source>
         <translation>Жоден кодувальник відеокарти не працює на цьому комп’ютері.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="531"/>
+        <location filename="../src/commandline.cpp" line="528"/>
         <source>No encoder for the processor works here.</source>
         <translation>Жоден кодувальник для процесора тут не працює.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="552"/>
+        <location filename="../src/commandline.cpp" line="549"/>
         <source>--%1 wants a whole number from %2 to %3.</source>
         <translation>--%1 потребує цілого числа від %2 до %3.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="579"/>
+        <location filename="../src/commandline.cpp" line="576"/>
         <source>--speed is fast, balanced or small.</source>
         <translation>--speed: fast, balanced або small.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="588"/>
+        <location filename="../src/commandline.cpp" line="585"/>
         <source>--audio is copy, aac, none, opus or vorbis.</source>
         <translation>--audio: copy, aac, none, opus або vorbis.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="604"/>
+        <location filename="../src/commandline.cpp" line="601"/>
         <source>--faster wants how many times faster, 1 or more, as 4.</source>
         <translation>--faster чекає, у скільки разів швидше, 1 чи більше, як 4.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="615"/>
+        <location filename="../src/commandline.cpp" line="612"/>
         <source>--from and --to want seconds into the video, the end after the start.</source>
         <translation>--from і --to потребують секунд від початку відео, кінець після початку.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="636"/>
+        <location filename="../src/commandline.cpp" line="633"/>
         <source>The export cannot replace a file it is made from (%1).</source>
         <translation>Експорт не може замінити файл, з якого його зроблено (%1).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="641"/>
+        <location filename="../src/commandline.cpp" line="638"/>
         <source>A .%1 file cannot hold a see-through picture: save the gauges as .mov or .webm.</source>
         <translation>Файл .%1 не вміщує прозоре зображення: збережіть індикатори як .mov або .webm.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="645"/>
+        <location filename="../src/commandline.cpp" line="642"/>
         <source>There are no gauges on the video to export.</source>
         <translation>На відео немає приладів для експорту.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="649"/>
+        <location filename="../src/commandline.cpp" line="646"/>
         <source>A .%1 file cannot hold Opus or Vorbis sound: save it as .mkv, or take --audio aac.</source>
         <translation>Файл .%1 не вміщує звук Opus чи Vorbis: збережіть як .mkv або візьміть --audio aac.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="656"/>
+        <location filename="../src/commandline.cpp" line="653"/>
         <source>%1 -&gt; %2</source>
         <translation>%1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="657"/>
+        <location filename="../src/commandline.cpp" line="654"/>
         <source>Profile: %1; %2</source>
         <translation>Профіль: %1; %2</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="657"/>
+        <location filename="../src/commandline.cpp" line="654"/>
         <source>the gauges alone, see-through</source>
         <translation>лише індикатори, прозоро</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="695"/>
+        <location filename="../src/commandline.cpp" line="692"/>
         <source>left</source>
         <translation>лишилося</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="728"/>
+        <location filename="../src/commandline.cpp" line="725"/>
         <source>Done in %1: %2</source>
         <translation>Готово за %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="731"/>
+        <location filename="../src/commandline.cpp" line="728"/>
         <source>Stopped; what was done so far is in %1</source>
         <translation>Зупинено; зроблене досі - у %1</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="738"/>
+        <location filename="../src/commandline.cpp" line="735"/>
         <source>The export failed.</source>
         <translation>Експорт не вдався.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="748"/>
+        <location filename="../src/commandline.cpp" line="745"/>
         <source>--laps and --from or --to do not go together: the laps are the parts.</source>
         <translation>--laps не поєднується з --from чи --to: частини задають кола.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="755"/>
+        <location filename="../src/commandline.cpp" line="752"/>
         <source>The data has no laps: place a start/finish line in the window, or use data whose device recorded laps.</source>
         <translation>У даних немає кіл: поставте лінію старту/фінішу у вікні або візьміть дані, де пристрій записав кола.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="766"/>
+        <location filename="../src/commandline.cpp" line="763"/>
         <source>The video shows none of these laps.</source>
         <translation>Відео не показує жодного з цих кіл.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="783"/>
+        <location filename="../src/commandline.cpp" line="780"/>
         <source>Lap %1 (%2 of %3)</source>
         <translation>Коло %1 (%2 з %3)</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="792"/>
+        <location filename="../src/commandline.cpp" line="789"/>
         <source>%1 videos, one per lap.</source>
         <translation>Відео: %1, по одному на коло.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="857"/>
+        <location filename="../src/commandline.cpp" line="854"/>
         <source>Race Track Visualizer: gauges over a video, exported here without the window.
 
 Examples:
@@ -994,172 +994,172 @@ Exit codes: 0 done, 1 failed, 2 wrong arguments, 130 stopped (Ctrl+C keeps a pla
 Коди виходу: 0 готово, 1 збій, 2 неправильні аргументи, 130 зупинено (Ctrl+C лишає придатний файл).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="879"/>
+        <location filename="../src/commandline.cpp" line="876"/>
         <source>The project to export (as --project).</source>
         <translation>Проєкт для експорту (як --project).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="882"/>
+        <location filename="../src/commandline.cpp" line="879"/>
         <source>Export a video with the gauges.</source>
         <translation>Експортувати відео з індикаторами.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="883"/>
+        <location filename="../src/commandline.cpp" line="880"/>
         <source>The encoders that work on this computer: of the graphics card and of the processor.</source>
         <translation>Кодувальники, що працюють на цьому комп’ютері: відеокарти й процесора.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="884"/>
+        <location filename="../src/commandline.cpp" line="881"/>
         <source>The export profiles: the program&apos;s and those saved in the export dialog.</source>
         <translation>Профілі експорту: програмні й збережені у вікні експорту.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="885"/>
+        <location filename="../src/commandline.cpp" line="882"/>
         <source>The templates of the library.</source>
         <translation>Шаблони бібліотеки.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="886"/>
+        <location filename="../src/commandline.cpp" line="883"/>
         <source>The project to export.</source>
         <translation>Проєкт для експорту.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="887"/>
+        <location filename="../src/commandline.cpp" line="884"/>
         <source>The video (in place of the project&apos;s).</source>
         <translation>Відео (замість того, що в проєкті).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="888"/>
+        <location filename="../src/commandline.cpp" line="885"/>
         <source>No video: the gauges over a plain color as long as the data. A size, then a frame rate and a color if wanted: 1920x1080@30,#202020; &quot;transparent&quot; for the gauges alone.</source>
         <translation>Без відео: прилади на однотонному кольорі, завдовжки як дані. Розмір, далі за бажанням частота кадрів і колір: 1920x1080@30,#202020; &quot;transparent&quot; для самих приладів.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="891"/>
+        <location filename="../src/commandline.cpp" line="888"/>
         <source>The data: .fit, .gpx, .tcx, .csv, NMEA, VBO, or a GoPro video&apos;s own (in place of the project&apos;s).</source>
         <translation>Дані: .fit, .gpx, .tcx, .csv, NMEA, VBO або власні дані відео GoPro (замість тих, що в проєкті).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="892"/>
+        <location filename="../src/commandline.cpp" line="889"/>
         <source>The gauges of this template of the library, placed for the video&apos;s shape (in place of the project&apos;s).</source>
         <translation>Індикатори цього шаблону бібліотеки, розставлені під форму відео (замість тих, що в проєкті).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="893"/>
+        <location filename="../src/commandline.cpp" line="890"/>
         <source>Data time = video time + this many seconds (in place of the synchronization).</source>
         <translation>Час даних = час відео + стільки секунд (замість синхронізації).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="894"/>
+        <location filename="../src/commandline.cpp" line="891"/>
         <source>A time-lapse video: this many seconds of the data in each second of it (10, 30...).</source>
         <translation>Відео-таймлапс: стільки секунд даних у кожній його секунді (10, 30...).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="895"/>
+        <location filename="../src/commandline.cpp" line="892"/>
         <source>The file to write; its suffix (.mp4, .mkv, .mov, .webm) is the container. Without it: beside the video, named &lt;video&gt;_overlay.&lt;suffix&gt;.</source>
         <translation>Файл для запису; його розширення (.mp4, .mkv, .mov, .webm) задає контейнер. Без нього: поруч із відео, з назвою &lt;відео&gt;_overlay.&lt;розширення&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="897"/>
+        <location filename="../src/commandline.cpp" line="894"/>
         <source>Replace the output file when it is there.</source>
         <translation>Замінити вихідний файл, якщо він уже є.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="898"/>
+        <location filename="../src/commandline.cpp" line="895"/>
         <source>youtube, small, source, or one saved in the export dialog (--list-profiles).</source>
         <translation>youtube, small, source або збережений у вікні експорту (--list-profiles).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="899"/>
+        <location filename="../src/commandline.cpp" line="896"/>
         <source>builtin: FFmpeg&apos;s libraries built into the program; ffmpeg: the ffmpeg program. Without it: as in the settings (built in when the program has it).</source>
         <translation>builtin: бібліотеки FFmpeg, вбудовані в програму; ffmpeg: програма ffmpeg. Без нього: як у налаштуваннях (вбудований, якщо програма його має).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="901"/>
+        <location filename="../src/commandline.cpp" line="898"/>
         <source>This encoder exactly, as --list-encoders names it: libx264, h264_nvenc, hevc_vaapi...</source>
         <translation>Саме цей кодувальник, як його називає --list-encoders: libx264, h264_nvenc, hevc_vaapi...</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="902"/>
+        <location filename="../src/commandline.cpp" line="899"/>
         <source>An encoder of the graphics card for the profile&apos;s codec.</source>
         <translation>Кодувальник відеокарти для кодека профілю.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="903"/>
+        <location filename="../src/commandline.cpp" line="900"/>
         <source>An encoder of the processor for the profile&apos;s codec.</source>
         <translation>Кодувальник процесора для кодека профілю.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="904"/>
+        <location filename="../src/commandline.cpp" line="901"/>
         <source>Video bitrate in kbit/s.</source>
         <translation>Бітрейт відео в kbit/s.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="905"/>
+        <location filename="../src/commandline.cpp" line="902"/>
         <source>Constant quality instead of a bitrate, on the encoder&apos;s own scale (lower is better).</source>
         <translation>Стала якість замість бітрейту, за власною шкалою кодувальника (менше - краще).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="906"/>
+        <location filename="../src/commandline.cpp" line="903"/>
         <source>fast, balanced or small: encoding time against file size.</source>
         <translation>fast, balanced або small: час кодування проти розміру файлу.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="907"/>
+        <location filename="../src/commandline.cpp" line="904"/>
         <source>Output height in pixels (never larger than the video); 0: as the video.</source>
         <translation>Висота результату в пікселях (ніколи не більша за відео); 0: як у відео.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="908"/>
+        <location filename="../src/commandline.cpp" line="905"/>
         <source>copy, aac, none, opus or vorbis (opus and vorbis go into .mkv).</source>
         <translation>copy, aac, none, opus або vorbis (opus і vorbis ідуть у .mkv).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="909"/>
+        <location filename="../src/commandline.cpp" line="906"/>
         <source>Sound bitrate in kbit/s, when the sound is encoded again.</source>
         <translation>Бітрейт звуку в kbit/s, коли звук кодується наново.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="910"/>
+        <location filename="../src/commandline.cpp" line="907"/>
         <source>The gauges alone on a see-through background, for another editor: .mov (ProRes 4444) or .webm.</source>
         <translation>Лише індикатори на прозорому тлі, для іншого редактора: .mov (ProRes 4444) або .webm.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="911"/>
+        <location filename="../src/commandline.cpp" line="908"/>
         <source>Start this many seconds into the video.</source>
         <translation>Почати через стільки секунд від початку відео.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="912"/>
+        <location filename="../src/commandline.cpp" line="909"/>
         <source>End this many seconds into the video.</source>
         <translation>Закінчити через стільки секунд від початку відео.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="913"/>
+        <location filename="../src/commandline.cpp" line="910"/>
         <source>One video per lap, named &lt;output&gt;_lapNN: all, or laps as 3 or 1,4-6.</source>
         <translation>Окреме відео на коло, з назвою &lt;output&gt;_lapNN: all або кола як 3 чи 1,4-6.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="914"/>
+        <location filename="../src/commandline.cpp" line="911"/>
         <source>The output plays this many times faster, without the camera&apos;s sound (2, 4, 10...).</source>
         <translation>Результат грає у стільки разів швидше, без звуку камери (2, 4, 10...).</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="915"/>
+        <location filename="../src/commandline.cpp" line="912"/>
         <source>No progress, only the outcome.</source>
         <translation>Без прогресу, лише результат.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="916"/>
+        <location filename="../src/commandline.cpp" line="913"/>
         <source>Qt&apos;s own messages too, for finding out what goes wrong.</source>
         <translation>Також власні повідомлення Qt, щоб з’ясувати, що йде не так.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="936"/>
+        <location filename="../src/commandline.cpp" line="933"/>
         <source>--engine takes builtin or ffmpeg, not %1.</source>
         <translation>--engine приймає builtin або ffmpeg, а не %1.</translation>
     </message>
     <message>
-        <location filename="../src/commandline.cpp" line="941"/>
+        <location filename="../src/commandline.cpp" line="938"/>
         <source>This build has no engine of its own: it exports with the ffmpeg program.</source>
         <translation>Ця збірка не має власного рушія: експортує програмою ffmpeg.</translation>
     </message>
@@ -4422,7 +4422,7 @@ Comes with the program; it cannot be deleted.</source>
 <context>
     <name>GpmfImporter</name>
     <message>
-        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="523"/>
+        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="534"/>
         <source>Cannot open %1: %2</source>
         <translation>Не вдалося відкрити %1: %2</translation>
     </message>
@@ -4442,12 +4442,12 @@ Comes with the program; it cannot be deleted.</source>
         <translation>У відео немає власних даних. Координати у свої відео записують лише камери GoPro.</translation>
     </message>
     <message>
-        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="534"/>
+        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="545"/>
         <source>The camera had no satellite fix while this video was recorded: there are no positions in it.</source>
         <translation>Під час запису цього відео камера не мала сигналу супутників: координат у ньому немає.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="593"/>
+        <location filename="../src/core/telemetry/gpmfimporter.cpp" line="604"/>
         <source>GoPro, %n chapter(s) from %1</source>
         <translation>
             <numerusform>GoPro, %n частина від %1</numerusform>
@@ -5516,7 +5516,7 @@ They can be joined by encoding them again. That takes a while; the joined video 
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2730"/>
+        <location filename="../src/mainwindow.cpp" line="2726"/>
         <source>Time in the data at the first frame of the video.
 Increase it if the gauges are late compared to the picture.</source>
         <translation>Час у даних, що відповідає першому кадру відео.
@@ -5528,7 +5528,7 @@ Increase it if the gauges are late compared to the picture.</source>
         <translation>Авто</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2732"/>
+        <location filename="../src/mainwindow.cpp" line="2728"/>
         <source>Set the offset from the recording time of the video and the data</source>
         <translation>Визначити зсув за часом запису відео та даних</translation>
     </message>
@@ -6341,7 +6341,7 @@ It appears among the templates in the library.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="355"/>
         <location filename="../src/mainwindow.cpp" line="364"/>
-        <location filename="../src/mainwindow.cpp" line="3358"/>
+        <location filename="../src/mainwindow.cpp" line="3354"/>
         <source>Check for updates</source>
         <translation>Перевірка оновлень</translation>
     </message>
@@ -6604,147 +6604,147 @@ It appears among the templates in the library.</source>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2667"/>
-        <location filename="../src/mainwindow.cpp" line="2759"/>
+        <location filename="../src/mainwindow.cpp" line="2755"/>
         <source>Video: %1</source>
         <translation>Відео: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2753"/>
+        <location filename="../src/mainwindow.cpp" line="2749"/>
         <source>Video: none, the gauges over %1 (%2 x %3, %4 fps)</source>
         <translation>Відео: немає, прилади на %1 (%2 x %3, %4 fps)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2754"/>
+        <location filename="../src/mainwindow.cpp" line="2750"/>
         <source>nothing</source>
         <translation>нічому</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2961"/>
+        <location filename="../src/mainwindow.cpp" line="2957"/>
         <source>The rider did not move there: no road to mark.</source>
         <translation>Там гонщик не рухався: немає дороги, щоб позначити.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3009"/>
+        <location filename="../src/mainwindow.cpp" line="3005"/>
         <source>The video does not show that part of the data.</source>
         <translation>Відео не показує цієї частини даних.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3012"/>
+        <location filename="../src/mainwindow.cpp" line="3008"/>
         <source>Cut the video</source>
         <translation>Вирізати відео</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3024"/>
-        <location filename="../src/mainwindow.cpp" line="3027"/>
+        <location filename="../src/mainwindow.cpp" line="3020"/>
+        <location filename="../src/mainwindow.cpp" line="3023"/>
         <source>GPX track (*.gpx)</source>
         <translation>Трек GPX (*.gpx)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3025"/>
-        <location filename="../src/mainwindow.cpp" line="3044"/>
+        <location filename="../src/mainwindow.cpp" line="3021"/>
+        <location filename="../src/mainwindow.cpp" line="3040"/>
         <source>Save data</source>
         <translation>Зберегти дані</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3027"/>
+        <location filename="../src/mainwindow.cpp" line="3023"/>
         <source>CSV, every channel (*.csv)</source>
         <translation>CSV, усі канали (*.csv)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3044"/>
+        <location filename="../src/mainwindow.cpp" line="3040"/>
         <source>Could not save %1: %2</source>
         <translation>Не вдалося зберегти %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3047"/>
+        <location filename="../src/mainwindow.cpp" line="3043"/>
         <source>Saved %1</source>
         <translation>Збережено %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3359"/>
+        <location filename="../src/mainwindow.cpp" line="3355"/>
         <source>This copy was not built for a release (it is a development build or a distribution&apos;s package), so it cannot tell how new it is. The releases are &lt;a href=&quot;%1&quot;&gt;here&lt;/a&gt;.</source>
         <translation>Цю копію зібрано не для випуску (це збірка для розробки або пакет дистрибутива), тож вона не може сказати, наскільки вона нова. Випуски - &lt;a href=&quot;%1&quot;&gt;тут&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3378"/>
+        <location filename="../src/mainwindow.cpp" line="3374"/>
         <source>Version %1</source>
         <translation>Версія %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3384"/>
+        <location filename="../src/mainwindow.cpp" line="3380"/>
         <source>Version %1 of %2 is out, made on %3. This one is %4, of %5.</source>
         <translation>Вийшла версія %1 програми %2, зібрана %3. Ця - %4, від %5.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3392"/>
+        <location filename="../src/mainwindow.cpp" line="3388"/>
         <source>No notes came with it.</source>
         <translation>Опису змін немає.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3398"/>
+        <location filename="../src/mainwindow.cpp" line="3394"/>
         <source>Update now</source>
         <translation>Оновити зараз</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3407"/>
+        <location filename="../src/mainwindow.cpp" line="3403"/>
         <source>Open the release page</source>
         <translation>Відкрити сторінку випуску</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3412"/>
+        <location filename="../src/mainwindow.cpp" line="3408"/>
         <source>Skip this version</source>
         <translation>Пропустити цю версію</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3413"/>
+        <location filename="../src/mainwindow.cpp" line="3409"/>
         <source>Later</source>
         <translation>Пізніше</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3444"/>
-        <location filename="../src/mainwindow.cpp" line="3459"/>
+        <location filename="../src/mainwindow.cpp" line="3440"/>
+        <location filename="../src/mainwindow.cpp" line="3455"/>
         <source>Update</source>
         <translation>Оновлення</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3444"/>
+        <location filename="../src/mainwindow.cpp" line="3440"/>
         <source>Version %1 is in place. Restart now to use it?</source>
         <translation>Версію %1 встановлено. Перезапустити зараз, щоб нею користуватися?</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3447"/>
+        <location filename="../src/mainwindow.cpp" line="3443"/>
         <source>Version %1 starts the next time the program does.</source>
         <translation>Версія %1 запуститься наступного разу, коли запуститься програма.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3459"/>
+        <location filename="../src/mainwindow.cpp" line="3455"/>
         <source>Could not start %1. Start it by hand, or take the new version from the release page.</source>
         <translation>Не вдалося запустити %1. Запустіть його вручну або завантажте нову версію зі сторінки випуску.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3502"/>
+        <location filename="../src/mainwindow.cpp" line="3498"/>
         <source>Change the gauges in the simplified interface</source>
         <translation>Змінити прилади в спрощеному інтерфейсі</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3503"/>
+        <location filename="../src/mainwindow.cpp" line="3499"/>
         <source>Change the music in the simplified interface</source>
         <translation>Змінити музику в спрощеному інтерфейсі</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3504"/>
+        <location filename="../src/mainwindow.cpp" line="3500"/>
         <source>Change the laps in the simplified interface</source>
         <translation>Змінити кола в спрощеному інтерфейсі</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3522"/>
+        <location filename="../src/mainwindow.cpp" line="3518"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;Version %2&lt;br&gt;&lt;br&gt;Telemetry overlays for action camera video.&lt;br&gt;&lt;br&gt;Author: coozoo&lt;br&gt;&lt;a href=&quot;%3&quot;&gt;%3&lt;/a&gt;&lt;br&gt;Licensed under the GNU GPL v3.&lt;br&gt;&lt;br&gt;&lt;img src=&quot;:/images/icons/flag-ukraine.svg&quot; width=&quot;24&quot; height=&quot;16&quot;&gt; &lt;a href=&quot;%4&quot;&gt;Support Ukraine&lt;/a&gt; in its fight for independence against the empire.</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;Версія %2&lt;br&gt;&lt;br&gt;Накладання телеметрії на відео з екшн-камер.&lt;br&gt;&lt;br&gt;Автор: coozoo&lt;br&gt;&lt;a href=&quot;%3&quot;&gt;%3&lt;/a&gt;&lt;br&gt;Ліцензія GNU GPL v3.&lt;br&gt;&lt;br&gt;&lt;img src=&quot;:/images/icons/flag-ukraine.svg&quot; width=&quot;24&quot; height=&quot;16&quot;&gt; &lt;a href=&quot;%4&quot;&gt;Підтримайте Україну&lt;/a&gt; у боротьбі за незалежність проти імперії.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1497"/>
         <location filename="../src/mainwindow.cpp" line="2678"/>
-        <location filename="../src/mainwindow.cpp" line="3514"/>
+        <location filename="../src/mainwindow.cpp" line="3510"/>
         <source>Set by hand.</source>
         <translation>Задано вручну.</translation>
     </message>
@@ -6814,69 +6814,69 @@ It appears among the templates in the library.</source>
         <translation>Дані взято з цього відео: синхронізувати нічого.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2705"/>
+        <location filename="../src/mainwindow.cpp" line="2701"/>
         <source>Not synchronized: %1 Set the offset by hand.</source>
         <translation>Не синхронізовано: %1 Задайте зсув вручну.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2759"/>
-        <location filename="../src/mainwindow.cpp" line="2764"/>
+        <location filename="../src/mainwindow.cpp" line="2755"/>
+        <location filename="../src/mainwindow.cpp" line="2760"/>
         <source>none</source>
         <translation>немає</translation>
     </message>
     <message>
+        <location filename="../src/mainwindow.cpp" line="2760"/>
         <location filename="../src/mainwindow.cpp" line="2764"/>
-        <location filename="../src/mainwindow.cpp" line="2768"/>
         <source>Data: %1</source>
         <translation>Дані: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2771"/>
+        <location filename="../src/mainwindow.cpp" line="2767"/>
         <source>  and %1, shifted by %2 s</source>
         <translation>  і %1, зсув %2 s</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2777"/>
+        <location filename="../src/mainwindow.cpp" line="2773"/>
         <source>Start: %1 UTC</source>
         <translation>Початок: %1 UTC</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2779"/>
+        <location filename="../src/mainwindow.cpp" line="2775"/>
         <source>Duration: %1</source>
         <translation>Тривалість: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2780"/>
+        <location filename="../src/mainwindow.cpp" line="2776"/>
         <source>Laps: %1, pauses: %2</source>
         <translation>Кіл: %1, пауз: %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2783"/>
+        <location filename="../src/mainwindow.cpp" line="2779"/>
         <source>Fetching the heights of the terrain...</source>
         <translation>Завантаження висот рельєфу...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2787"/>
+        <location filename="../src/mainwindow.cpp" line="2783"/>
         <source>Fetching the weather of the ride...</source>
         <translation>Завантаження погоди поїздки...</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2791"/>
+        <location filename="../src/mainwindow.cpp" line="2787"/>
         <source>Weather: %1</source>
         <translation>Погода: %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2796"/>
+        <location filename="../src/mainwindow.cpp" line="2792"/>
         <source>Warnings:</source>
         <translation>Попередження:</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2822"/>
+        <location filename="../src/mainwindow.cpp" line="2818"/>
         <source>Not recorded: worked out from the other measurements</source>
         <translation>Не записано: обчислено з інших вимірів</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="2815"/>
+        <location filename="../src/mainwindow.cpp" line="2811"/>
         <source>%1: %n samples</source>
         <translation>
             <numerusform>%1: %n відлік</numerusform>
@@ -6885,12 +6885,12 @@ It appears among the templates in the library.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2883"/>
+        <location filename="../src/mainwindow.cpp" line="2879"/>
         <source>Click on the route to place the start/finish line.</source>
         <translation>Клацніть на маршруті, щоб поставити лінію старту/фінішу.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2876"/>
+        <location filename="../src/mainwindow.cpp" line="2872"/>
         <source>The direction of travel is not known there.</source>
         <translation>Напрямок руху там невідомий.</translation>
     </message>
@@ -6947,37 +6947,37 @@ It appears among the templates in the library.</source>
         <translation>Замінити власні шрифти</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2886"/>
+        <location filename="../src/mainwindow.cpp" line="2882"/>
         <source>Place start/finish line</source>
         <translation>Поставити лінію старту/фінішу</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2892"/>
+        <location filename="../src/mainwindow.cpp" line="2888"/>
         <source>Click on the route to place the sector line.</source>
         <translation>Клацніть на маршруті, щоб поставити лінію сектора.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2895"/>
+        <location filename="../src/mainwindow.cpp" line="2891"/>
         <source>Add sector line</source>
         <translation>Додати лінію сектора</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2941"/>
+        <location filename="../src/mainwindow.cpp" line="2937"/>
         <source>Click on the route to mark a surface.</source>
         <translation>Клацніть на маршруті, щоб позначити покриття.</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="2966"/>
+        <location filename="../src/mainwindow.cpp" line="2962"/>
         <source>Mark surface</source>
         <translation>Позначити покриття</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3199"/>
+        <location filename="../src/mainwindow.cpp" line="3195"/>
         <source>Change the data sources</source>
         <translation>Змінити джерела даних</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="3521"/>
+        <location filename="../src/mainwindow.cpp" line="3517"/>
         <source>About</source>
         <translation>Про програму</translation>
     </message>
@@ -8244,19 +8244,19 @@ It appears among the templates in the library.</source>
         <translation>Дані взято з цього відео.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1483"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1481"/>
         <source>In step by the clocks.</source>
         <translation>Синхронізовано за годинниками.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1487"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1485"/>
         <source>Not in step: move the data until the gauges match the picture.</source>
         <translation>Не синхронізовано: зсувайте дані, доки прилади не збігатимуться із зображенням.</translation>
     </message>
     <message>
         <location filename="../src/simple/simplecontroller.cpp" line="1305"/>
-        <location filename="../src/simple/simplecontroller.cpp" line="1495"/>
-        <location filename="../src/simple/simplecontroller.cpp" line="1504"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1493"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1502"/>
         <source>Moved by hand.</source>
         <translation>Зсунуто вручну.</translation>
     </message>
@@ -8315,62 +8315,67 @@ It appears among the templates in the library.</source>
         <translation>Демо-поїздка: відкрийте власні дані, щоб узгодити їх із відео.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1688"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1481"/>
+        <source>In step by the camera&apos;s satellite clock.</source>
+        <translation>Узгоджено за супутниковим годинником камери.</translation>
+    </message>
+    <message>
+        <location filename="../src/simple/simplecontroller.cpp" line="1686"/>
         <source>As in the settings</source>
         <translation>Як у налаштуваннях</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1952"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1950"/>
         <source>The end has to be after the start.</source>
         <translation>Кінець має бути після початку.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1974"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1972"/>
         <source>This lap is not in the video.</source>
         <translation>Цього кола немає у відео.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1980"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1978"/>
         <source>lap%1</source>
         <translation>lap%1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1994"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1992"/>
         <source>Finding the encoders this device can use...</source>
         <translation>Пошук кодувальників, доступних на цьому пристрої...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2018"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2016"/>
         <source>No encoder works on this device.</source>
         <translation>На цьому пристрої не працює жоден кодувальник.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2085"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2083"/>
         <source>Exporting... %1 %</source>
         <translation>Експорт... %1 %</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2093"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2091"/>
         <source>Starting...</source>
         <translation>Запуск...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2124"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2122"/>
         <source>Saved %1</source>
         <translation>Збережено %1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2128"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2126"/>
         <source>Stopped: what was done is in %1</source>
         <translation>Зупинено: зроблене збережено в %1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2131"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2129"/>
         <source>Canceled.</source>
         <translation>Скасовано.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2134"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2132"/>
         <source>The export failed.</source>
         <translation>Експорт не вдався.</translation>
     </message>
@@ -9005,39 +9010,50 @@ Shift+перетягування позначає частину; клацанн
 <context>
     <name>VideoSync</name>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="48"/>
+        <location filename="../src/core/sync/videosync.cpp" line="51"/>
         <source>The video file name holds no recording time.</source>
         <translation>У назві відеофайлу немає часу запису.</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="53"/>
+        <location filename="../src/core/sync/videosync.cpp" line="56"/>
+        <location filename="../src/core/sync/videosync.cpp" line="124"/>
         <source>The data has no absolute time.</source>
         <translation>Дані не містять абсолютного часу.</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="66"/>
+        <location filename="../src/core/sync/videosync.cpp" line="69"/>
         <source>time zone from the data, %1</source>
         <translation>часовий пояс із даних, %1</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="67"/>
+        <location filename="../src/core/sync/videosync.cpp" line="70"/>
         <source>time zone of this computer, %1</source>
         <translation>часовий пояс цього комп’ютера, %1</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="72"/>
+        <location filename="../src/core/sync/videosync.cpp" line="75"/>
         <source>File name time (%1).</source>
         <translation>Час із назви файлу (%1).</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="88"/>
+        <location filename="../src/core/sync/videosync.cpp" line="91"/>
         <source>File name time (%1) did not overlap the data; shifted by %2 min to make it fit. Check it.</source>
         <translation>Час із назви файлу (%1) не збігався з даними; зсунуто на %2 min, щоб сумістити. Перевірте.</translation>
     </message>
     <message>
-        <location filename="../src/core/sync/videosync.cpp" line="95"/>
+        <location filename="../src/core/sync/videosync.cpp" line="98"/>
         <source>The video and the data were not recorded at the same time.</source>
         <translation>Відео та дані записано в різний час.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/sync/videosync.cpp" line="131"/>
+        <source>By the camera&apos;s satellite clock the video was not recorded while the data was.</source>
+        <translation>За супутниковим годинником камери відео знято не тоді, коли записано дані.</translation>
+    </message>
+    <message>
+        <location filename="../src/core/sync/videosync.cpp" line="137"/>
+        <source>The camera&apos;s satellite clock (%1 UTC).</source>
+        <translation>Супутниковий годинник камери (%1 UTC).</translation>
     </message>
 </context>
 <context>

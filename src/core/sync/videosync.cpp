@@ -1,5 +1,8 @@
 #include "videosync.h"
 
+#include "../telemetry/gpmfimporter.h"
+
+#include <QFileInfo>
 #include <QRegularExpression>
 
 #include <cmath>
@@ -93,5 +96,44 @@ VideoSync::Result VideoSync::match(const TelemetrySession &session, const QDateT
                 }
         }
     result.explanation = tr("The video and the data were not recorded at the same time.");
+    return result;
+}
+
+VideoSync::Result VideoSync::byClocks(const TelemetrySession &session, const QString &videoPath, double videoDuration,
+                                      double rate)
+{
+    QDateTime utc;
+    double videoTime = 0.0;
+    if (session.startUtc().isValid() && GpmfImporter::cameraClock(videoPath, &utc, &videoTime))
+        {
+            return matchCameraClock(session, utc, videoTime, videoDuration, rate);
+        }
+    const QDateTime wallClock = wallClockFromFileName(QFileInfo(videoPath).fileName());
+    // what this computer's time zone was at that date and time
+    const int systemUtcOffset = wallClock.isValid() ? QDateTime(wallClock.date(), wallClock.time()).offsetFromUtc() : 0;
+    // a time-lapse covers its length times its rate of the data
+    return match(session, wallClock, videoDuration * rate, systemUtcOffset);
+}
+
+VideoSync::Result VideoSync::matchCameraClock(const TelemetrySession &session, const QDateTime &utc, double videoTime,
+                                              double videoDuration, double rate)
+{
+    Result result;
+    if (!session.startUtc().isValid())
+        {
+            result.explanation = tr("The data has no absolute time.");
+            return result;
+        }
+    // the data's time at that moment, less the data that went by before it in the video
+    const double offset = session.startUtc().msecsTo(utc) / 1000.0 - videoTime * rate;
+    if (offset > session.duration() || offset + videoDuration * rate < 0.0)
+        {
+            result.explanation = tr("By the camera's satellite clock the video was not recorded while the data was.");
+            return result;
+        }
+    result.ok = true;
+    result.cameraClock = true;
+    result.offsetSeconds = offset;
+    result.explanation = tr("The camera's satellite clock (%1 UTC).").arg(utc.toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")));
     return result;
 }
