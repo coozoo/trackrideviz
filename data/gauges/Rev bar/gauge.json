@@ -1,0 +1,98 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Rev bar",
+    "size": [
+        560,
+        170
+    ],
+    "supportedTypes": [
+        "engineRpm"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                560,
+                170
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/lit.svg",
+            "frame": [
+                0,
+                0,
+                560,
+                170
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 20,
+                    "maxX": 421.0
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                20,
+                142
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 24,
+                "bold": true,
+                "italic": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                482,
+                78
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 96,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 0,
+            "hideWhenUnknown": true,
+            "channel": "gear"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                482,
+                146
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 24,
+                "bold": true
+            },
+            "color": "accent",
+            "align": "center",
+            "valign": "center",
+            "precision": 0,
+            "channel": "speed"
+        }
+    ]
+}

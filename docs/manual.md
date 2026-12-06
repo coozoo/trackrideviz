@@ -114,7 +114,8 @@ chest strap, a power meter - to the main data, lined up by their clocks or shift
 
 What the recording lacks is **worked out** from the rest and shown in italics in the channel
 lists: distance, speed, heading, grade, climb and descent, vertical speed, G-forces, pace,
-averages, gears (from the speed and the cadence with the bike set up in Settings > Bike) and an
+averages, altitude (height above where the recording began, as a drone shows it) and the distance
+from the start in a straight line, gears (from the speed and the cadence with the bike set up in Settings > Bike) and an
 **estimated power** (Settings > Power, with the weather and the surfaces when known). An estimate
 never replaces a recorded power.
 
@@ -191,6 +192,10 @@ laid out for the video's shape.
   on as one file.
 - Gauges and templates that come with the program carry a padlock: they can be used and copied,
   not changed.
+- Templates come for cycling, running (each with a man or a woman figure where the gauges show
+  one), track days and cars, motorcycles, drones, light aircraft, skydiving, boats and dashcams.
+  Gauges that need a car's logger (engine speed, throttle, steering) rest at zero without one;
+  heart rate zones are counted from a maximum of 190 bpm.
 
 ## 9. Laps, sectors and surfaces
 

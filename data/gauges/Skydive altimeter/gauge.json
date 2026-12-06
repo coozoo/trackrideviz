@@ -1,0 +1,272 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Skydive altimeter",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "heightAboveStart",
+        "elevation"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200.0,
+                60.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "0"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                270.0,
+                78.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "1"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                321.2,
+                130.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "2"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                340.0,
+                200.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "3"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                321.2,
+                270.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "4"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                270.0,
+                321.2
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200.0,
+                340.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "6"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                130.0,
+                321.2
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "7"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                78.8,
+                270.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "8"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                60.0,
+                200.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "9"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                78.8,
+                130.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "10"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                130.0,
+                78.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "11"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200,
+                254
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#333333",
+            "align": "center",
+            "valign": "center",
+            "text": "\u00d7 1000 FT"
+        },
+        {
+            "type": "image",
+            "image": "images/hand.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": 0,
+                    "maxAngle": 360,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": 0,
+                    "maxValue": 12000
+                }
+            ],
+            "unit": "ft"
+        }
+    ]
+}

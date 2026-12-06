@@ -241,6 +241,11 @@ ChannelDisplay ChannelFormat::displayFor(const QString &id, const QString &store
             const QString name = id == ChannelId::ElevationMax ? tr("Highest point") : tr("Lowest point");
             return imperial ? ChannelDisplay{name, tr("ft"), kMetersToFeet, 0.0, 0} : ChannelDisplay{name, tr("m"), 1.0, 0.0, 0};
         }
+    if (id == ChannelId::HeightAboveStart || id == ChannelId::DistanceFromStart)
+        {
+            const QString name = id == ChannelId::HeightAboveStart ? tr("Altitude") : tr("From the start");
+            return imperial ? ChannelDisplay{name, tr("ft"), kMetersToFeet, 0.0, 0} : ChannelDisplay{name, tr("m"), 1.0, 0.0, 0};
+        }
     if (id == ChannelId::DistanceTotal)
         {
             return imperial ? ChannelDisplay{tr("Whole distance"), tr("mi"), kMetersToMiles, 0.0, 2}
@@ -352,7 +357,8 @@ ChannelDisplay ChannelFormat::displayIn(const QString &id, const QString &stored
             apply(speeds, int(std::size(speeds)));
         }
     else if (id == ChannelId::Elevation || id == ChannelId::Distance || id == ChannelId::ElevationMax
-             || id == ChannelId::ElevationMin || id == ChannelId::DistanceTotal || storedUnit == QLatin1String("m"))
+             || id == ChannelId::ElevationMin || id == ChannelId::DistanceTotal || id == ChannelId::HeightAboveStart
+             || id == ChannelId::DistanceFromStart || storedUnit == QLatin1String("m"))
         {
             apply(lengths, int(std::size(lengths)));
         }

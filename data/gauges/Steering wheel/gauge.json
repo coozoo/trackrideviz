@@ -1,0 +1,73 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Steering wheel",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "steeringAngle"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/wheel.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": -540,
+                    "maxAngle": 540,
+                    "pivot": [
+                        200,
+                        190
+                    ],
+                    "minValue": -540,
+                    "maxValue": 540
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                208,
+                386
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "showPlus": true
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                210,
+                386
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "left",
+            "valign": "center",
+            "text": "\u00b0"
+        }
+    ]
+}

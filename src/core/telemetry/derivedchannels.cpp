@@ -854,6 +854,44 @@ TelemetrySessionPtr DerivedChannels::complete(const TelemetrySessionPtr &origina
         {
             same(ChannelId::DistanceTotal, "m", session->channel(ChannelId::Distance)->maxValue());
         }
+    // a drone's height and how far it is from home: both from where the recording began
+    if (has(*session, ChannelId::Elevation) && !has(*session, ChannelId::HeightAboveStart))
+        {
+            QVector<double> height = smooth(sample(session->channel(ChannelId::Elevation), grid), grid.span(2.5));
+            const auto first = std::find_if(height.cbegin(), height.cend(), [](double e) { return std::isfinite(e); });
+            if (first != height.cend())
+                {
+                    const double start = *first;
+                    for (double &e : height)
+                        {
+                            e -= start;
+                        }
+                    store(*session, ChannelId::HeightAboveStart, "m", grid, height);
+                }
+        }
+    if (positions && !has(*session, ChannelId::DistanceFromStart))
+        {
+            QVector<double> away(n, kNaN);
+            double homeLat = kNaN;
+            double homeLon = kNaN;
+            for (int i = 0; i < n; ++i)
+                {
+                    bool ok = false;
+                    const double la = lat->valueAt(grid.t.at(i), &ok);
+                    const double lo = lon->valueAt(grid.t.at(i));
+                    if (!ok || !grid.valid.at(i) || !std::isfinite(la) || !std::isfinite(lo))
+                        {
+                            continue;
+                        }
+                    if (!std::isfinite(homeLat))
+                        {
+                            homeLat = la;
+                            homeLon = lo;
+                        }
+                    away[i] = Geo::distanceMeters(homeLat, homeLon, la, lo);
+                }
+            store(*session, ChannelId::DistanceFromStart, "m", grid, away);
+        }
     if (has(*session, ChannelId::GForceLongitudinal) && !has(*session, ChannelId::Braking))
         {
             QVector<double> braking = sample(session->channel(ChannelId::GForceLongitudinal), grid);

@@ -18,9 +18,11 @@
 #include "maps/tilestore.h"
 #include "overlay/gaugetemplate.h"
 #include "telemetry/channelids.h"
+#include "telemetry/channel.h"
 #include "telemetry/demosession.h"
 #include "telemetry/derivedchannels.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
@@ -31,7 +33,10 @@
 #include <QPainter>
 #include <QTimer>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <memory>
 
 namespace
 {
@@ -39,10 +44,98 @@ const double kMoments[] = {60.0, DemoSession::ShowcaseTime, 420.0};
 
 TelemetrySessionPtr sampleRide()
 {
-    const TelemetrySessionPtr ride = DerivedChannels::complete(DemoSession::create());
+    auto demo = std::make_shared<TelemetrySession>(*DemoSession::create());
+    // a clock, and what a car's logger adds, made up from the ride: for clocks and motorsport gauges
+    demo->setStartUtc(QDateTime(QDate(2026, 6, 14), QTime(7, 42, 10), Qt::UTC));
+    demo->setUtcOffsetSeconds(3 * 3600);
+    const Channel *speed = demo->channel(ChannelId::Speed);
+    const Channel *heading = demo->channel(ChannelId::Heading);
+    const Channel *sideways = demo->channel(ChannelId::GForceLateral);
+    if (speed)
+        {
+            Channel &rpm = demo->channelForWriting("engineRpm", "rpm");
+            Channel &gear = demo->channelForWriting("gear", QString());
+            Channel &throttle = demo->channelForWriting("throttlePosition", "%");
+            Channel &steering = demo->channelForWriting("steeringAngle", "deg");
+            Channel &lean = demo->channelForWriting(ChannelId::LeanAngle, "deg");
+            double previous = speed->valueAtIndex(0);
+            for (int i = 0; i < speed->count(); ++i)
+                {
+                    const double t = speed->timeAt(i);
+                    const double v = speed->valueAtIndex(i) * 3.6;
+                    const int g = std::clamp(int(v / 9.0) + 1, 1, 6);
+                    gear.append(t, g);
+                    rpm.append(t, 1500.0 + std::fmod(v, 9.0) / 9.0 * 5500.0);
+                    throttle.append(t, std::clamp(50.0 + (v - previous) * 25.0, 0.0, 100.0));
+                    const double turn = heading ? std::sin(heading->valueAt(t) * 0.05) : 0.0;
+                    steering.append(t, turn * 90.0);
+                    // leaning as far as balances the turn
+                    lean.append(t, sideways ? std::atan(sideways->valueAt(t)) * 180.0 / 3.14159265358979 : turn * 30.0);
+                    previous = v;
+                }
+        }
+    const TelemetrySessionPtr ride = DerivedChannels::complete(demo);
     // laps and sectors too, for lap gauges
     return LapEngine::apply(ride, LapEngine::lineAt(*ride, 20.0),
                             {LapEngine::lineAt(*ride, 110.0), LapEngine::lineAt(*ride, 210.0)});
+}
+
+// A drone's flight for gauges of flying: on the ground at 300 m for half a minute, up to 120 m
+// above it, out about 1.5 km and back, and down again; ten minutes.
+TelemetrySessionPtr sampleFlight()
+{
+    auto flight = std::make_shared<TelemetrySession>();
+    flight->setStartUtc(QDateTime(QDate(2026, 6, 14), QTime(7, 42, 10), Qt::UTC));
+    flight->setUtcOffsetSeconds(3 * 3600);
+    Channel &lat = flight->channelForWriting(ChannelId::PositionLat, "deg");
+    Channel &lon = flight->channelForWriting(ChannelId::PositionLon, "deg");
+    Channel &elevation = flight->channelForWriting(ChannelId::Elevation, "m");
+    const double metersPerDegree = 111320.0;
+    double north = 0.0;
+    double east = 0.0;
+    for (int t = 0; t <= 600; ++t)
+        {
+            // out to the north-east until 300 s, back until 560 s
+            const double v = t < 40 ? 0.0 : t < 300 ? 6.0 : t < 560 ? -6.0 : 0.0;
+            north += v * 0.5;
+            east += v * 0.866;
+            const double up = t < 30 ? 0.0 : t < 90 ? (t - 30) * 2.0 : t < 540 ? 120.0 + 15.0 * std::sin((t - 90) / 60.0)
+                              : std::max(0.0, 120.0 - (t - 540) * 2.0);
+            lat.append(t, 50.0 + north / metersPerDegree);
+            lon.append(t, 10.0 + east / (metersPerDegree * std::cos(50.0 * 3.14159265358979 / 180.0)));
+            elevation.append(t, 300.0 + up);
+        }
+    return DerivedChannels::complete(flight);
+}
+
+// A skydive over a field at 300 m, recorded from the ground as a real one is: up in the plane
+// (squeezed into 40 s), out 4000 m above the field, falling at 55 m/s, the canopy open at 1500 m,
+// down at 5 m/s; landed after six and a half minutes.
+TelemetrySessionPtr sampleJump()
+{
+    auto jump = std::make_shared<TelemetrySession>();
+    jump->setStartUtc(QDateTime(QDate(2026, 6, 14), QTime(9, 12, 0), Qt::UTC));
+    jump->setUtcOffsetSeconds(3 * 3600);
+    Channel &lat = jump->channelForWriting(ChannelId::PositionLat, "deg");
+    Channel &lon = jump->channelForWriting(ChannelId::PositionLon, "deg");
+    Channel &elevation = jump->channelForWriting(ChannelId::Elevation, "m");
+    double height = 0.0;
+    for (int t = 0; t <= 600; ++t)
+        {
+            if (t <= 40)
+                {
+                    height = 4000.0 * t / 40.0;
+                }
+            else if (t >= 45)
+                {
+                    height = std::max(0.0, height - (height > 1500.0 ? 55.0 : 5.0));
+                }
+            // drifting with the wind, 8 m/s to the east
+            lat.append(t, 50.0);
+            lon.append(t, 10.0 + 8.0 * t / (111320.0 * std::cos(50.0 * 3.14159265358979 / 180.0)));
+            elevation.append(t, 300.0 + height);
+        }
+    return DerivedChannels::complete(jump);
 }
 
 // The first channel the gauge was made for that the sample ride has.
@@ -64,6 +157,9 @@ QString channelFor(const Gauge &gauge, const QString &wanted, const TelemetrySes
 
 // The gauge fitted into a square of `size`, on a dark checked ground so
 // transparent parts show.
+// what the gauge of the row being drawn reads in: the units the gauge it replaces was made for
+Units g_units;
+
 void paint(QPainter &painter, const Gauge &gauge, const QString &channel, const TelemetrySessionPtr &ride,
            double time, int size)
 {
@@ -86,7 +182,7 @@ void paint(QPainter &painter, const Gauge &gauge, const QString &channel, const 
     const QRectF target(QPointF((size - shown.width()) / 2.0, (size - shown.height()) / 2.0), shown);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    const BoundGauge bound(gauge, channel, ride, Units(), GaugeTheme());
+    const BoundGauge bound(gauge, channel, ride, g_units, GaugeTheme());
     bound.render(painter, target, time);
 }
 
@@ -158,7 +254,9 @@ int pairs(const QString &mappingFile, const QString &theirs, const QString &ours
             return 1;
         }
     const QJsonArray mapping = QJsonDocument::fromJson(file.readAll()).array();
-    const TelemetrySessionPtr ride = sampleRide();
+    const TelemetrySessionPtr sample = sampleRide();
+    const TelemetrySessionPtr flight = sampleFlight();
+    const TelemetrySessionPtr jump = sampleJump();
     QDir().mkpath(out + "/img");
     QString html = "<!doctype html><html><head><meta charset='utf-8'><title>Gauge review</title><style>"
                    "body{background:#1e1e1e;color:#ddd;font:14px sans-serif;margin:16px}"
@@ -175,6 +273,14 @@ int pairs(const QString &mappingFile, const QString &theirs, const QString &ours
             const QString ourName = entry.value("ours").toString();
             const Gauge their = load(theirs + "/" + theirName);
             const Gauge our = ourName.isEmpty() ? Gauge() : load(ours + "/" + ourName);
+            // "data": "flight" for gauges of flying, "jump" for a skydive; "units": "imperial" for theirs in feet and miles
+            const QString data = entry.value("data").toString();
+            const TelemetrySessionPtr ride = data == "flight" ? flight : data == "jump" ? jump : sample;
+            const bool imperial = entry.value("units").toString() == "imperial";
+            g_units = Units();
+            g_units.speed = imperial ? Units::MilesPerHour : Units::KilometersPerHour;
+            g_units.length = imperial ? Units::Imperial : Units::Metric;
+            g_units.temperature = imperial ? Units::Fahrenheit : Units::Celsius;
             const QString channel = channelFor(their, entry.value("channel").toString(), ride);
             ++row;
             html += QString("<tr><td><h3>%1. %2</h3><div class='n'>theirs: %3<br>channel: %4<br>%5</div></td>")
@@ -251,7 +357,9 @@ int templates(const QStringList &args)
             return 1;
         }
     const QJsonArray mapping = QJsonDocument::fromJson(file.readAll()).array();
-    const TelemetrySessionPtr ride = sampleRide();
+    const TelemetrySessionPtr sample = sampleRide();
+    const TelemetrySessionPtr flight = sampleFlight();
+    const TelemetrySessionPtr jump = sampleJump();
     const QString out = args.at(5);
     QDir().mkpath(out + "/img");
     QString html = "<!doctype html><html><head><meta charset='utf-8'><title>Template review</title><style>"
@@ -265,6 +373,9 @@ int templates(const QStringList &args)
             const QJsonObject entry = value.toObject();
             const QString theirName = entry.value("theirs").toString();
             const QString ourName = entry.value("ours").toString();
+            // "data": "flight" or "jump" as for gauges
+            const QString data = entry.value("data").toString();
+            const TelemetrySessionPtr ride = data == "flight" ? flight : data == "jump" ? jump : sample;
             ++row;
             html += QString("<h3>%1. %2 <span style='color:#999;font-weight:normal'>- %3</span></h3>")
                     .arg(row).arg(escaped(ourName), theirName.isEmpty() ? QString("a layout of our own, nothing to compare with")

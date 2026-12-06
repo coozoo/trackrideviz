@@ -106,6 +106,7 @@
         <location filename="../src/core/units/units.cpp" line="80"/>
         <location filename="../src/core/units/units.cpp" line="218"/>
         <location filename="../src/core/units/units.cpp" line="242"/>
+        <location filename="../src/core/units/units.cpp" line="247"/>
         <source>ft</source>
         <translation>ft</translation>
     </message>
@@ -113,6 +114,7 @@
         <location filename="../src/core/units/units.cpp" line="81"/>
         <location filename="../src/core/units/units.cpp" line="218"/>
         <location filename="../src/core/units/units.cpp" line="242"/>
+        <location filename="../src/core/units/units.cpp" line="247"/>
         <source>m</source>
         <translation>m</translation>
     </message>
@@ -129,13 +131,13 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="89"/>
-        <location filename="../src/core/units/units.cpp" line="246"/>
+        <location filename="../src/core/units/units.cpp" line="251"/>
         <source>mi</source>
         <translation>mi</translation>
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="90"/>
-        <location filename="../src/core/units/units.cpp" line="247"/>
+        <location filename="../src/core/units/units.cpp" line="252"/>
         <source>km</source>
         <translation>km</translation>
     </message>
@@ -242,8 +244,8 @@
     <message>
         <location filename="../src/core/units/units.cpp" line="136"/>
         <location filename="../src/core/units/units.cpp" line="237"/>
-        <location filename="../src/core/units/units.cpp" line="289"/>
-        <location filename="../src/core/units/units.cpp" line="290"/>
+        <location filename="../src/core/units/units.cpp" line="294"/>
+        <location filename="../src/core/units/units.cpp" line="295"/>
         <source>W</source>
         <translation>W</translation>
     </message>
@@ -447,158 +449,168 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="246"/>
-        <location filename="../src/core/units/units.cpp" line="247"/>
+        <source>Altitude</source>
+        <translation>Висота над стартом</translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="246"/>
+        <source>From the start</source>
+        <translation>Від старту</translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="252"/>
         <source>Whole distance</source>
         <translation>Уся відстань</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="256"/>
         <source>Lap top speed</source>
         <translation>Найбільша швидкість кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="256"/>
         <source>Lap average speed</source>
         <translation>Середня швидкість кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="256"/>
+        <location filename="../src/core/units/units.cpp" line="261"/>
         <source>Falling speed</source>
         <translation>Швидкість падіння</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="260"/>
+        <location filename="../src/core/units/units.cpp" line="265"/>
         <source>Braking</source>
         <translation>Гальмування</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="264"/>
+        <location filename="../src/core/units/units.cpp" line="269"/>
         <source>Glide ratio</source>
         <translation>Аеродинамічна якість</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="268"/>
+        <location filename="../src/core/units/units.cpp" line="273"/>
         <source>Best lap number</source>
         <translation>Номер найкращого кола</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="272"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Time of day</source>
         <translation>Час доби</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="272"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="272"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Date and time</source>
         <translation>Дата й час</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="277"/>
+        <location filename="../src/core/units/units.cpp" line="282"/>
         <source>G-force</source>
         <translation>Перевантаження</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="287"/>
+        <location filename="../src/core/units/units.cpp" line="292"/>
         <source>Left/right balance</source>
         <translation>Баланс ліво/право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="288"/>
+        <location filename="../src/core/units/units.cpp" line="293"/>
         <source>Right/left balance</source>
         <translation>Баланс право/ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="289"/>
+        <location filename="../src/core/units/units.cpp" line="294"/>
         <source>Left power</source>
         <translation>Потужність ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="290"/>
+        <location filename="../src/core/units/units.cpp" line="295"/>
         <source>Right power</source>
         <translation>Потужність право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="291"/>
+        <location filename="../src/core/units/units.cpp" line="296"/>
         <source>Left torque effectiveness</source>
         <translation>Ефективність крутного моменту ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="292"/>
+        <location filename="../src/core/units/units.cpp" line="297"/>
         <source>Right torque effectiveness</source>
         <translation>Ефективність крутного моменту право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="293"/>
+        <location filename="../src/core/units/units.cpp" line="298"/>
         <source>Left pedal smoothness</source>
         <translation>Плавність педалювання ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="294"/>
+        <location filename="../src/core/units/units.cpp" line="299"/>
         <source>Right pedal smoothness</source>
         <translation>Плавність педалювання право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="295"/>
+        <location filename="../src/core/units/units.cpp" line="300"/>
         <source>Pedal smoothness</source>
         <translation>Плавність педалювання</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="296"/>
+        <location filename="../src/core/units/units.cpp" line="301"/>
         <source>Left platform offset</source>
         <translation>Зміщення на педалі ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="296"/>
-        <location filename="../src/core/units/units.cpp" line="297"/>
+        <location filename="../src/core/units/units.cpp" line="301"/>
+        <location filename="../src/core/units/units.cpp" line="302"/>
         <source>mm</source>
         <translation>mm</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="297"/>
+        <location filename="../src/core/units/units.cpp" line="302"/>
         <source>Right platform offset</source>
         <translation>Зміщення на педалі право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="298"/>
+        <location filename="../src/core/units/units.cpp" line="303"/>
         <source>Left power phase start</source>
         <translation>Початок фази потужності ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="299"/>
+        <location filename="../src/core/units/units.cpp" line="304"/>
         <source>Left power phase</source>
         <translation>Фаза потужності ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="300"/>
+        <location filename="../src/core/units/units.cpp" line="305"/>
         <source>Left peak phase start</source>
         <translation>Початок пікової фази ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="301"/>
+        <location filename="../src/core/units/units.cpp" line="306"/>
         <source>Left peak phase</source>
         <translation>Пікова фаза ліво</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="302"/>
+        <location filename="../src/core/units/units.cpp" line="307"/>
         <source>Right power phase start</source>
         <translation>Початок фази потужності право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="303"/>
+        <location filename="../src/core/units/units.cpp" line="308"/>
         <source>Right power phase</source>
         <translation>Фаза потужності право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="304"/>
+        <location filename="../src/core/units/units.cpp" line="309"/>
         <source>Right peak phase start</source>
         <translation>Початок пікової фази право</translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="305"/>
+        <location filename="../src/core/units/units.cpp" line="310"/>
         <source>Right peak phase</source>
         <translation>Пікова фаза право</translation>
     </message>

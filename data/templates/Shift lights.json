@@ -1,0 +1,95 @@
+{
+    "category": "Motorsport",
+    "format": "rtvtemplate",
+    "items": [
+        {
+            "channel": "engineRpm",
+            "edgeX": "middle",
+            "edgeY": "start",
+            "gauge": "bundled:Rev bar",
+            "height": 150,
+            "offsetX": -247.1,
+            "offsetY": 40
+        },
+        {
+            "channel": "throttlePosition",
+            "edgeX": "start",
+            "edgeY": "end",
+            "gauge": "bundled:Throttle and brake",
+            "height": 140,
+            "offsetX": 40,
+            "offsetY": -180
+        },
+        {
+            "channel": "steeringAngle",
+            "edgeX": "middle",
+            "edgeY": "end",
+            "gauge": "bundled:Steering wheel",
+            "height": 220,
+            "offsetX": -110.0,
+            "offsetY": -260
+        },
+        {
+            "channel": "speed",
+            "edgeX": "end",
+            "edgeY": "end",
+            "gauge": "bundled:Corner dial",
+            "height": 340,
+            "offsetX": -340.0,
+            "offsetY": -340
+        },
+        {
+            "channel": "lap",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Readout right",
+            "height": 64,
+            "offsetX": -244.8,
+            "offsetY": 340
+        },
+        {
+            "channel": "lapTime",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Lap time right",
+            "height": 64,
+            "offsetX": -244.8,
+            "offsetY": 410
+        },
+        {
+            "channel": "previousLapTime",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Lap time right",
+            "height": 64,
+            "offsetX": -244.8,
+            "offsetY": 480
+        },
+        {
+            "channel": "bestLapTime",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Lap time right",
+            "height": 64,
+            "offsetX": -244.8,
+            "offsetY": 550
+        },
+        {
+            "channel": "speed",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Lap map arrow",
+            "height": 280,
+            "offsetX": -320.0,
+            "offsetY": 40
+        }
+    ],
+    "name": "Shift lights",
+    "theme": {
+        "accent": "#ffe61e28",
+        "accent2": "#ffffffff",
+        "background": "#a0000000",
+        "foreground": "#ffffffff"
+    },
+    "version": 1
+}

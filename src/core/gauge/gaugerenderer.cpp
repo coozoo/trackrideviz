@@ -585,8 +585,58 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
     // numbers fixed when it was made (an imported 0-160 speedometer), a round number above the
     // highest value of the ride. Numbers printed in a picture cannot move: a gauge with no dial
     // of its own keeps its range.
+    // Hands that go round and round (an altimeter's, a clock's) count turns: their dial has no
+    // end to move, its numbers stay as printed.
+    std::function<bool(const QVector<Node> &)> turnsRound = [&](const QVector<Node> &nodes)
+    {
+        for (const Node &node : nodes)
+            {
+                for (const GaugeManipulation &m : node.component.manipulations)
+                    {
+                        if (m.type == GaugeManipulation::Rotate && m.wrapValue && node.component.channel.isEmpty())
+                            {
+                                return true;
+                            }
+                    }
+                if (turnsRound(node.children))
+                    {
+                        return true;
+                    }
+            }
+        return false;
+    };
+    // a part of the bound channel in the units its scale is shown in, whether it names them or not:
+    // an imported needle for "km/h" on a speedometer in km/h moves with the dial's end
+    auto onTheScale = [&](const Node &node)
+    {
+        return node.metric == 0 || (node.component.channel.isEmpty()
+                                    && m_metrics.at(node.metric).display.unit == m_metrics.first().display.unit);
+    };
+    // A needle turning over 0..16000 on a dial numbered 0..16: the numbers are thousands, not the
+    // values, and stay as printed.
+    std::function<bool(const QVector<Node> &, const GaugeScale &)> numbersInOtherUnits =
+        [&](const QVector<Node> &nodes, const GaugeScale &dial)
+    {
+        for (const Node &node : nodes)
+            {
+                for (const GaugeManipulation &m : node.component.manipulations)
+                    {
+                        if (m.type == GaugeManipulation::Rotate && m.hasValueRange && onTheScale(node)
+                                && std::abs(m.maxValue - dial.maxValue) > 0.01 * std::abs(dial.maxValue))
+                            {
+                                return true;
+                            }
+                    }
+                if (numbersInOtherUnits(node.children, dial))
+                    {
+                        return true;
+                    }
+            }
+        return false;
+    };
     m_scaleEnd = m_choices.scaleMax;
-    if (m_scaleEnd <= 0.0 && !m_metrics.isEmpty() && m_metrics.first().channel && !m_metrics.first().channel->isEmpty())
+    if (m_scaleEnd <= 0.0 && !m_metrics.isEmpty() && m_metrics.first().channel && !m_metrics.first().channel->isEmpty()
+            && !turnsRound(m_nodes))
         {
             const Metric &bound = m_metrics.first();
             // a GPS spike would stretch the dial for one wrong reading
@@ -608,7 +658,7 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
                     }
                 return static_cast<const GaugeScale *>(nullptr);
             };
-            if (const GaugeScale *dial = dialOf(m_nodes); dial && highest > dial->minValue)
+            if (const GaugeScale *dial = dialOf(m_nodes); dial && highest > dial->minValue && !numbersInOtherUnits(m_nodes, *dial))
                 {
                     const int majors = std::max(1, int(std::lround((dial->maxValue - dial->minValue) / dial->major.unit)));
                     m_scaleEnd = MetricRange::covering(dial->minValue, highest, majors + 1).max;
@@ -638,14 +688,14 @@ BoundGauge::BoundGauge(const Gauge &gauge, const QString &channel, const Telemet
         for (Node &node : nodes)
             {
                 // a tape slides by its numbers' spacing and has no end to move
-                if (movedEnd && node.metric == 0 && node.component.type == GaugeComponent::Dial)
+                if (movedEnd && onTheScale(node) && node.component.type == GaugeComponent::Dial)
                     {
                         rescale(node.component.scale);
                     }
                 for (GaugeManipulation &m : node.component.manipulations)
                     {
                         // a needle drawn for a scale of its own goes to the new end too
-                        if (movedEnd && node.metric == 0 && m.hasValueRange && m.curve.isEmpty() && !m.wrapValue
+                        if (movedEnd && onTheScale(node) && m.hasValueRange && m.curve.isEmpty() && !m.wrapValue
                                 && m_scaleEnd > m.minValue)
                             {
                                 m.maxValue = m_scaleEnd;
@@ -1408,6 +1458,10 @@ void BoundGauge::draw(QPainter &painter, const Node &node, double time, const Co
         {
             value = metric.display.convert(metric.channel->valueAt(time, &known));
         }
+    else if (metric.clock == QLatin1String("HH:mm:ss"))
+        {
+            known = secondsOfDay(time, &value);
+        }
     if (component.hideWhenUnknown && !known)
         {
             return;
@@ -2101,6 +2155,18 @@ QString BoundGauge::clockText(const GaugeComponent &component, double time) cons
             moment = m_session->hasUtcOffset() ? moment.toOffsetFromUtc(m_session->utcOffsetSeconds()) : moment.toLocalTime();
         }
     return moment.toString(component.clockFormat.isEmpty() ? QStringLiteral("HH:mm:ss") : component.clockFormat);
+}
+
+bool BoundGauge::secondsOfDay(double time, double *seconds) const
+{
+    if (!m_session || !m_session->startUtc().isValid())
+        {
+            return false;
+        }
+    QDateTime moment = m_session->startUtc().addMSecs(qint64(std::llround(time * 1000.0)));
+    moment = m_session->hasUtcOffset() ? moment.toOffsetFromUtc(m_session->utcOffsetSeconds()) : moment.toLocalTime();
+    *seconds = moment.time().msecsSinceStartOfDay() / 1000.0;
+    return true;
 }
 
 void BoundGauge::drawText(QPainter &painter, const Node &node, const Metric &metric, bool known, double value, double time) const

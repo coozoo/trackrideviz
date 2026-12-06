@@ -106,6 +106,7 @@
         <location filename="../src/core/units/units.cpp" line="80"/>
         <location filename="../src/core/units/units.cpp" line="218"/>
         <location filename="../src/core/units/units.cpp" line="242"/>
+        <location filename="../src/core/units/units.cpp" line="247"/>
         <source>ft</source>
         <translation type="unfinished"></translation>
     </message>
@@ -113,6 +114,7 @@
         <location filename="../src/core/units/units.cpp" line="81"/>
         <location filename="../src/core/units/units.cpp" line="218"/>
         <location filename="../src/core/units/units.cpp" line="242"/>
+        <location filename="../src/core/units/units.cpp" line="247"/>
         <source>m</source>
         <translation type="unfinished"></translation>
     </message>
@@ -129,13 +131,13 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="89"/>
-        <location filename="../src/core/units/units.cpp" line="246"/>
+        <location filename="../src/core/units/units.cpp" line="251"/>
         <source>mi</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="90"/>
-        <location filename="../src/core/units/units.cpp" line="247"/>
+        <location filename="../src/core/units/units.cpp" line="252"/>
         <source>km</source>
         <translation type="unfinished"></translation>
     </message>
@@ -242,8 +244,8 @@
     <message>
         <location filename="../src/core/units/units.cpp" line="136"/>
         <location filename="../src/core/units/units.cpp" line="237"/>
-        <location filename="../src/core/units/units.cpp" line="289"/>
-        <location filename="../src/core/units/units.cpp" line="290"/>
+        <location filename="../src/core/units/units.cpp" line="294"/>
+        <location filename="../src/core/units/units.cpp" line="295"/>
         <source>W</source>
         <translation type="unfinished"></translation>
     </message>
@@ -447,158 +449,168 @@
     </message>
     <message>
         <location filename="../src/core/units/units.cpp" line="246"/>
-        <location filename="../src/core/units/units.cpp" line="247"/>
+        <source>Altitude</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="246"/>
+        <source>From the start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="252"/>
         <source>Whole distance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="256"/>
         <source>Lap top speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="251"/>
+        <location filename="../src/core/units/units.cpp" line="256"/>
         <source>Lap average speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="256"/>
+        <location filename="../src/core/units/units.cpp" line="261"/>
         <source>Falling speed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="260"/>
+        <location filename="../src/core/units/units.cpp" line="265"/>
         <source>Braking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="264"/>
+        <location filename="../src/core/units/units.cpp" line="269"/>
         <source>Glide ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="268"/>
+        <location filename="../src/core/units/units.cpp" line="273"/>
         <source>Best lap number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="272"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Time of day</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="272"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="272"/>
+        <location filename="../src/core/units/units.cpp" line="277"/>
         <source>Date and time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="277"/>
+        <location filename="../src/core/units/units.cpp" line="282"/>
         <source>G-force</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="287"/>
+        <location filename="../src/core/units/units.cpp" line="292"/>
         <source>Left/right balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="288"/>
+        <location filename="../src/core/units/units.cpp" line="293"/>
         <source>Right/left balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="289"/>
+        <location filename="../src/core/units/units.cpp" line="294"/>
         <source>Left power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="290"/>
+        <location filename="../src/core/units/units.cpp" line="295"/>
         <source>Right power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="291"/>
+        <location filename="../src/core/units/units.cpp" line="296"/>
         <source>Left torque effectiveness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="292"/>
+        <location filename="../src/core/units/units.cpp" line="297"/>
         <source>Right torque effectiveness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="293"/>
+        <location filename="../src/core/units/units.cpp" line="298"/>
         <source>Left pedal smoothness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="294"/>
+        <location filename="../src/core/units/units.cpp" line="299"/>
         <source>Right pedal smoothness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="295"/>
+        <location filename="../src/core/units/units.cpp" line="300"/>
         <source>Pedal smoothness</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="296"/>
+        <location filename="../src/core/units/units.cpp" line="301"/>
         <source>Left platform offset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="296"/>
-        <location filename="../src/core/units/units.cpp" line="297"/>
+        <location filename="../src/core/units/units.cpp" line="301"/>
+        <location filename="../src/core/units/units.cpp" line="302"/>
         <source>mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="297"/>
+        <location filename="../src/core/units/units.cpp" line="302"/>
         <source>Right platform offset</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="298"/>
+        <location filename="../src/core/units/units.cpp" line="303"/>
         <source>Left power phase start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="299"/>
+        <location filename="../src/core/units/units.cpp" line="304"/>
         <source>Left power phase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="300"/>
+        <location filename="../src/core/units/units.cpp" line="305"/>
         <source>Left peak phase start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="301"/>
+        <location filename="../src/core/units/units.cpp" line="306"/>
         <source>Left peak phase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="302"/>
+        <location filename="../src/core/units/units.cpp" line="307"/>
         <source>Right power phase start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="303"/>
+        <location filename="../src/core/units/units.cpp" line="308"/>
         <source>Right power phase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="304"/>
+        <location filename="../src/core/units/units.cpp" line="309"/>
         <source>Right peak phase start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/core/units/units.cpp" line="305"/>
+        <location filename="../src/core/units/units.cpp" line="310"/>
         <source>Right peak phase</source>
         <translation type="unfinished"></translation>
     </message>

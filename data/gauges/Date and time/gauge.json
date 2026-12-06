@@ -1,0 +1,61 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Date and time",
+    "size": [
+        360,
+        120
+    ],
+    "supportedTypes": [
+        "timeOfDay",
+        "date",
+        "dateAndTime"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                360,
+                120
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                22,
+                30
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "date"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                20,
+                80
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 58,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "left",
+            "valign": "center",
+            "channel": "timeOfDay"
+        }
+    ]
+}

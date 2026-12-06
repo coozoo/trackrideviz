@@ -1,0 +1,255 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Vertical speed",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "verticalSpeed"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                80.0,
+                200.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "0"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                111.5,
+                118.9
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "2.5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                189.5,
+                80.5
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                273.1,
+                104.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "7.5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                318.2,
+                179.2
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "10"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                273.1,
+                295.2
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "7.5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                189.5,
+                319.5
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                111.5,
+                281.1
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "2.5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                166,
+                170
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "text": "UP"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                166,
+                230
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "text": "DN"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                240,
+                166
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 16
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "text": "m/s"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                240,
+                240
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 24,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "showPlus": true,
+            "channel": "verticalSpeed"
+        },
+        {
+            "type": "image",
+            "image": "images/needle.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": -260,
+                    "maxAngle": 80,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": -10,
+                    "maxValue": 10
+                }
+            ],
+            "channel": "verticalSpeed",
+            "unit": "m/s"
+        }
+    ]
+}

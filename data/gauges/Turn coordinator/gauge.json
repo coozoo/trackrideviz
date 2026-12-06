@@ -1,0 +1,124 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Turn coordinator",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "leanAngle"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                72,
+                258
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "L"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                328,
+                258
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "R"
+        },
+        {
+            "type": "image",
+            "image": "images/ball.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "translate",
+                    "minX": -62,
+                    "maxX": 62,
+                    "minY": 0,
+                    "maxY": 0,
+                    "minValue": -0.5,
+                    "maxValue": 0.5
+                }
+            ],
+            "channel": "gForceLateral"
+        },
+        {
+            "type": "image",
+            "image": "images/plane.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": -45,
+                    "maxAngle": 45,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": -45,
+                    "maxValue": 45
+                }
+            ],
+            "channel": "leanAngle"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                200,
+                100
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 22
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "precision": 0,
+            "channel": "leanAngle"
+        }
+    ]
+}

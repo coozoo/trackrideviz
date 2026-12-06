@@ -45,6 +45,8 @@ inline constexpr char DistanceTotal[] = "distanceTotal"; // m, the length of the
 inline constexpr char Braking[] = "braking";           // g, slowing down as a positive number; 0 otherwise
 inline constexpr char FallingSpeed[] = "fallingSpeed"; // m/s downwards; 0 while climbing
 inline constexpr char GlideRatio[] = "glideRatio";     // meters forwards per meter down; none unless descending
+inline constexpr char HeightAboveStart[] = "heightAboveStart"; // m above where the recording began: a drone's altitude
+inline constexpr char DistanceFromStart[] = "distanceFromStart"; // m in a straight line from where it began: from home
 // The time on the clock is not a channel: gauges bound to these show the recording's own
 // clock (TelemetrySession::startUtc) as text.
 inline constexpr char TimeOfDay[] = "timeOfDay";
