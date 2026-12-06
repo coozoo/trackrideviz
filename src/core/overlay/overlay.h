@@ -94,8 +94,9 @@ struct OverlayItem
 //
 // Built once on the GUI thread (gauges are looked up in the library, bound
 // to their channels, colored for the theme), then only read: the preview
-// and an export worker can share one instance. One render() for every
-// consumer - what is seen while editing is what gets exported.
+// and an export worker can share one instance (an export takes
+// withOwnFlyovers()). One render() for every consumer - what is seen while
+// editing is what gets exported.
 class Overlay
 {
 public:
@@ -139,6 +140,9 @@ public:
     // bound again), so it can follow the mouse while a gauge is dragged; a
     // new shape is drawn stretched until the overlay is built again.
     Overlay withGeometry(int index, double x, double y, double height, double aspect) const;
+    // The same overlay whose flyovers keep their land apart from this one's: an export's, drawn
+    // elsewhere along the route than the preview.
+    Overlay withOwnFlyovers() const;
 
     // Smallest pixel rectangle that holds every gauge on a frame of this
     // size, clipped to the frame, with even position and size (video chroma

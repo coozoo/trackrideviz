@@ -21,7 +21,7 @@ class ChannelGraph : public QQuickItem
     Q_PROPERTY(qint64 position READ position WRITE setPosition NOTIFY positionChanged)
     Q_PROPERTY(qint64 duration READ duration WRITE setDuration NOTIFY durationChanged)
     // where the cursor is, from the left; the value there with its unit, "--" where none
-    Q_PROPERTY(qreal cursorX READ cursorX NOTIFY positionChanged)
+    Q_PROPERTY(qreal cursorX READ cursorX NOTIFY cursorXChanged)
     Q_PROPERTY(QString valueText READ valueText NOTIFY valueTextChanged)
     Q_PROPERTY(QColor lineColor MEMBER m_lineColor NOTIFY colorsChanged)
     Q_PROPERTY(QColor textColor MEMBER m_textColor NOTIFY colorsChanged)
@@ -49,6 +49,7 @@ signals:
     void channelChanged();
     void positionChanged();
     void durationChanged();
+    void cursorXChanged();
     void colorsChanged();
     void valueTextChanged();
 

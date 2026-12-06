@@ -1552,6 +1552,35 @@ private slots:
         QCOMPARE(patient.render(size, view), direct.render(size, view));
     }
 
+    // Which land a picture gets depends on that picture alone, not on what was drawn before (an
+    // export draws several at once, in no set order): the camera over it is the same.
+    void flyoverLandWhateverTheOrder()
+    {
+        TileStore::terrain()->setFolder(m_dir.filePath("no-terrain"));
+        Flyover::View here;
+        here.latitude = 50.0;
+        here.longitude = 30.0;
+        here.span = 200.0;      // land 500 m to each side, on a grid of 125 m
+        here.streets = false;
+        here.heading = 30.0;
+        const QSize size(160, 90);
+        QImage route(size, QImage::Format_ARGB32_Premultiplied);
+        auto toClip = [&](Flyover &flyover, const Flyover::View &view)
+        {
+            QPainter painter(&route);
+            return flyover.scene(size, view, &painter).toClip;
+        };
+        Flyover first;
+        Flyover later;
+        for (const double meters : {60.0, -60.0, 300.0})
+            {
+                Flyover::View before = here;
+                before.latitude += meters / 111320.0;
+                toClip(later, before);
+                QVERIFY(toClip(later, here) == toClip(first, here));
+            }
+    }
+
     // For a graphics card: every point of the land, its triangles the farthest first; under a
     // Capture a flyover gauge leaves the land out of its picture and says where it goes.
     void flyoverSceneForTheGraphicsCard()
@@ -1623,7 +1652,8 @@ private slots:
         gauge.components.append(map);
         const BoundGauge bound(gauge, ChannelId::Speed, session, Units(), GaugeTheme());
         QImage image(320, 180, QImage::Format_ARGB32_Premultiplied);
-        image.fill(Qt::transparent);
+        // what was drawn there before (a plate under it) goes, as under the software picture
+        image.fill(Qt::red);
         Flyover::Capture capture;
         {
             QPainter painter(&image);

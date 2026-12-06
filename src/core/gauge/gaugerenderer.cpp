@@ -1835,6 +1835,26 @@ double BoundGauge::headingAt(double time) const
     return 0.0;
 }
 
+void BoundGauge::ownFlyovers()
+{
+    std::function<void(QVector<Node> &)> own = [&own](QVector<Node> &nodes)
+    {
+        for (Node &node : nodes)
+            {
+                if (node.flyover)
+                    {
+                        node.flyover = node.flyover->sameRoute();
+                    }
+                for (QVector<Node> *parts : {&node.children, &node.knob, &node.knobTurning, &node.xMarker,
+                                             &node.yMarker, &node.startLine})
+                    {
+                        own(*parts);
+                    }
+            }
+    };
+    own(m_nodes);
+}
+
 void BoundGauge::prepareFlyover(Node &node) const
 {
     const double start = m_lat->startTime();
@@ -1906,7 +1926,11 @@ void BoundGauge::drawFlyover(QPainter &painter, const Node &node, double time, c
     if (Flyover::Capture *capture = Flyover::Capture::current())
         {
             // the land drawn by the graphics card under the picture: here the route alone, drawn
-            // straight into it in the flyover's pixels
+            // straight into it in the flyover's pixels. What was drawn under it goes, as the
+            // software picture covers it: the land shows through.
+            painter.setCompositionMode(QPainter::CompositionMode_Clear);
+            painter.fillPath(shape, Qt::transparent);
+            painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
             const double scale = onDevice.width() / std::max(1.0, frame.width());
             painter.translate(frame.topLeft());
             painter.scale(frame.width() / size.width(), frame.height() / size.height());

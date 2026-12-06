@@ -26,7 +26,8 @@ const double kMetersPerDegree = 111320.0;
 // The land worked out reaches this many spans each way; what is beyond lies in the haze.
 const double kRadiusSpans = 2.5;
 const int kCells = 128;
-// It is worked out again when the rider is this far from its middle (of its radius).
+// Its middle is on a grid of this share of its radius: the rider is never farther from it than
+// about 0.18 of the radius.
 const double kMoveShare = 0.25;
 // The camera sees this much up and down (degrees); its tilt and height are the view's.
 const double kFieldOfView = 45.0;
@@ -187,6 +188,14 @@ void Flyover::setRoute(const QVector<Point> &route)
     m_route = route;
 }
 
+std::shared_ptr<Flyover> Flyover::sameRoute() const
+{
+    auto other = std::make_shared<Flyover>();
+    const QMutexLocker lock(&m_mutex);
+    other->m_route = m_route;
+    return other;
+}
+
 bool Flyover::wasComplete() const
 {
     const QMutexLocker lock(&m_mutex);
@@ -214,17 +223,39 @@ double Flyover::groundAt(double east, double north) const
     return (h(i, j) * (1.0 - fx) + h(i + 1, j) * fx) * (1.0 - fy) + (h(i, j + 1) * (1.0 - fx) + h(i + 1, j + 1) * fx) * fy;
 }
 
+QPointF Flyover::middleFor(const View &view)
+{
+    // squares of this many meters: the rider stays well inside the land of theirs
+    const double cell = view.span * kRadiusSpans * kMoveShare;
+    const double latitude = std::round(view.latitude * kMetersPerDegree / cell) * cell / kMetersPerDegree;
+    const double metersPerLongitude = kMetersPerDegree * std::cos(latitude * kPi / 180.0);
+    const double longitude = std::round(view.longitude * metersPerLongitude / cell) * cell / metersPerLongitude;
+    return QPointF(longitude, latitude);
+}
+
+bool Flyover::fits(const Patch &patch, const View &view)
+{
+    const QPointF middle = middleFor(view);
+    return patch.isValid() && patch.mapProvider == view.mapProvider && patch.streets == view.streets
+           && patch.radius == view.span * kRadiusSpans
+           && patch.latitude == middle.y() && patch.longitude == middle.x();
+}
+
 bool Flyover::needsPatch(const View &view) const
 {
-    // tiles still coming: tried again now and then, not for every picture
-    const bool retry = !m_patch.complete && (!m_built.isValid() || m_built.elapsed() > 1000);
-    if (!m_patch.isValid() || retry || m_patch.mapProvider != view.mapProvider || m_patch.streets != view.streets
-            || std::abs(m_patch.radius - view.span * kRadiusSpans) > m_patch.radius * 0.01)
+    // tiles still coming: tried again now and then in the preview, not for every picture; an
+    // export's pictures do not depend on the clock
+    const bool retry = t_patient && !m_patch.complete && (!m_built.isValid() || m_built.elapsed() > 1000);
+    return retry || !fits(m_patch, view);
+}
+
+void Flyover::usePatch(Patch &&patch)
+{
+    if (m_patch.isValid() && (m_patch.latitude != patch.latitude || m_patch.longitude != patch.longitude))
         {
-            return true;
+            m_previous = std::move(m_patch);
         }
-    const QPointF away = local(view.latitude, view.longitude);
-    return std::hypot(away.x(), away.y()) > m_patch.radius * kMoveShare;
+    m_patch = std::move(patch);
 }
 
 Flyover::Patch Flyover::makePatch(const View &view)
@@ -237,8 +268,9 @@ Flyover::Patch Flyover::makePatch(const View &view)
     qint64 shadeMs = 0;
     qint64 mapMs = 0;
     Patch patch;
-    patch.latitude = view.latitude;
-    patch.longitude = view.longitude;
+    const QPointF middle = middleFor(view);
+    patch.latitude = middle.y();
+    patch.longitude = middle.x();
     patch.radius = view.span * kRadiusSpans;
     patch.cells = kCells;
     patch.mapProvider = view.mapProvider;
@@ -383,11 +415,16 @@ void Flyover::takePatch(const View &view)
         const QMutexLocker lock(&m_pending->mutex);
         if (m_pending->ready)
             {
-                m_patch = std::move(m_pending->patch);
+                usePatch(std::move(m_pending->patch));
                 m_pending->patch = Patch();
                 m_pending->ready = false;
             }
     }
+    // back where the land before was
+    if (!fits(m_patch, view) && fits(m_previous, view))
+        {
+            std::swap(m_patch, m_previous);
+        }
     if (needsPatch(view))
         {
             m_built.start();
@@ -416,7 +453,7 @@ void Flyover::takePatch(const View &view)
                 }
             else
                 {
-                    m_patch = makePatch(view);
+                    usePatch(makePatch(view));
                 }
         }
 }

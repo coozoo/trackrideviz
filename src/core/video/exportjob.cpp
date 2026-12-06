@@ -41,7 +41,7 @@ ExportJob::ExportJob(const QString &ffmpegProgram, const ExportPlan &plan, const
     , m_engine(engine)
     , m_ffmpegProgram(ffmpegProgram)
     , m_plan(plan)
-    , m_overlay(overlay)
+    , m_overlay(overlay.withOwnFlyovers())
     , m_sync(sync)
 {
     qRegisterMetaType<ExportJob::Outcome>();

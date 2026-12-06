@@ -26,6 +26,10 @@ ChannelGraph::ChannelGraph(QQuickItem *parent)
     connect(this, &ChannelGraph::colorsChanged, this, &ChannelGraph::stale);
     connect(this, &QQuickItem::widthChanged, this, &ChannelGraph::stale);
     connect(this, &QQuickItem::heightChanged, this, &ChannelGraph::stale);
+    // where the cursor is follows the position, the length and the width
+    connect(this, &ChannelGraph::positionChanged, this, &ChannelGraph::cursorXChanged);
+    connect(this, &ChannelGraph::durationChanged, this, &ChannelGraph::cursorXChanged);
+    connect(this, &QQuickItem::widthChanged, this, &ChannelGraph::cursorXChanged);
 }
 
 void ChannelGraph::setController(SimpleController *controller)
