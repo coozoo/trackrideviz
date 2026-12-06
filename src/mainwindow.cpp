@@ -233,6 +233,17 @@ QString formatTime(qint64 ms)
                            .arg(seconds % 60, 2, 10, QChar('0'));
     return seconds >= 3600 ? QString("%1:%2").arg(seconds / 3600).arg(minSec) : minSec;
 }
+
+// A dock's panel in it: a dock smaller than the panel scrolls rather than making the window too
+// big for a small screen (1024 x 768).
+void setPanel(QDockWidget *dock, QWidget *panel)
+{
+    QScrollArea *scroll = new QScrollArea(dock);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidget(panel);
+    dock->setWidget(scroll);
+}
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -698,7 +709,7 @@ void MainWindow::createDocks()
     tabifyDockWidget(m_propertiesDock, m_lapsDock);
     m_propertiesDock->raise();
     m_timelinePanel = new TimelinePanel(m_timelineDock);
-    m_timelineDock->setWidget(m_timelinePanel);
+    setPanel(m_timelineDock, m_timelinePanel);
     connect(m_timelinePanel, &TimelinePanel::seekRequested, this, [this](double seconds)
     {
         m_playback->setPosition(qint64(std::llround(seconds * 1000.0)));
@@ -710,12 +721,12 @@ void MainWindow::createDocks()
     tabifyDockWidget(m_timelineDock, m_compareDock);
     m_timelineDock->raise();
     m_comparePanel = new LapComparePanel(m_compareDock);
-    m_compareDock->setWidget(m_comparePanel);
+    setPanel(m_compareDock, m_comparePanel);
     m_dataDock = addPlaceholderDock("dataDock", tr("Data"), Qt::BottomDockWidgetArea);
     tabifyDockWidget(m_compareDock, m_dataDock);
     m_timelineDock->raise();
     m_dataPanel = new DataPanel(m_dataDock);
-    m_dataDock->setWidget(m_dataPanel);
+    setPanel(m_dataDock, m_dataPanel);
     connect(m_dataPanel, &DataPanel::seekRequested, this, &MainWindow::seekTelemetryTime);
     // the route map is the Laps panel's: what is picked in the data is shown on it
     connect(m_dataPanel, &DataPanel::stretchPicked, this, [this](double start, double end)
@@ -739,7 +750,7 @@ void MainWindow::createDocks()
     m_propertiesDock->raise();
     m_timelineDock->raise();
     m_musicPanel = new MusicPanel(m_musicDock);
-    m_musicDock->setWidget(m_musicPanel);
+    setPanel(m_musicDock, m_musicPanel);
     connect(m_musicPanel, &MusicPanel::soundtrackEdited, this, &MainWindow::setSoundtrack);
     connect(m_musicPanel, &MusicPanel::volumesPreviewed, this, [this](const Soundtrack &soundtrack)
     {
@@ -754,11 +765,11 @@ void MainWindow::createDocks()
     // until asked for
     m_diagnosticsDock = addPlaceholderDock("diagnosticsDock", tr("Diagnostics"), Qt::BottomDockWidgetArea);
     tabifyDockWidget(m_dataDock, m_diagnosticsDock);
-    m_diagnosticsDock->setWidget(new DiagnosticsPanel([this]() { return playersState(); }, m_diagnosticsDock));
+    setPanel(m_diagnosticsDock, new DiagnosticsPanel([this]() { return playersState(); }, m_diagnosticsDock));
     m_diagnosticsDock->hide();
     m_timelineDock->raise();
     m_lapsPanel = new LapsPanel(m_lapsDock);
-    m_lapsDock->setWidget(m_lapsPanel);
+    setPanel(m_lapsDock, m_lapsPanel);
     m_lapsPanel->setUnits(m_units);
     connect(m_lapsPanel, &LapsPanel::lineRequested, this, &MainWindow::placeStartFinish);
     connect(m_lapsPanel, &LapsPanel::referenceChosen, this, [this](int lap)
@@ -835,13 +846,8 @@ void MainWindow::createDocks()
     tabifyDockWidget(m_sourcesDock, m_libraryDock);
     m_sourcesDock->raise();
     m_libraryPanel = new GaugeLibraryPanel(m_libraryDock);
-    m_libraryDock->setWidget(m_libraryPanel);
-    // scrolls rather than making the window wider than the screen
-    QScrollArea *propertiesScroll = new QScrollArea(m_propertiesDock);
-    propertiesScroll->setWidgetResizable(true);
-    propertiesScroll->setFrameShape(QFrame::NoFrame);
-    propertiesScroll->setWidget(createPropertiesPanel());
-    m_propertiesDock->setWidget(propertiesScroll);
+    setPanel(m_libraryDock, m_libraryPanel);
+    setPanel(m_propertiesDock, createPropertiesPanel());
 
     QWidget *sources = new QWidget(m_sourcesDock);
     m_sourcesLabel = new QLabel(sources);
@@ -939,7 +945,7 @@ void MainWindow::createDocks()
     sourcesLayout->addLayout(elevationRow);
     sourcesLayout->addLayout(windRow);
     sourcesLayout->addWidget(m_channelTree, 1);
-    m_sourcesDock->setWidget(sources);
+    setPanel(m_sourcesDock, sources);
 }
 
 void MainWindow::showWind()

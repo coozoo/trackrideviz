@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Material
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtMultimedia
@@ -27,6 +28,11 @@ ApplicationWindow {
     readonly property int touch: 48
     // room for every button in the bar, and for the step beside the timeline
     readonly property bool wide: width >= 760
+    // a phone on its side: little height, the bars may give theirs to the video
+    readonly property bool low: height < 520
+    // the bar at the top, and on a phone on its side the timeline over the video: put away
+    property bool headerShown: true
+    property bool controlsShown: true
     // the gauge being moved by the finger; -1: none
     property int moving: -1
     // drawn again: where the gauges are has changed
@@ -177,6 +183,13 @@ ApplicationWindow {
     }
 
     header: ToolBar {
+        visible: window.headerShown
+        // swiped up, it goes (the handle at the top brings it back)
+        DragHandler {
+            target: null
+            xAxis.enabled: false
+            onTranslationChanged: if (translation.y < -16) window.headerShown = false
+        }
         RowLayout {
             anchors.fill: parent
             spacing: 0
@@ -276,6 +289,7 @@ ApplicationWindow {
                     MenuItem { visible: !window.wide; height: visible ? implicitHeight : 0; text: qsTr("Add gauge"); enabled: simple.hasData; onTriggered: gauges.open() }
                     MenuItem { visible: !window.wide; height: visible ? implicitHeight : 0; text: qsTr("Laps"); enabled: simple.hasData; onTriggered: lapsSheet.open() }
                     MenuItem { visible: !window.wide; height: visible ? implicitHeight : 0; text: qsTr("Music"); enabled: window.hasPicture; onTriggered: musicSheet.open() }
+                    MenuItem { text: qsTr("Hide the top bar"); onTriggered: window.headerShown = false }
                     MenuSeparator {}
                     MenuItem {
                         text: qsTr("New")
@@ -288,6 +302,31 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+    }
+
+    // the bar put away: pulled down (or tapped) from the top, it comes back
+    Item {
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 120
+        height: 24
+        z: 10
+        visible: !window.headerShown
+        Rectangle {
+            anchors.centerIn: parent
+            width: 48
+            height: 5
+            radius: 2.5
+            color: "white"
+            opacity: 0.7
+            border.color: "#60000000"
+        }
+        TapHandler { onTapped: window.headerShown = true }
+        DragHandler {
+            target: null
+            xAxis.enabled: false
+            onTranslationChanged: if (translation.y > 16) window.headerShown = true
         }
     }
 
@@ -421,16 +460,18 @@ ApplicationWindow {
         }
     }
 
-    // the preview, and under it the timeline with the step beside it
-    ColumnLayout {
+    // the preview, and under it the timeline with the step beside it; on a phone on its side
+    // over the video's bottom, see-through, and slid away for the whole picture
+    Item {
         anchors.fill: parent
         visible: window.hasPicture
-        spacing: 0
 
         Rectangle {
             id: stage
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: window.low ? parent.bottom : controls.top
             color: "black"
 
             MediaPlayer {
@@ -692,113 +733,160 @@ ApplicationWindow {
             }
         }
 
-        // one channel along the video, a thin strip: tapped or dragged, the video goes there
-        RowLayout {
-            Layout.fillWidth: true
-            // a layout in a layout fills by default: this one stays thin
-            Layout.fillHeight: false
-            Layout.preferredHeight: 36
-            Layout.maximumHeight: 36
-            Layout.leftMargin: 8
-            Layout.rightMargin: 8
-            visible: window.graphShown && simple.hasData
-            spacing: 4
-            // what it shows, tapped to choose another
-            Label {
-                Layout.preferredWidth: window.wide ? 120 : 84
-                Layout.fillHeight: true
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                font.pixelSize: 12
-                font.underline: true
-                text: simple.channelNames[simple.channelIds.indexOf(window.graphChannel)] || ""
-                TapHandler { onTapped: channelMenu.popup() }
-                Menu {
-                    id: channelMenu
-                    Instantiator {
-                        model: simple.channelNames
-                        delegate: MenuItem {
-                            required property string modelData
-                            required property int index
-                            text: modelData
-                            checkable: true
-                            checked: simple.channelIds[index] === window.graphChannel
-                            onTriggered: window.graphChannel = simple.channelIds[index]
-                        }
-                        onObjectAdded: (index, object) => channelMenu.insertItem(index, object)
-                        onObjectRemoved: (index, object) => channelMenu.removeItem(object)
-                    }
-                }
-                Connections {
-                    target: simple
-                    function onDataChanged() { window.graphDefault() }
-                }
-                Component.onCompleted: window.graphDefault()
-            }
-            ChannelGraph {
-                id: graph
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                controller: simple
-                channel: window.graphChannel
-                position: playback.position
-                duration: playback.duration
-                lineColor: window.palette.highlight
-                textColor: window.palette.text
-                // the value where the video is, beside the cursor (before it near the right end)
-                Label {
-                    readonly property bool before: graph.cursorX + width + 4 > graph.width
-                    x: before ? graph.cursorX - width - 4 : graph.cursorX + 4
-                    visible: graph.valueText !== ""
-                    color: graph.textColor
-                    text: graph.valueText
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    function seekTo(x) {
-                        playback.seek(Math.max(0, Math.min(1, x / width)) * playback.duration)
-                    }
-                    onPressed: (mouse) => seekTo(mouse.x)
-                    onPositionChanged: (mouse) => seekTo(mouse.x)
-                }
-            }
-        }
+        Pane {
+            id: controls
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            // slid down, its handle left showing
+            anchors.bottomMargin: window.low && !window.controlsShown ? handle.height - height : 0
+            Behavior on anchors.bottomMargin { NumberAnimation { duration: 150 } }
+            padding: 0
+            // light on dark over the video
+            Material.theme: window.low ? Material.Dark : window.Material.theme
+            background: Rectangle { color: window.low ? "#a0000000" : "transparent" }
 
-        // the timeline, and the step beside it (under it where there is no room)
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: false
-            Layout.leftMargin: 8
-            Layout.rightMargin: 8
-            columns: window.wide ? 4 : 3
-            columnSpacing: 8
-            rowSpacing: 0
-            RoundButton {
-                Layout.preferredWidth: window.touch
-                Layout.preferredHeight: window.touch
-                icon.source: window.playing ? "icons/pause.svg" : "icons/play.svg"
-                display: AbstractButton.IconOnly
-                text: window.playing ? qsTr("Pause") : qsTr("Play")
-                onClicked: window.togglePlay()
-            }
-            // a press anywhere on it goes there at once
-            Slider {
-                Layout.fillWidth: true
-                Layout.preferredHeight: window.touch
-                from: 0
-                to: Math.max(1, playback.duration)
-                value: playback.position
-                onMoved: playback.seek(value)
-            }
-            Label {
-                text: window.timeText(playback.position) + " / " + window.timeText(playback.duration)
-            }
-            // without a video the data runs on its own time: nothing to put in step
-            SyncControl {
-                visible: simple.hasData && window.hasVideo
-                touch: window.touch
-                Layout.columnSpan: window.wide ? 1 : 3
-                Layout.alignment: Qt.AlignHCenter
+            ColumnLayout {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                spacing: 0
+
+                // tapped or dragged down, the controls go; up, they come back
+                Item {
+                    id: handle
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: window.low ? 20 : 0
+                    visible: window.low
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 48
+                        height: 5
+                        radius: 2.5
+                        color: "white"
+                        opacity: 0.7
+                    }
+                    TapHandler { onTapped: window.controlsShown = !window.controlsShown }
+                    DragHandler {
+                        target: null
+                        xAxis.enabled: false
+                        onTranslationChanged: {
+                            if (translation.y > 16)
+                                window.controlsShown = false
+                            else if (translation.y < -16)
+                                window.controlsShown = true
+                        }
+                    }
+                }
+
+                // one channel along the video, a thin strip: tapped or dragged, the video goes there
+                RowLayout {
+                    Layout.fillWidth: true
+                    // a layout in a layout fills by default: this one stays thin
+                    Layout.fillHeight: false
+                    Layout.preferredHeight: 36
+                    Layout.maximumHeight: 36
+                    Layout.leftMargin: 8
+                    Layout.rightMargin: 8
+                    visible: window.graphShown && simple.hasData
+                    spacing: 4
+                    // what it shows, tapped to choose another
+                    Label {
+                        Layout.preferredWidth: window.wide ? 120 : 84
+                        Layout.fillHeight: true
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                        font.underline: true
+                        text: simple.channelNames[simple.channelIds.indexOf(window.graphChannel)] || ""
+                        TapHandler { onTapped: channelMenu.popup() }
+                        Menu {
+                            id: channelMenu
+                            Instantiator {
+                                model: simple.channelNames
+                                delegate: MenuItem {
+                                    required property string modelData
+                                    required property int index
+                                    text: modelData
+                                    checkable: true
+                                    checked: simple.channelIds[index] === window.graphChannel
+                                    onTriggered: window.graphChannel = simple.channelIds[index]
+                                }
+                                onObjectAdded: (index, object) => channelMenu.insertItem(index, object)
+                                onObjectRemoved: (index, object) => channelMenu.removeItem(object)
+                            }
+                        }
+                        Connections {
+                            target: simple
+                            function onDataChanged() { window.graphDefault() }
+                        }
+                        Component.onCompleted: window.graphDefault()
+                    }
+                    ChannelGraph {
+                        id: graph
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        controller: simple
+                        channel: window.graphChannel
+                        position: playback.position
+                        duration: playback.duration
+                        lineColor: window.palette.highlight
+                        textColor: controls.Material.foreground
+                        // the value where the video is, beside the cursor (before it near the right end)
+                        Label {
+                            readonly property bool before: graph.cursorX + width + 4 > graph.width
+                            x: before ? graph.cursorX - width - 4 : graph.cursorX + 4
+                            visible: graph.valueText !== ""
+                            color: graph.textColor
+                            text: graph.valueText
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            function seekTo(x) {
+                                playback.seek(Math.max(0, Math.min(1, x / width)) * playback.duration)
+                            }
+                            onPressed: (mouse) => seekTo(mouse.x)
+                            onPositionChanged: (mouse) => seekTo(mouse.x)
+                        }
+                    }
+                }
+
+                // the timeline, and the step beside it (under it where there is no room)
+                GridLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: false
+                    Layout.leftMargin: 8
+                    Layout.rightMargin: 8
+                    columns: window.wide ? 4 : 3
+                    columnSpacing: 8
+                    rowSpacing: 0
+                    RoundButton {
+                        Layout.preferredWidth: window.touch
+                        Layout.preferredHeight: window.touch
+                        icon.source: window.playing ? "icons/pause.svg" : "icons/play.svg"
+                        display: AbstractButton.IconOnly
+                        text: window.playing ? qsTr("Pause") : qsTr("Play")
+                        onClicked: window.togglePlay()
+                    }
+                    // a press anywhere on it goes there at once
+                    Slider {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: window.touch
+                        from: 0
+                        to: Math.max(1, playback.duration)
+                        value: playback.position
+                        onMoved: playback.seek(value)
+                    }
+                    Label {
+                        text: window.timeText(playback.position) + " / " + window.timeText(playback.duration)
+                    }
+                    // without a video the data runs on its own time: nothing to put in step
+                    SyncControl {
+                        visible: simple.hasData && window.hasVideo
+                        touch: window.touch
+                        Layout.columnSpan: window.wide ? 1 : 3
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+                }
             }
         }
     }
@@ -1037,7 +1125,7 @@ ApplicationWindow {
         parent: Overlay.overlay
         visible: simple.exporting && !exporter.visible
         x: (parent.width - width) / 2
-        y: window.header.height + 8
+        y: (window.headerShown ? window.header.height : 0) + 8
         width: Math.min(parent.width - 32, 360)
         background: Rectangle {
             radius: 8
@@ -1060,98 +1148,116 @@ ApplicationWindow {
         id: exporter
         anchors.centerIn: parent
         width: Math.min(window.width - 32, 460)
+        // never taller than the room under the bar (a phone on its side): what is in it scrolls
+        height: parent ? Math.min(implicitHeight, parent.height - 16) : implicitHeight
         modal: true
         title: qsTr("Export the video")
         onOpened: {
             playback.pause()
             window.moving = -1
         }
-        ColumnLayout {
+        Flickable {
             anchors.fill: parent
-            spacing: 12
-            ComboBox {
-                Layout.fillWidth: true
-                Layout.preferredHeight: window.touch
-                model: simple.profileNames
-                currentIndex: simple.profileIndex
-                enabled: !simple.exporting && !simple.gaugesOnly
-                onActivated: (index) => simple.profileIndex = index
-            }
-            // the quickest of all: the video is not encoded again, only the gauges are. Not on
-            // Android: its FFmpeg has no encoder for see-through VP9
-            Switch {
-                Layout.fillWidth: true
-                visible: Qt.platform.os !== "android"
-                enabled: !simple.exporting
-                checked: simple.gaugesOnly
-                text: qsTr("Only the gauges, see-through (.webm)")
-                onToggled: simple.gaugesOnly = checked
-            }
-            Label {
-                Layout.fillWidth: true
-                visible: simple.gaugesOnly
-                wrapMode: Text.WordWrap
-                opacity: 0.7
-                text: qsTr("For laying over the video in an editor: only the gauges are made, the video is left as it is.")
-            }
-            // only a part: from where to where in the video
-            Switch {
-                id: partOnly
-                enabled: !simple.exporting
-                text: qsTr("Only a part")
-                onToggled: if (checked && range.second.value <= range.first.value) {
-                    range.setValues(0, playback.duration / 1000)
-                }
-            }
-            GridLayout {
-                Layout.fillWidth: true
-                visible: partOnly.checked
-                enabled: !simple.exporting
-                columns: 3
-                RangeSlider {
-                    id: range
-                    Layout.columnSpan: 3
+            implicitHeight: settings.implicitHeight
+            contentHeight: settings.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollIndicator.vertical: ScrollIndicator {}
+            ColumnLayout {
+                id: settings
+                width: exporter.availableWidth
+                spacing: 12
+                ComboBox {
                     Layout.fillWidth: true
-                    from: 0
-                    to: Math.max(1, playback.duration / 1000)
-                    stepSize: 0.1
-                    first.value: 0
-                    second.value: to
+                    Layout.preferredHeight: window.touch
+                    model: simple.profileNames
+                    currentIndex: simple.profileIndex
+                    enabled: !simple.exporting && !simple.gaugesOnly
+                    onActivated: (index) => simple.profileIndex = index
                 }
-                Label { text: qsTr("From %1").arg(window.timeText(range.first.value * 1000)) }
-                Item { Layout.fillWidth: true }
-                Label { text: qsTr("to %1").arg(window.timeText(range.second.value * 1000)) }
-                Button {
-                    text: qsTr("From here")
-                    onClicked: range.first.value = Math.min(playback.position / 1000, range.second.value)
+                // the quickest of all: the video is not encoded again, only the gauges are. Not on
+                // Android: its FFmpeg has no encoder for see-through VP9
+                Switch {
+                    Layout.fillWidth: true
+                    visible: Qt.platform.os !== "android"
+                    enabled: !simple.exporting
+                    checked: simple.gaugesOnly
+                    text: qsTr("Only the gauges, see-through (.webm)")
+                    onToggled: simple.gaugesOnly = checked
                 }
-                Item { Layout.fillWidth: true }
-                Button {
-                    text: qsTr("To here")
-                    onClicked: range.second.value = Math.max(playback.position / 1000, range.first.value)
+                Label {
+                    Layout.fillWidth: true
+                    visible: simple.gaugesOnly
+                    wrapMode: Text.WordWrap
+                    opacity: 0.7
+                    text: qsTr("For laying over the video in an editor: only the gauges are made, the video is left as it is.")
+                }
+                // only a part: from where to where in the video
+                Switch {
+                    id: partOnly
+                    enabled: !simple.exporting
+                    text: qsTr("Only a part")
+                    onToggled: if (checked && range.second.value <= range.first.value) {
+                        range.setValues(0, playback.duration / 1000)
+                    }
+                }
+                GridLayout {
+                    Layout.fillWidth: true
+                    visible: partOnly.checked
+                    enabled: !simple.exporting
+                    columns: 3
+                    RangeSlider {
+                        id: range
+                        Layout.columnSpan: 3
+                        Layout.fillWidth: true
+                        from: 0
+                        to: Math.max(1, playback.duration / 1000)
+                        stepSize: 0.1
+                        first.value: 0
+                        second.value: to
+                    }
+                    Label { text: qsTr("From %1").arg(window.timeText(range.first.value * 1000)) }
+                    Item { Layout.fillWidth: true }
+                    Label { text: qsTr("to %1").arg(window.timeText(range.second.value * 1000)) }
+                    Button {
+                        text: qsTr("From here")
+                        onClicked: range.first.value = Math.min(playback.position / 1000, range.second.value)
+                    }
+                    Item { Layout.fillWidth: true }
+                    Button {
+                        text: qsTr("To here")
+                        onClicked: range.second.value = Math.max(playback.position / 1000, range.first.value)
+                    }
+                }
+                // half of them leave the device room for the rest: a little slower, cooler, no stutter
+                Switch {
+                    Layout.fillWidth: true
+                    enabled: !simple.exporting
+                    checked: simple.exportAllCores
+                    text: qsTr("Use all processor cores")
+                    onToggled: simple.exportAllCores = checked
+                }
+                ProgressBar {
+                    Layout.fillWidth: true
+                    visible: simple.exporting
+                    value: simple.exportProgress
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    visible: text !== ""
+                    text: simple.exportText
                 }
             }
-            // half of them leave the device room for the rest: a little slower, cooler, no stutter
-            Switch {
-                Layout.fillWidth: true
-                enabled: !simple.exporting
-                checked: simple.exportAllCores
-                text: qsTr("Use all processor cores")
-                onToggled: simple.exportAllCores = checked
-            }
-            ProgressBar {
-                Layout.fillWidth: true
-                visible: simple.exporting
-                value: simple.exportProgress
-            }
-            Label {
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                visible: text !== ""
-                text: simple.exportText
-            }
+        }
+        // always there, under what scrolls
+        footer: Pane {
+            background: null
+            horizontalPadding: 24
+            topPadding: 0
+            bottomPadding: 16
             RowLayout {
-                Layout.fillWidth: true
+                anchors.fill: parent
                 Button {
                     Layout.fillWidth: true
                     Layout.preferredHeight: window.touch
