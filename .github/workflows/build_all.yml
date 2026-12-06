@@ -597,8 +597,9 @@ jobs:
   # ---------------------------------------------------------------- Android
   # The simplified interface as an APK for 64-bit ARM. Qt for Android from Qt's own builds (with
   # the desktop Qt of the same version, whose tools build it); the SDK and the NDK are those of
-  # the runner image. Signed with a debug key for now: each build's own, so an APK installs
-  # over another only once the release key is in place.
+  # the runner image. Signed with the release key from the repository's secrets (ANDROID_KEYSTORE:
+  # the keystore in base64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD), so
+  # each APK installs over the last; without them (a fork) with a debug key of the build's own.
   build_android:
     name: Build Android
     needs: create_release
@@ -613,6 +614,8 @@ jobs:
       ANDROID_PLATFORM: android-36
       # for HTTPS (map tiles, weather): Qt for Android loads it but does not come with it
       OPENSSL_VERSION: 3.5.9
+      # built in, as on the desktop: a release then tells when a newer one is out
+      RTV_RELEASE_TAG: ${{ github.ref == 'refs/heads/main' && needs.create_release.outputs.release_tag || '' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -671,6 +674,11 @@ jobs:
           key: gradle-${{ runner.os }}-qt${{ env.QT_VERSION }}
       - name: Build APK
         id: buildandroid
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           if [ ! -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]; then
@@ -714,9 +722,23 @@ jobs:
           "$QT_ROOT_DIR/bin/qmake" ../trackrideviz.pro CONFIG+=release
           make -j$(nproc)
           make INSTALL_ROOT="$PWD/android-build" install
+          SIGN=()
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            # the release key: kept outside the tree, gone with the runner
+            echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export QT_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            export QT_ANDROID_KEYSTORE_ALIAS="$ANDROID_KEY_ALIAS"
+            export QT_ANDROID_KEYSTORE_STORE_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            export QT_ANDROID_KEYSTORE_KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+            SIGN=(--release --sign)
+            echo "Signed with the release key"
+          else
+            echo "::warning::No release key in the secrets: signed with a debug key"
+          fi
           "$HOST_BIN/androiddeployqt" --input android-trackrideviz-deployment-settings.json \
-            --output android-build --android-platform "$PLATFORM" --gradle
-          APK=$(find android-build/build/outputs/apk -name '*.apk' | head -n 1)
+            --output android-build --android-platform "$PLATFORM" --gradle "${SIGN[@]}"
+          # the signed one where there is a release key (an unsigned one lies beside it)
+          APK=$(find android-build/build/outputs/apk -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)
           [ -n "$APK" ] || { echo "::error::No APK built"; exit 1; }
           NAME=${{ steps.build.outputs.APP_NAME }}_${{ steps.build.outputs.VER_TAG_NAME }}_arm64.apk
           mv "$APK" "../$NAME"

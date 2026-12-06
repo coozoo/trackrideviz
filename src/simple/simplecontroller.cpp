@@ -24,6 +24,7 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -252,6 +253,27 @@ SimpleController::SimpleController(bool canGoBack, QObject *parent)
 {
     AppSettings::applyMapSources();
     WeatherStore::instance()->setDownloads(true);
+    // a newer release: once a day, a while after the start, as the full window asks
+    const QDateTime lastCheck = AppSettings::lastUpdateCheck();
+    if (!canGoBack && !ReleaseCheck::currentTag().isEmpty() && AppSettings::checkForUpdates()
+            && (!lastCheck.isValid() || lastCheck.secsTo(QDateTime::currentDateTime()) > 20 * 3600))
+        {
+            auto *check = new ReleaseCheck(this);
+            connect(check, &ReleaseCheck::newer, this, [this](const ReleaseCheck::Release &release)
+            {
+                m_newRelease = release;
+                emit newVersionChanged();
+            });
+            connect(check, &ReleaseCheck::failed, this, [](const QString &why)
+            {
+                qInfo().noquote() << "updates:" << why;
+            });
+            QTimer::singleShot(8000, check, [check]()
+            {
+                AppSettings::setLastUpdateCheck(QDateTime::currentDateTime());
+                check->check();
+            });
+        }
     const QVector<ExportProfile> profiles = allProfiles();
     for (int i = 0; i < profiles.size(); ++i)
         {
@@ -1484,6 +1506,21 @@ void SimpleController::syncByClocks()
         {
             setSync(0.0, tr("Not in step: move the data until the gauges match the picture."));
         }
+}
+
+void SimpleController::getNewVersion()
+{
+    if (!m_newRelease.isValid())
+        {
+            return;
+        }
+#ifdef Q_OS_ANDROID
+    // installed over this one: the same key signs every release
+    const ReleaseCheck::Asset *apk = m_newRelease.assetEndingWith(QStringLiteral(".apk"));
+    QDesktopServices::openUrl(apk ? apk->url : m_newRelease.page);
+#else
+    QDesktopServices::openUrl(m_newRelease.page);
+#endif
 }
 
 void SimpleController::nudgeSync(double seconds)

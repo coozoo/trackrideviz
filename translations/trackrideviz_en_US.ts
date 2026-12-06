@@ -5155,49 +5155,49 @@ They can be joined by encoding them again. That takes a while; the joined video 
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="219"/>
-        <location filename="../qml/simple/Main.qml" line="336"/>
-        <location filename="../qml/simple/Main.qml" line="398"/>
+        <location filename="../qml/simple/Main.qml" line="354"/>
+        <location filename="../qml/simple/Main.qml" line="416"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="220"/>
-        <location filename="../qml/simple/Main.qml" line="239"/>
+        <location filename="../qml/simple/Main.qml" line="257"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="221"/>
-        <location filename="../qml/simple/Main.qml" line="690"/>
-        <location filename="../qml/simple/Main.qml" line="935"/>
+        <location filename="../qml/simple/Main.qml" line="708"/>
+        <location filename="../qml/simple/Main.qml" line="953"/>
         <source>Dash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="222"/>
-        <location filename="../qml/simple/Main.qml" line="289"/>
-        <location filename="../qml/simple/Main.qml" line="691"/>
-        <location filename="../qml/simple/Main.qml" line="959"/>
+        <location filename="../qml/simple/Main.qml" line="307"/>
+        <location filename="../qml/simple/Main.qml" line="709"/>
+        <location filename="../qml/simple/Main.qml" line="977"/>
         <source>Add gauge</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="223"/>
-        <location filename="../qml/simple/Main.qml" line="290"/>
-        <location filename="../qml/simple/Main.qml" line="692"/>
+        <location filename="../qml/simple/Main.qml" line="308"/>
+        <location filename="../qml/simple/Main.qml" line="710"/>
         <source>Laps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="224"/>
-        <location filename="../qml/simple/Main.qml" line="291"/>
-        <location filename="../qml/simple/Main.qml" line="693"/>
+        <location filename="../qml/simple/Main.qml" line="309"/>
+        <location filename="../qml/simple/Main.qml" line="711"/>
         <source>Music</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="226"/>
-        <location filename="../qml/simple/Main.qml" line="1266"/>
+        <location filename="../qml/simple/Main.qml" line="1284"/>
         <source>Export</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5207,258 +5207,263 @@ They can be joined by encoding them again. That takes a while; the joined video 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="240"/>
+        <location filename="../qml/simple/Main.qml" line="254"/>
+        <source>Get version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="258"/>
         <source>Save as...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="243"/>
-        <location filename="../qml/simple/Main.qml" line="428"/>
+        <location filename="../qml/simple/Main.qml" line="261"/>
+        <location filename="../qml/simple/Main.qml" line="446"/>
         <source>Recent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="261"/>
+        <location filename="../qml/simple/Main.qml" line="279"/>
         <source>Timings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="269"/>
+        <location filename="../qml/simple/Main.qml" line="287"/>
         <source>Copy log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="273"/>
+        <location filename="../qml/simple/Main.qml" line="291"/>
         <source>Rider and power...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="278"/>
+        <location filename="../qml/simple/Main.qml" line="296"/>
         <source>Weather from the internet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="284"/>
+        <location filename="../qml/simple/Main.qml" line="302"/>
         <source>Graph under the video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="292"/>
+        <location filename="../qml/simple/Main.qml" line="310"/>
         <source>Hide the top bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="295"/>
+        <location filename="../qml/simple/Main.qml" line="313"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="339"/>
+        <location filename="../qml/simple/Main.qml" line="357"/>
         <source>Videos, ride data, music, projects (*.mp4 *.MP4 *.mov *.MOV *.mkv *.avi *.insv *.lrv *.fit *.FIT *.gpx *.tcx *.csv *.nmea *.vbo *.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav *.rtvproj)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="345"/>
+        <location filename="../qml/simple/Main.qml" line="363"/>
         <source>Save the project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="349"/>
+        <location filename="../qml/simple/Main.qml" line="367"/>
         <source>Projects (*.rtvproj)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="361"/>
+        <location filename="../qml/simple/Main.qml" line="379"/>
         <source>Save the changes?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="366"/>
+        <location filename="../qml/simple/Main.qml" line="384"/>
         <source>The project has changes that are not saved yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="405"/>
+        <location filename="../qml/simple/Main.qml" line="423"/>
         <source>Demo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="414"/>
+        <location filename="../qml/simple/Main.qml" line="432"/>
         <source>A video, the ride&apos;s data (FIT, GPX...), or both at once; a GoPro keeps its data in the video. With data alone the route is shown in 3D.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="448"/>
+        <location filename="../qml/simple/Main.qml" line="466"/>
         <source>Project</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="448"/>
+        <location filename="../qml/simple/Main.qml" line="466"/>
         <source>Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="448"/>
+        <location filename="../qml/simple/Main.qml" line="466"/>
         <source>Data</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="524"/>
+        <location filename="../qml/simple/Main.qml" line="542"/>
         <source>Nothing measured yet.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="673"/>
+        <location filename="../qml/simple/Main.qml" line="691"/>
         <source>Move/resize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="708"/>
+        <location filename="../qml/simple/Main.qml" line="726"/>
         <source>Ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="710"/>
+        <location filename="../qml/simple/Main.qml" line="728"/>
         <source>Kept: the gauge grows and shrinks as a whole. Off: the corners change its width and height each.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="340"/>
+        <location filename="../qml/simple/Main.qml" line="358"/>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="390"/>
+        <location filename="../qml/simple/Main.qml" line="408"/>
         <source>Gauges over your ride video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="680"/>
+        <location filename="../qml/simple/Main.qml" line="698"/>
         <source>Properties</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="686"/>
+        <location filename="../qml/simple/Main.qml" line="704"/>
         <source>Remove</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="728"/>
+        <location filename="../qml/simple/Main.qml" line="746"/>
         <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="867"/>
+        <location filename="../qml/simple/Main.qml" line="885"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="867"/>
+        <location filename="../qml/simple/Main.qml" line="885"/>
         <source>Play</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1019"/>
+        <location filename="../qml/simple/Main.qml" line="1037"/>
         <source>Join the chapters of the recording?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1019"/>
+        <location filename="../qml/simple/Main.qml" line="1037"/>
         <source>Join the videos?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1058"/>
+        <location filename="../qml/simple/Main.qml" line="1076"/>
         <source>Move up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1066"/>
+        <location filename="../qml/simple/Main.qml" line="1084"/>
         <source>Move down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1076"/>
+        <location filename="../qml/simple/Main.qml" line="1094"/>
         <source>In order of their names. The breaks between them come from when each was recorded (the time in its name, or the file&apos;s own); if the data does not follow after joining, move it with Sync.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1096"/>
+        <location filename="../qml/simple/Main.qml" line="1114"/>
         <source>Join</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1102"/>
+        <location filename="../qml/simple/Main.qml" line="1120"/>
         <source>Only this one</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1113"/>
+        <location filename="../qml/simple/Main.qml" line="1131"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1113"/>
+        <location filename="../qml/simple/Main.qml" line="1131"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1137"/>
+        <location filename="../qml/simple/Main.qml" line="1155"/>
         <source>Exporting the video: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1154"/>
+        <location filename="../qml/simple/Main.qml" line="1172"/>
         <source>Export the video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1185"/>
+        <location filename="../qml/simple/Main.qml" line="1203"/>
         <source>Only the gauges, see-through (.webm)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1193"/>
+        <location filename="../qml/simple/Main.qml" line="1211"/>
         <source>For laying over the video in an editor: only the gauges are made, the video is left as it is.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1199"/>
+        <location filename="../qml/simple/Main.qml" line="1217"/>
         <source>Only a part</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1219"/>
+        <location filename="../qml/simple/Main.qml" line="1237"/>
         <source>From %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1221"/>
+        <location filename="../qml/simple/Main.qml" line="1239"/>
         <source>to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1223"/>
+        <location filename="../qml/simple/Main.qml" line="1241"/>
         <source>From here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1228"/>
+        <location filename="../qml/simple/Main.qml" line="1246"/>
         <source>To here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1237"/>
+        <location filename="../qml/simple/Main.qml" line="1255"/>
         <source>Use all processor cores</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1274"/>
+        <location filename="../qml/simple/Main.qml" line="1292"/>
         <source>Stop, keep what is done</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1281"/>
+        <location filename="../qml/simple/Main.qml" line="1299"/>
         <source>Play it</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8166,59 +8171,59 @@ It appears among the templates in the library.</source>
 <context>
     <name>SimpleController</name>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="602"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="624"/>
         <source>Opening %1...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1328"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1350"/>
         <source>Reading %1...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1367"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1389"/>
         <source>This video has no data of its own: open the file of the ride.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1368"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1390"/>
         <source>%1 could not be read.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1475"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1497"/>
         <source>The data comes from this video.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1481"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1503"/>
         <source>In step by the clocks.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1485"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1507"/>
         <source>Not in step: move the data until the gauges match the picture.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1305"/>
-        <location filename="../src/simple/simplecontroller.cpp" line="1493"/>
-        <location filename="../src/simple/simplecontroller.cpp" line="1502"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1327"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1530"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1539"/>
         <source>Moved by hand.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="313"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="335"/>
         <source>Demo ride</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="760"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="782"/>
         <source>Reading the videos...</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/simple/simplecontroller.cpp" line="829"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="851"/>
         <source>%n videos, %1 long, copied one after another into %2: quick, and nothing is lost.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -8226,102 +8231,102 @@ It appears among the templates in the library.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="835"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="857"/>
         <source>They can be joined by encoding them again into %1. That takes a while; the joined video gets the size and frame rate of the first one (%2×%3), the others scaled into it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="843"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="865"/>
         <source>The camera&apos;s data in them does not come along.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="879"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="901"/>
         <source>Joining failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="895"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="917"/>
         <source>Joining...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="895"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="917"/>
         <source>Encoding...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1140"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1162"/>
         <source>No video: the gauges follow the data&apos;s own time.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1469"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1491"/>
         <source>The demo ride: open the data of your own to put it in step.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1481"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1503"/>
         <source>In step by the camera&apos;s satellite clock.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1686"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1723"/>
         <source>As in the settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1950"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1987"/>
         <source>The end has to be after the start.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1972"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2009"/>
         <source>This lap is not in the video.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1978"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2015"/>
         <source>lap%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1992"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2029"/>
         <source>Finding the encoders this device can use...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2016"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2053"/>
         <source>No encoder works on this device.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2083"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2120"/>
         <source>Exporting... %1 %</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2091"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2128"/>
         <source>Starting...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2122"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2159"/>
         <source>Saved %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2126"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2163"/>
         <source>Stopped: what was done is in %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2129"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2166"/>
         <source>Canceled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2132"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2169"/>
         <source>The export failed.</source>
         <translation type="unfinished"></translation>
     </message>
