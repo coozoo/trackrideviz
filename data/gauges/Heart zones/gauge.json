@@ -1,0 +1,228 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Heart zones",
+    "size": [
+        460,
+        100
+    ],
+    "supportedTypes": [
+        "heartRate"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                460,
+                100
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/lit.svg",
+            "frame": [
+                0,
+                0,
+                460,
+                100
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 20,
+                    "maxX": 300,
+                    "minValue": 0,
+                    "maxValue": 250,
+                    "curve": [
+                        [
+                            0,
+                            0
+                        ],
+                        [
+                            94.99,
+                            0.0
+                        ],
+                        [
+                            95,
+                            0.2
+                        ],
+                        [
+                            113.99,
+                            0.2
+                        ],
+                        [
+                            114,
+                            0.4
+                        ],
+                        [
+                            132.99,
+                            0.4
+                        ],
+                        [
+                            133,
+                            0.6
+                        ],
+                        [
+                            151.99,
+                            0.6
+                        ],
+                        [
+                            152,
+                            0.8
+                        ],
+                        [
+                            170.99,
+                            0.8
+                        ],
+                        [
+                            171,
+                            1.0
+                        ],
+                        [
+                            250,
+                            1
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                20,
+                24
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "upperCase": true
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                45.0,
+                63
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "Z1"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                101.0,
+                63
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "Z2"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                157.0,
+                63
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "Z3"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                213.0,
+                63
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "Z4"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                269.0,
+                63
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "Z5"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                390,
+                56
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 50,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                396,
+                66
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center"
+        }
+    ]
+}

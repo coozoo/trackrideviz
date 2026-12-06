@@ -1,0 +1,98 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Coordinates",
+    "size": [
+        440,
+        110
+    ],
+    "supportedTypes": [
+        "positionLat",
+        "positionLon"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                440,
+                110
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                22,
+                32
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 22,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "text": "LAT"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                422,
+                32
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 34,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "precision": 1,
+            "format": "degreesMinutesSeconds",
+            "channel": "positionLat"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                22,
+                78
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 22,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "text": "LON"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                422,
+                78
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 34,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "precision": 1,
+            "format": "degreesMinutesSeconds",
+            "channel": "positionLon"
+        }
+    ]
+}

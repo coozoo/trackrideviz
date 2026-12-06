@@ -1,0 +1,233 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Data list",
+    "size": [
+        440,
+        288
+    ],
+    "supportedTypes": [
+        "speed",
+        "heightAboveStart",
+        "distanceFromStart",
+        "verticalSpeed",
+        "elevation",
+        "heading"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                440,
+                288
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                18,
+                34.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 22
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "speed"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                422,
+                34.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "channel": "speed",
+            "precision": 1
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                18,
+                78.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 22
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                422,
+                78.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "channel": "heightAboveStart",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                18,
+                122.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 22
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "distanceFromStart"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                422,
+                122.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "channel": "distanceFromStart",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                18,
+                166.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 22
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "verticalSpeed"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                422,
+                166.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "channel": "verticalSpeed"
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                18,
+                210.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 22
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "elevation"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                422,
+                210.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "channel": "elevation",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                18,
+                254.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 22
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "heading"
+        },
+        {
+            "type": "text",
+            "autoText": "valueAndUnit",
+            "frame": [
+                422,
+                254.0
+            ],
+            "font": {
+                "family": "Fira Mono",
+                "size": 26,
+                "bold": true
+            },
+            "color": "foreground",
+            "align": "right",
+            "valign": "center",
+            "channel": "heading",
+            "precision": 0
+        }
+    ]
+}

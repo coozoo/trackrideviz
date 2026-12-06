@@ -1,0 +1,59 @@
+{
+    "category": "Motorsport",
+    "format": "rtvtemplate",
+    "items": [
+        {
+            "channel": "speed",
+            "edgeX": "start",
+            "edgeY": "end",
+            "gauge": "bundled:Dial sport",
+            "height": 340,
+            "offsetX": 40,
+            "offsetY": -380
+        },
+        {
+            "channel": "leanAngle",
+            "edgeX": "middle",
+            "edgeY": "end",
+            "gauge": "bundled:Lean angle",
+            "height": 240,
+            "offsetX": -150.0,
+            "offsetY": -280
+        },
+        {
+            "channel": "engineRpm",
+            "edgeX": "end",
+            "edgeY": "end",
+            "gauge": "bundled:Rev bar",
+            "height": 140,
+            "offsetX": -501.2,
+            "offsetY": -180
+        },
+        {
+            "channel": "lapTime",
+            "edgeX": "end",
+            "edgeY": "end",
+            "gauge": "bundled:Lap time right",
+            "height": 80,
+            "offsetX": -296.0,
+            "offsetY": -280
+        },
+        {
+            "channel": "speed",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Lap map arrow",
+            "height": 300,
+            "offsetX": -340.0,
+            "offsetY": 40
+        }
+    ],
+    "name": "Motorcycle",
+    "theme": {
+        "accent": "#ffff781e",
+        "accent2": "#ffdce6f0",
+        "background": "#960a0e14",
+        "foreground": "#ffffffff"
+    },
+    "version": 1
+}

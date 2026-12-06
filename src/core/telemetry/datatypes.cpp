@@ -154,6 +154,7 @@ QString DataTypes::storedUnitOf(const QString &id)
         {ChannelId::Power, "W"}, {ChannelId::Temperature, "C"}, {ChannelId::ElapsedTime, "s"}, {ChannelId::Pace, "s/km"},
         {ChannelId::Power3s, "W"}, {ChannelId::Power30s, "W"}, {ChannelId::ElevationMax, "m"}, {ChannelId::ElevationMin, "m"},
         {ChannelId::DistanceTotal, "m"}, {ChannelId::Braking, "g"}, {ChannelId::FallingSpeed, "m/s"},
+        {ChannelId::HeightAboveStart, "m"}, {ChannelId::DistanceFromStart, "m"},
         {ChannelId::SpeedLapMax, "m/s"}, {ChannelId::SpeedLapAvg, "m/s"}, {ChannelId::PowerLapAvg, "W"}, {ChannelId::GForceLateral, "g"},
         {ChannelId::GForceLongitudinal, "g"}, {ChannelId::GForceVertical, "g"},
         {ChannelId::PowerBalanceLeft, "%"}, {ChannelId::PowerBalanceRight, "%"}, {ChannelId::LeftPower, "W"}, {ChannelId::RightPower, "W"},

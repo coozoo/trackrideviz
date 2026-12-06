@@ -358,10 +358,21 @@ and the pipe size); ffmpeg's four overlay filters alone take 19 s of that.
   Lines; Motorsport - Track day, Lap timer, Race, G-force, Dashboard; Outdoor - Climb, Hike, Descent,
   Field boxes, Instruments. The script reports gauges that overlap or leave the frame. Laid out for
   the data we read today; engine, boat and aircraft layouts wait for those channels
-- Own gauge set, vector: every imported raster gauge gets an SVG gauge of our own covering the same
+- ✅ Own gauge set, vector: every imported raster gauge gets an SVG gauge of our own covering the same
   job (speed dial, tape, G-plot, lap timer...), with open fonts and clear names, and templates are
   rebuilt from them. Nothing of an imported file goes into the repo. Reviewed one by one on a
   local page showing the imported gauge and ours side by side with the same sample data
+- ✅ Fifth batch (2026-12-06, 117 gauges, 41 templates): coordinates (degrees, minutes and seconds or
+  decimal), an analog clock and date and time (the time of day turns hands), a data list in Fira Mono
+  (shipped, OFL), an LCD panel, LED bars, heart rate zones; a pilot's altimeter, airspeed, vertical
+  speed (m/s and ft/min), turn coordinator, skydiving altimeter (ft and km), glide ratio bar; rev bar
+  with gear, throttle and brake, steering wheel, corner dial; carbon, white and neon dials. Two new
+  derived channels, altitude above the start and distance from the start. Templates: Drone, Six
+  pack, Skydive (Aerial), Motorcycle, Shift lights, Dashcam (Road), Boat (Water), Run, Training
+  zones, and woman versions of Run, Ride cluster and Twin dials. Compared on a sample flight and a
+  sample skydive, which found three scale bugs in drawing imported gauges: dials of hands that go
+  round (altimeters) and dials numbered in other units (thousands of feet) keep their numbers, and a
+  needle naming the dial's unit moves with the dial's end
 - ✅ Built-in gauge editor, first version (2026-11-15, `GaugeEditor`, from the library panel: "New
   gauge..." and "Edit..."): the parts as a list, a live picture with the sample ride where they are
   picked, moved and sized with the mouse, and the picked part's properties. Parts: texts, pictures

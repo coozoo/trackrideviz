@@ -1,0 +1,102 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Throttle and brake",
+    "size": [
+        300,
+        150
+    ],
+    "supportedTypes": [
+        "throttlePosition",
+        "braking"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                300,
+                150
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/throttle.svg",
+            "frame": [
+                0,
+                0,
+                300,
+                150
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 14,
+                    "maxX": 286,
+                    "minValue": 0,
+                    "maxValue": 100
+                }
+            ],
+            "channel": "throttlePosition"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                150.0,
+                43
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 32,
+                "bold": true
+            },
+            "color": "#2a2a2a",
+            "align": "center",
+            "valign": "center",
+            "text": "THROTTLE"
+        },
+        {
+            "type": "image",
+            "image": "images/brake.svg",
+            "frame": [
+                0,
+                0,
+                300,
+                150
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 14,
+                    "maxX": 286,
+                    "minValue": 0,
+                    "maxValue": 1
+                }
+            ],
+            "channel": "braking"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                150.0,
+                109
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 32,
+                "bold": true
+            },
+            "color": "#2a2a2a",
+            "align": "center",
+            "valign": "center",
+            "text": "BRAKE"
+        }
+    ]
+}

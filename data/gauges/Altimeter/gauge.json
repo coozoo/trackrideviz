@@ -1,0 +1,320 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Altimeter",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "elevation",
+        "heightAboveStart"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200.0,
+                74.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "0"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                274.1,
+                98.1
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "1"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                319.8,
+                161.1
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "2"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                319.8,
+                238.9
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "3"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                274.1,
+                301.9
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "4"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200.0,
+                326.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "5"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                125.9,
+                301.9
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "6"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                80.2,
+                238.9
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "7"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                80.2,
+                161.1
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "8"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                125.9,
+                98.1
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 38,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "text": "9"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                200,
+                238
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "upperCase": true
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                200,
+                144
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "upperCase": true
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                246,
+                275
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 26,
+                "bold": true
+            },
+            "color": "#ffffff",
+            "align": "right",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "image",
+            "image": "images/ten.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": 0,
+                    "maxAngle": 360,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": 0,
+                    "maxValue": 100000,
+                    "wrap": true
+                }
+            ]
+        },
+        {
+            "type": "image",
+            "image": "images/thousand.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": 0,
+                    "maxAngle": 360,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": 0,
+                    "maxValue": 10000,
+                    "wrap": true
+                }
+            ]
+        },
+        {
+            "type": "image",
+            "image": "images/hundred.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": 0,
+                    "maxAngle": 360,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": 0,
+                    "maxValue": 1000,
+                    "wrap": true
+                }
+            ]
+        }
+    ]
+}

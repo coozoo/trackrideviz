@@ -1,0 +1,136 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Skydive altimeter metric",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "heightAboveStart",
+        "elevation"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200.0,
+                60.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "0"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                340.0,
+                200.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "1"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200.0,
+                340.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "2"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                60.0,
+                200.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true
+            },
+            "color": "#111111",
+            "align": "center",
+            "valign": "center",
+            "text": "3"
+        },
+        {
+            "type": "text",
+            "autoText": "fixed",
+            "frame": [
+                200,
+                254
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "#333333",
+            "align": "center",
+            "valign": "center",
+            "text": "KM"
+        },
+        {
+            "type": "image",
+            "image": "images/hand.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": 0,
+                    "maxAngle": 360,
+                    "pivot": [
+                        200,
+                        200
+                    ],
+                    "minValue": 0,
+                    "maxValue": 4000
+                }
+            ],
+            "unit": "m"
+        }
+    ]
+}

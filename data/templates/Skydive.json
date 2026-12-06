@@ -1,0 +1,50 @@
+{
+    "category": "Aerial",
+    "format": "rtvtemplate",
+    "items": [
+        {
+            "channel": "heightAboveStart",
+            "edgeX": "start",
+            "edgeY": "end",
+            "gauge": "bundled:Skydive altimeter metric",
+            "height": 340,
+            "offsetX": 40,
+            "offsetY": -380
+        },
+        {
+            "channel": "verticalSpeed",
+            "edgeX": "start",
+            "edgeY": "end",
+            "gauge": "bundled:Vertical speed",
+            "height": 220,
+            "offsetX": 400,
+            "offsetY": -260
+        },
+        {
+            "channel": "glideRatio",
+            "edgeX": "end",
+            "edgeY": "end",
+            "gauge": "bundled:Glide ratio bar",
+            "height": 300,
+            "offsetX": -132.9,
+            "offsetY": -340
+        },
+        {
+            "channel": "elapsedTime",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Lap time right",
+            "height": 80,
+            "offsetX": -296.0,
+            "offsetY": 40
+        }
+    ],
+    "name": "Skydive",
+    "theme": {
+        "accent": "#ffe61e28",
+        "accent2": "#ffffffff",
+        "background": "#a0000000",
+        "foreground": "#ffffffff"
+    },
+    "version": 1
+}

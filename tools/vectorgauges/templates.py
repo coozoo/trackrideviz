@@ -142,11 +142,13 @@ def main():
           place("Bar", "cadence", "start", "end", 360, M, 100),
           place("Profile", "elevation", "end", "end", M, M, 170),
           place("Route map", "speed", "end", "start", M, M, 300))
-    # everything about the ride in one round gauge
-    write("Ride cluster", "Cycling", CYAN,
-          place("Ride cluster", "speed", "start", "end", M, M, 380),
-          place("Progress", "distance", "middle", "end", 0, M, 90),
-          place("Route map arrow", "speed", "end", "start", M, M, 280))
+    # everything about the ride in one round gauge; the same with a woman riding
+    for name, cluster, progress in (("Ride cluster", "Ride cluster", "Progress"),
+                                    ("Ride cluster woman", "Ride cluster woman", "Progress woman")):
+        write(name, "Cycling", CYAN,
+              place(cluster, "speed", "start", "end", M, M, 380),
+              place(progress, "distance", "middle", "end", 0, M, 90),
+              place("Route map arrow", "speed", "end", "start", M, M, 280))
     # a strip along the bottom
     write("Ride strip", "Cycling", ORANGE,
           row([("Heading tape", "heading"), ("Tile grade", "grade"), ("Tile elevation", "elevation"),
@@ -176,12 +178,13 @@ def main():
           place("Heart pulse", "heartRate", "start", "end", M + 590, M, 170),
           place("Graph", "elevation", "end", "end", M, M, 170),
           place("Route map arrow", "speed", "end", "start", M, M, 280))
-    write("Twin dials", "Cycling", RED,
-          place("Half dial left", "speed", "start", "end", M, M, 340),
-          place("Half dial right", "power", "end", "end", M, M, 340),
-          place("Odometer", "distance", "middle", "end", 0, M + 110, 56),
-          place("Progress", "distance", "middle", "end", 0, M, 90),
-          place("Route map arrow", "speed", "end", "start", M, M, 260))
+    for name, progress in (("Twin dials", "Progress"), ("Twin dials woman", "Progress woman")):
+        write(name, "Cycling", RED,
+              place("Half dial left", "speed", "start", "end", M, M, 340),
+              place("Half dial right", "power", "end", "end", M, M, 340),
+              place("Odometer", "distance", "middle", "end", 0, M + 110, 56),
+              place(progress, "distance", "middle", "end", 0, M, 90),
+              place("Route map arrow", "speed", "end", "start", M, M, 260))
     write("Columns", "Cycling", GREEN,
           place("Dial ring", "speed", "start", "end", M, M, 340),
           row([("Column glass", "power"), ("Column glass", "heartRate"), ("Column glass", "cadence")],
@@ -300,6 +303,67 @@ def main():
           place("Skid ball", "gForceLateral", "middle", "middle", 0, 220, 80),
           row([("Tile speed", "speed"), ("Tile", "verticalSpeed"), ("Tile", "gForceVertical"),
                ("Tile heading", "heading"), ("Tile elevation", "elevation")], "middle", "end", 0, 0, 62, gap=6))
+
+    # --- aerial: drones, light aircraft, skydiving --------------------------
+    # what a drone's own screen shows, with where it is and how long it has flown
+    write("Drone", "Aerial", PLAIN,
+          place("Data list", "speed", "start", "end", M, M, 280),
+          place("Coordinates", "positionLat", "end", "end", M, M, 80),
+          place("Lap time right", "elapsedTime", "end", "start", M, M, 80),
+          place("Route map arrow", "speed", "end", "end", M, M + 100, 240))
+    # the six instruments of a light aircraft's panel, in their usual places
+    write("Six pack", "Aerial", PLAIN,
+          row([("Airspeed", "speed"), ("Horizon", "gradeAngle"), ("Altimeter", "elevation")],
+              "middle", "end", 0, M + 216, 200, gap=16),
+          row([("Turn coordinator", "leanAngle"), ("Compass rose", "heading"), ("Vertical speed", "verticalSpeed")],
+              "middle", "end", 0, M, 200, gap=16))
+    write("Skydive", "Aerial", RED,
+          place("Skydive altimeter metric", "heightAboveStart", "start", "end", M, M, 340),
+          place("Vertical speed", "verticalSpeed", "start", "end", M + 360, M, 220),
+          place("Glide ratio bar", "glideRatio", "end", "end", M, M, 300),
+          place("Lap time right", "elapsedTime", "end", "start", M, M, 80))
+
+    # --- motorsport, more ----------------------------------------------------
+    write("Motorcycle", "Motorsport", ORANGE,
+          place("Dial sport", "speed", "start", "end", M, M, 340),
+          place("Lean angle", "leanAngle", "middle", "end", 0, M, 240),
+          place("Rev bar", "engineRpm", "end", "end", M, M, 140),
+          place("Lap time right", "lapTime", "end", "end", M, M + 160, 80),
+          place("Lap map arrow", "speed", "end", "start", M, M, 300))
+    # a car with a logger: the engine, the pedals and the wheel
+    write("Shift lights", "Motorsport", RED,
+          place("Rev bar", "engineRpm", "middle", "start", 0, M, 150),
+          place("Throttle and brake", "throttlePosition", "start", "end", M, M, 140),
+          place("Steering wheel", "steeringAngle", "middle", "end", 0, M, 220),
+          place("Corner dial", "speed", "end", "end", 0, 0, 340),
+          column(laps, "end", "start", M, M + 300, 64, gap=6),
+          place("Lap map arrow", "speed", "end", "start", M, M, 280))
+
+    # --- road ----------------------------------------------------------------
+    # a dashcam's line along the bottom: when, where and how fast
+    write("Dashcam", "Road", PLAIN,
+          row([("Date and time", "timeOfDay"), ("Coordinates", "positionLat"), ("Tile speed", "speed")],
+              "start", "end", M, M, 80, gap=16))
+
+    # --- water ---------------------------------------------------------------
+    write("Boat", "Water", SEA,
+          place("Dial white", "speed", "start", "end", M, M, 320),
+          place("Compass rose", "heading", "start", "end", M + 340, M, 260),
+          place("Wind", "windSpeed", "end", "end", M, M, 240),
+          place("Route map arrow", "speed", "end", "start", M, M, 300))
+
+    # --- training --------------------------------------------------------------
+    for name, suffix in (("Run", ""), ("Run woman", " woman")):
+        write(name, "Outdoor", PINK,
+              place("Run cluster" + suffix, "pace", "start", "end", M, M, 380),
+              place("Heart zones", "heartRate", "end", "end", M, M, 100),
+              place("Pace" + suffix, "pace", "end", "end", M, M + 120, 160),
+              place("Route map arrow", "speed", "end", "start", M, M, 280))
+    write("Training zones", "Cycling", BLUE,
+          place("Dial carbon", "speed", "start", "end", M, M + 120, 300),
+          place("Heart zones", "heartRate", "start", "end", M, M, 100),
+          place("Dial fill", "power", "end", "end", M, M, 300),
+          place("Route map arrow", "speed", "end", "start", M, M, 280))
 
     print(f"{len(os.listdir(folder))} templates written to {folder}")
 

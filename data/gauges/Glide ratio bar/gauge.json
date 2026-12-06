@@ -1,0 +1,79 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Glide ratio bar",
+    "size": [
+        130,
+        420
+    ],
+    "supportedTypes": [
+        "glideRatio"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                130,
+                420
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/bar.svg",
+            "frame": [
+                0,
+                0,
+                130,
+                420
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "heightClip",
+                    "minY": 370,
+                    "maxY": 70,
+                    "minValue": 0,
+                    "maxValue": 4
+                }
+            ]
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                65.0,
+                38
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 40,
+                "bold": true,
+                "italic": true
+            },
+            "color": "foreground",
+            "align": "center",
+            "valign": "center",
+            "precision": 1
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                65.0,
+                396
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "center",
+            "valign": "center"
+        }
+    ]
+}

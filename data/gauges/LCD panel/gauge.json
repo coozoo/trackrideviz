@@ -1,0 +1,235 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "LCD panel",
+    "size": [
+        460,
+        300
+    ],
+    "supportedTypes": [
+        "heightAboveStart",
+        "elevation",
+        "speed"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                460,
+                300
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                32,
+                34
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 16,
+                "bold": true
+            },
+            "color": "#b7c4a2",
+            "align": "left",
+            "valign": "center",
+            "upperCase": true,
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                180,
+                98
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 48
+            },
+            "color": "#1f2a1c",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                186,
+                114
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20,
+                "bold": true
+            },
+            "color": "#1f2a1c",
+            "align": "left",
+            "valign": "center",
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                248,
+                34
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 16,
+                "bold": true
+            },
+            "color": "#b7c4a2",
+            "align": "left",
+            "valign": "center",
+            "upperCase": true,
+            "channel": "elevation"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                396,
+                98
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 48
+            },
+            "color": "#1f2a1c",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "elevation"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                402,
+                114
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20,
+                "bold": true
+            },
+            "color": "#1f2a1c",
+            "align": "left",
+            "valign": "center",
+            "channel": "elevation"
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                32,
+                154
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 16,
+                "bold": true
+            },
+            "color": "#b7c4a2",
+            "align": "left",
+            "valign": "center",
+            "upperCase": true,
+            "channel": "distanceFromStart"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                180,
+                218
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 48
+            },
+            "color": "#1f2a1c",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "distanceFromStart"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                186,
+                234
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20,
+                "bold": true
+            },
+            "color": "#1f2a1c",
+            "align": "left",
+            "valign": "center",
+            "channel": "distanceFromStart"
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                248,
+                154
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 16,
+                "bold": true
+            },
+            "color": "#b7c4a2",
+            "align": "left",
+            "valign": "center",
+            "upperCase": true,
+            "channel": "speed"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                396,
+                218
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 48
+            },
+            "color": "#1f2a1c",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "speed"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                402,
+                234
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20,
+                "bold": true
+            },
+            "color": "#1f2a1c",
+            "align": "left",
+            "valign": "center",
+            "channel": "speed"
+        }
+    ]
+}

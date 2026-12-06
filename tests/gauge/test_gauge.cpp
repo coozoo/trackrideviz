@@ -715,6 +715,40 @@ private slots:
         QCOMPARE(BoundGauge::degreesText(10.0 - 0.1 / 3600.0, 0), QString("10° 0' 0\""));
     }
 
+    void clockHandsTurnWithTheTimeOfDay()
+    {
+        // a minute hand: once round an hour, pointing up at rest
+        GaugeComponent hand;
+        hand.type = GaugeComponent::Image;
+        QImage bar(4, 40, QImage::Format_ARGB32_Premultiplied);
+        bar.fill(Qt::blue);
+        hand.image = bar;
+        hand.frame = QRectF(48, 10, 4, 40);
+        GaugeManipulation turn;
+        turn.type = GaugeManipulation::Rotate;
+        turn.pivot = QPointF(50, 50);
+        turn.maxAngle = 360;
+        turn.hasValueRange = true;
+        turn.maxValue = 3600;
+        turn.wrapValue = true;
+        hand.manipulations.append(turn);
+        Gauge clock;
+        clock.size = QSizeF(100, 100);
+        clock.components.append(hand);
+        const TelemetrySessionPtr session = makeSession();
+        // at a quarter past eight, where the recording was made, the hand points to 3 o'clock
+        std::const_pointer_cast<TelemetrySession>(session)->setStartUtc(QDateTime(QDate(2026, 6, 14), QTime(6, 15), Qt::UTC));
+        std::const_pointer_cast<TelemetrySession>(session)->setUtcOffsetSeconds(2 * 3600);
+        const QImage quarterPast = draw(clock, 0.0, ChannelId::TimeOfDay, session);
+        QVERIFY(painted(quarterPast, 80, 50));
+        QVERIFY(!painted(quarterPast, 50, 20));
+        // ten minutes later, at twenty-five past: down and to the right
+        const QImage later = draw(clock, 600.0, ChannelId::TimeOfDay, session);
+        QVERIFY(painted(later, 65, 76));
+        // without a clock it rests at 12
+        QVERIFY(painted(draw(clock, 0.0, ChannelId::TimeOfDay), 50, 20));
+    }
+
     void scaleUpToAChosenEnd()
     {
         // as close to the count asked as gives a round step
@@ -2634,7 +2668,8 @@ private slots:
     void fixedDialFollowsTheData()
     {
         // a dial made with its own numbers, as imported speedometers are, and a needle for them
-        auto speedometer = [](double max, double major)
+        auto speedometer = [](double max, double major, bool roundAndRound = false, const QString &unit = QString(),
+                              double needleMax = 0.0)
         {
             GaugeComponent dial;
             dial.type = GaugeComponent::Dial;
@@ -2661,8 +2696,10 @@ private slots:
             turn.minAngle = -90;
             turn.maxAngle = 90;
             turn.hasValueRange = true;
-            turn.maxValue = max;
+            turn.maxValue = needleMax > 0.0 ? needleMax : max;
+            turn.wrapValue = roundAndRound;
             needle.manipulations.append(turn);
+            needle.unit = unit;
             Gauge gauge;
             gauge.size = QSizeF(100, 100);
             gauge.components << dial << needle;
@@ -2671,6 +2708,13 @@ private slots:
         // a ride up to 36 km/h: the 0-160 dial ends at 40 as one made for 0-40 does
         QCOMPARE(draw(speedometer(160.0, 20.0), 10.0), draw(speedometer(40.0, 5.0), 10.0));
         QVERIFY(draw(speedometer(160.0, 20.0), 10.0) != draw(speedometer(160.0, 20.0), 10.0, ChannelId::Speed, nullptr));
+        // the needle naming the units the dial is shown in moves with it
+        QCOMPARE(draw(speedometer(160.0, 20.0, false, "km/h"), 10.0), draw(speedometer(40.0, 5.0), 10.0));
+        // numbers in thousands for a needle over 0..160 000: they stay as printed
+        QVERIFY(draw(speedometer(160.0, 20.0, false, QString(), 160000.0), 10.0)
+                != draw(speedometer(40.0, 5.0, false, QString(), 160000.0), 10.0));
+        // a hand that goes round and round counts turns, as an altimeter's: its numbers stay
+        QVERIFY(draw(speedometer(160.0, 20.0, true), 10.0) != draw(speedometer(40.0, 5.0, true), 10.0));
     }
 
     void dialDrawsArcTicksAndNumbers()

@@ -1,0 +1,223 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "Airspeed",
+    "size": [
+        400,
+        400
+    ],
+    "supportedTypes": [
+        "speed"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/face.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original"
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                259.0,
+                97.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                309.0,
+                154.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                314.0,
+                230.5
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                271.8,
+                293.6
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                200.0,
+                318.0
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                128.2,
+                293.6
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                86.0,
+                230.5
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                91.0,
+                154.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "intervalMarking",
+            "frame": [
+                141.0,
+                97.8
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 28
+            },
+            "color": "#ffffff",
+            "align": "center",
+            "valign": "center",
+            "precision": 0
+        },
+        {
+            "type": "text",
+            "autoText": "label",
+            "frame": [
+                200,
+                148
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "upperCase": true
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                200,
+                256
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 20
+            },
+            "color": "#bbbbbb",
+            "align": "center",
+            "valign": "center",
+            "upperCase": true
+        },
+        {
+            "type": "image",
+            "image": "images/needle.svg",
+            "frame": [
+                0,
+                0,
+                400,
+                400
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "rotate",
+                    "minAngle": 30,
+                    "maxAngle": 330,
+                    "pivot": [
+                        200,
+                        200
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,204 @@
+{
+    "format": "rtvgauge",
+    "version": 1,
+    "name": "LED bars",
+    "size": [
+        580,
+        168
+    ],
+    "supportedTypes": [
+        "speed",
+        "heightAboveStart",
+        "distanceFromStart"
+    ],
+    "components": [
+        {
+            "type": "image",
+            "image": "images/plate.svg",
+            "frame": [
+                0,
+                0,
+                580,
+                168
+            ],
+            "color": "original"
+        },
+        {
+            "type": "image",
+            "image": "images/lit.svg",
+            "frame": [
+                0,
+                0,
+                580,
+                168
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 168,
+                    "maxX": 560,
+                    "clip": [
+                        0,
+                        10,
+                        580,
+                        38
+                    ]
+                }
+            ],
+            "channel": "speed"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                118,
+                30
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 26
+            },
+            "color": "accent",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "speed"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                124,
+                30
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "speed"
+        },
+        {
+            "type": "image",
+            "image": "images/lit.svg",
+            "frame": [
+                0,
+                0,
+                580,
+                168
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 168,
+                    "maxX": 560,
+                    "clip": [
+                        0,
+                        62,
+                        580,
+                        38
+                    ]
+                }
+            ],
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                118,
+                82
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 26
+            },
+            "color": "accent",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                124,
+                82
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "heightAboveStart"
+        },
+        {
+            "type": "image",
+            "image": "images/lit.svg",
+            "frame": [
+                0,
+                0,
+                580,
+                168
+            ],
+            "color": "original",
+            "manipulations": [
+                {
+                    "type": "widthClip",
+                    "minX": 168,
+                    "maxX": 560,
+                    "clip": [
+                        0,
+                        114,
+                        580,
+                        38
+                    ]
+                }
+            ],
+            "channel": "distanceFromStart"
+        },
+        {
+            "type": "text",
+            "autoText": "value",
+            "frame": [
+                118,
+                134
+            ],
+            "font": {
+                "family": "DSEG7 Classic",
+                "size": 26
+            },
+            "color": "accent",
+            "align": "right",
+            "valign": "center",
+            "precision": 0,
+            "channel": "distanceFromStart"
+        },
+        {
+            "type": "text",
+            "autoText": "unit",
+            "frame": [
+                124,
+                134
+            ],
+            "font": {
+                "family": "Barlow Semi Condensed",
+                "size": 18,
+                "bold": true
+            },
+            "color": "accent2",
+            "align": "left",
+            "valign": "center",
+            "channel": "distanceFromStart"
+        }
+    ]
+}

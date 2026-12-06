@@ -1,0 +1,50 @@
+{
+    "category": "Water",
+    "format": "rtvtemplate",
+    "items": [
+        {
+            "channel": "speed",
+            "edgeX": "start",
+            "edgeY": "end",
+            "gauge": "bundled:Dial white",
+            "height": 320,
+            "offsetX": 40,
+            "offsetY": -360
+        },
+        {
+            "channel": "heading",
+            "edgeX": "start",
+            "edgeY": "end",
+            "gauge": "bundled:Compass rose",
+            "height": 260,
+            "offsetX": 380,
+            "offsetY": -300
+        },
+        {
+            "channel": "windSpeed",
+            "edgeX": "end",
+            "edgeY": "end",
+            "gauge": "bundled:Wind",
+            "height": 240,
+            "offsetX": -280.0,
+            "offsetY": -280
+        },
+        {
+            "channel": "speed",
+            "edgeX": "end",
+            "edgeY": "start",
+            "gauge": "bundled:Route map arrow",
+            "height": 300,
+            "offsetX": -340.0,
+            "offsetY": 40
+        }
+    ],
+    "name": "Boat",
+    "theme": {
+        "accent": "#ff3cc8b4",
+        "accent2": "#ffdcf0f0",
+        "background": "#a0061a26",
+        "foreground": "#ffffffff"
+    },
+    "version": 1
+}

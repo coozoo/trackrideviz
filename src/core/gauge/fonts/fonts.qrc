@@ -23,5 +23,7 @@
         <file>DSEG7Classic-Italic.ttf</file>
         <file>DSEG7Classic-Bold.ttf</file>
         <file>DSEG7Classic-BoldItalic.ttf</file>
+        <file>FiraMono-Regular.ttf</file>
+        <file>FiraMono-Bold.ttf</file>
     </qresource>
 </RCC>
