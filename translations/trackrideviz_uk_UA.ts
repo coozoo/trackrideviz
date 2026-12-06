@@ -5195,49 +5195,49 @@ They can be joined by encoding them again. That takes a while; the joined video 
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="219"/>
-        <location filename="../qml/simple/Main.qml" line="336"/>
-        <location filename="../qml/simple/Main.qml" line="398"/>
+        <location filename="../qml/simple/Main.qml" line="354"/>
+        <location filename="../qml/simple/Main.qml" line="416"/>
         <source>Open</source>
         <translation>Відкрити</translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="220"/>
-        <location filename="../qml/simple/Main.qml" line="239"/>
+        <location filename="../qml/simple/Main.qml" line="257"/>
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="221"/>
-        <location filename="../qml/simple/Main.qml" line="690"/>
-        <location filename="../qml/simple/Main.qml" line="935"/>
+        <location filename="../qml/simple/Main.qml" line="708"/>
+        <location filename="../qml/simple/Main.qml" line="953"/>
         <source>Dash</source>
         <translation>Панель</translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="222"/>
-        <location filename="../qml/simple/Main.qml" line="289"/>
-        <location filename="../qml/simple/Main.qml" line="691"/>
-        <location filename="../qml/simple/Main.qml" line="959"/>
+        <location filename="../qml/simple/Main.qml" line="307"/>
+        <location filename="../qml/simple/Main.qml" line="709"/>
+        <location filename="../qml/simple/Main.qml" line="977"/>
         <source>Add gauge</source>
         <translation>Додати прилад</translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="223"/>
-        <location filename="../qml/simple/Main.qml" line="290"/>
-        <location filename="../qml/simple/Main.qml" line="692"/>
+        <location filename="../qml/simple/Main.qml" line="308"/>
+        <location filename="../qml/simple/Main.qml" line="710"/>
         <source>Laps</source>
         <translation>Кола</translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="224"/>
-        <location filename="../qml/simple/Main.qml" line="291"/>
-        <location filename="../qml/simple/Main.qml" line="693"/>
+        <location filename="../qml/simple/Main.qml" line="309"/>
+        <location filename="../qml/simple/Main.qml" line="711"/>
         <source>Music</source>
         <translation>Музика</translation>
     </message>
     <message>
         <location filename="../qml/simple/Main.qml" line="226"/>
-        <location filename="../qml/simple/Main.qml" line="1266"/>
+        <location filename="../qml/simple/Main.qml" line="1284"/>
         <source>Export</source>
         <translation>Експорт</translation>
     </message>
@@ -5247,258 +5247,263 @@ They can be joined by encoding them again. That takes a while; the joined video 
         <translation>Більше</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="240"/>
+        <location filename="../qml/simple/Main.qml" line="254"/>
+        <source>Get version %1</source>
+        <translation>Отримати версію %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/simple/Main.qml" line="258"/>
         <source>Save as...</source>
         <translation>Зберегти як...</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="243"/>
-        <location filename="../qml/simple/Main.qml" line="428"/>
+        <location filename="../qml/simple/Main.qml" line="261"/>
+        <location filename="../qml/simple/Main.qml" line="446"/>
         <source>Recent</source>
         <translation>Недавні</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="261"/>
+        <location filename="../qml/simple/Main.qml" line="279"/>
         <source>Timings</source>
         <translation>Заміри часу</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="269"/>
+        <location filename="../qml/simple/Main.qml" line="287"/>
         <source>Copy log</source>
         <translation>Копіювати журнал</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="273"/>
+        <location filename="../qml/simple/Main.qml" line="291"/>
         <source>Rider and power...</source>
         <translation>Райдер і потужність...</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="278"/>
+        <location filename="../qml/simple/Main.qml" line="296"/>
         <source>Weather from the internet</source>
         <translation>Погода з інтернету</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="284"/>
+        <location filename="../qml/simple/Main.qml" line="302"/>
         <source>Graph under the video</source>
         <translation>Графік під відео</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="292"/>
+        <location filename="../qml/simple/Main.qml" line="310"/>
         <source>Hide the top bar</source>
         <translation>Сховати верхню панель</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="295"/>
+        <location filename="../qml/simple/Main.qml" line="313"/>
         <source>New</source>
         <translation>Новий</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="339"/>
+        <location filename="../qml/simple/Main.qml" line="357"/>
         <source>Videos, ride data, music, projects (*.mp4 *.MP4 *.mov *.MOV *.mkv *.avi *.insv *.lrv *.fit *.FIT *.gpx *.tcx *.csv *.nmea *.vbo *.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav *.rtvproj)</source>
         <translation>Відео, дані поїздки, музика, проєкти (*.mp4 *.MP4 *.mov *.MOV *.mkv *.avi *.insv *.lrv *.fit *.FIT *.gpx *.tcx *.csv *.nmea *.vbo *.mp3 *.m4a *.aac *.ogg *.opus *.flac *.wav *.rtvproj)</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="345"/>
+        <location filename="../qml/simple/Main.qml" line="363"/>
         <source>Save the project</source>
         <translation>Зберегти проєкт</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="349"/>
+        <location filename="../qml/simple/Main.qml" line="367"/>
         <source>Projects (*.rtvproj)</source>
         <translation>Проєкти (*.rtvproj)</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="361"/>
+        <location filename="../qml/simple/Main.qml" line="379"/>
         <source>Save the changes?</source>
         <translation>Зберегти зміни?</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="366"/>
+        <location filename="../qml/simple/Main.qml" line="384"/>
         <source>The project has changes that are not saved yet.</source>
         <translation>У проєкті є незбережені зміни.</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="405"/>
+        <location filename="../qml/simple/Main.qml" line="423"/>
         <source>Demo</source>
         <translation>Демо</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="414"/>
+        <location filename="../qml/simple/Main.qml" line="432"/>
         <source>A video, the ride&apos;s data (FIT, GPX...), or both at once; a GoPro keeps its data in the video. With data alone the route is shown in 3D.</source>
         <translation>Відео, дані поїздки (FIT, GPX...) або все разом; GoPro зберігає дані у відео. Лише з даними маршрут показано в 3D.</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="448"/>
+        <location filename="../qml/simple/Main.qml" line="466"/>
         <source>Project</source>
         <translation>Проєкт</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="448"/>
+        <location filename="../qml/simple/Main.qml" line="466"/>
         <source>Video</source>
         <translation>Відео</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="448"/>
+        <location filename="../qml/simple/Main.qml" line="466"/>
         <source>Data</source>
         <translation>Дані</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="524"/>
+        <location filename="../qml/simple/Main.qml" line="542"/>
         <source>Nothing measured yet.</source>
         <translation>Ще нічого не виміряно.</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="673"/>
+        <location filename="../qml/simple/Main.qml" line="691"/>
         <source>Move/resize</source>
         <translation>Перемістити/змінити розмір</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="708"/>
+        <location filename="../qml/simple/Main.qml" line="726"/>
         <source>Ratio</source>
         <translation>Пропорції</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="710"/>
+        <location filename="../qml/simple/Main.qml" line="728"/>
         <source>Kept: the gauge grows and shrinks as a whole. Off: the corners change its width and height each.</source>
         <translation>Збережено: прилад більшає й меншає цілком. Вимкнено: кути змінюють його ширину й висоту окремо.</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="340"/>
+        <location filename="../qml/simple/Main.qml" line="358"/>
         <source>All files (*)</source>
         <translation>Усі файли (*)</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="390"/>
+        <location filename="../qml/simple/Main.qml" line="408"/>
         <source>Gauges over your ride video</source>
         <translation>Прилади поверх відео вашої поїздки</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="680"/>
+        <location filename="../qml/simple/Main.qml" line="698"/>
         <source>Properties</source>
         <translation>Властивості</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="686"/>
+        <location filename="../qml/simple/Main.qml" line="704"/>
         <source>Remove</source>
         <translation>Вилучити</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="728"/>
+        <location filename="../qml/simple/Main.qml" line="746"/>
         <source>Done</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="867"/>
+        <location filename="../qml/simple/Main.qml" line="885"/>
         <source>Pause</source>
         <translation>Пауза</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="867"/>
+        <location filename="../qml/simple/Main.qml" line="885"/>
         <source>Play</source>
         <translation>Відтворити</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1019"/>
+        <location filename="../qml/simple/Main.qml" line="1037"/>
         <source>Join the chapters of the recording?</source>
         <translation>Об’єднати частини запису?</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1019"/>
+        <location filename="../qml/simple/Main.qml" line="1037"/>
         <source>Join the videos?</source>
         <translation>Об’єднати відео?</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1058"/>
+        <location filename="../qml/simple/Main.qml" line="1076"/>
         <source>Move up</source>
         <translation>Вище</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1066"/>
+        <location filename="../qml/simple/Main.qml" line="1084"/>
         <source>Move down</source>
         <translation>Нижче</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1076"/>
+        <location filename="../qml/simple/Main.qml" line="1094"/>
         <source>In order of their names. The breaks between them come from when each was recorded (the time in its name, or the file&apos;s own); if the data does not follow after joining, move it with Sync.</source>
         <translation>За порядком назв. Перерви між ними беруться з часу запису кожного (час у назві або дата самого файлу); якщо після об’єднання дані не збігаються, зсуньте їх через Синхр.</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1096"/>
+        <location filename="../qml/simple/Main.qml" line="1114"/>
         <source>Join</source>
         <translation>Об’єднати</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1102"/>
+        <location filename="../qml/simple/Main.qml" line="1120"/>
         <source>Only this one</source>
         <translation>Лише це</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1113"/>
+        <location filename="../qml/simple/Main.qml" line="1131"/>
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1113"/>
+        <location filename="../qml/simple/Main.qml" line="1131"/>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1137"/>
+        <location filename="../qml/simple/Main.qml" line="1155"/>
         <source>Exporting the video: %1%</source>
         <translation>Експорт відео: %1%</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1154"/>
+        <location filename="../qml/simple/Main.qml" line="1172"/>
         <source>Export the video</source>
         <translation>Експорт відео</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1185"/>
+        <location filename="../qml/simple/Main.qml" line="1203"/>
         <source>Only the gauges, see-through (.webm)</source>
         <translation>Лише прилади, на прозорому (.webm)</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1193"/>
+        <location filename="../qml/simple/Main.qml" line="1211"/>
         <source>For laying over the video in an editor: only the gauges are made, the video is left as it is.</source>
         <translation>Щоб накласти на відео в редакторі: створюються лише прилади, саме відео лишається як є.</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1199"/>
+        <location filename="../qml/simple/Main.qml" line="1217"/>
         <source>Only a part</source>
         <translation>Лише частину</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1219"/>
+        <location filename="../qml/simple/Main.qml" line="1237"/>
         <source>From %1</source>
         <translation>Від %1</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1221"/>
+        <location filename="../qml/simple/Main.qml" line="1239"/>
         <source>to %1</source>
         <translation>до %1</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1223"/>
+        <location filename="../qml/simple/Main.qml" line="1241"/>
         <source>From here</source>
         <translation>Звідси</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1228"/>
+        <location filename="../qml/simple/Main.qml" line="1246"/>
         <source>To here</source>
         <translation>Досюди</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1237"/>
+        <location filename="../qml/simple/Main.qml" line="1255"/>
         <source>Use all processor cores</source>
         <translation>Використовувати всі ядра процесора</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1274"/>
+        <location filename="../qml/simple/Main.qml" line="1292"/>
         <source>Stop, keep what is done</source>
         <translation>Зупинити, зберегти зроблене</translation>
     </message>
     <message>
-        <location filename="../qml/simple/Main.qml" line="1281"/>
+        <location filename="../qml/simple/Main.qml" line="1299"/>
         <source>Play it</source>
         <translation>Відтворити</translation>
     </message>
@@ -8219,59 +8224,59 @@ It appears among the templates in the library.</source>
 <context>
     <name>SimpleController</name>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="602"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="624"/>
         <source>Opening %1...</source>
         <translation>Відкриття %1...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1328"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1350"/>
         <source>Reading %1...</source>
         <translation>Читання %1...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1367"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1389"/>
         <source>This video has no data of its own: open the file of the ride.</source>
         <translation>У цьому відео немає власних даних: відкрийте файл поїздки.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1368"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1390"/>
         <source>%1 could not be read.</source>
         <translation>Не вдалося прочитати %1.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1475"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1497"/>
         <source>The data comes from this video.</source>
         <translation>Дані взято з цього відео.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1481"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1503"/>
         <source>In step by the clocks.</source>
         <translation>Синхронізовано за годинниками.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1485"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1507"/>
         <source>Not in step: move the data until the gauges match the picture.</source>
         <translation>Не синхронізовано: зсувайте дані, доки прилади не збігатимуться із зображенням.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1305"/>
-        <location filename="../src/simple/simplecontroller.cpp" line="1493"/>
-        <location filename="../src/simple/simplecontroller.cpp" line="1502"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1327"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1530"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1539"/>
         <source>Moved by hand.</source>
         <translation>Зсунуто вручну.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="313"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="335"/>
         <source>Demo ride</source>
         <translation>Демо-поїздка</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="760"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="782"/>
         <source>Reading the videos...</source>
         <translation>Читання відео...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/simple/simplecontroller.cpp" line="829"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="851"/>
         <source>%n videos, %1 long, copied one after another into %2: quick, and nothing is lost.</source>
         <translation>
             <numerusform>%n відео, %1 завдовжки, скопійовано одне за одним у %2: швидко і без втрат.</numerusform>
@@ -8280,102 +8285,102 @@ It appears among the templates in the library.</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="835"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="857"/>
         <source>They can be joined by encoding them again into %1. That takes a while; the joined video gets the size and frame rate of the first one (%2×%3), the others scaled into it.</source>
         <translation>Їх можна об’єднати, закодувавши заново в %1. Це займе час; об’єднане відео отримає розмір і частоту кадрів першого (%2×%3), інші масштабуються до нього.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="843"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="865"/>
         <source>The camera&apos;s data in them does not come along.</source>
         <translation>Дані камери з них не переносяться.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="879"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="901"/>
         <source>Joining failed: %1</source>
         <translation>Об’єднати не вдалося: %1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="895"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="917"/>
         <source>Joining...</source>
         <translation>Об’єднання...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="895"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="917"/>
         <source>Encoding...</source>
         <translation>Кодування...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1140"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1162"/>
         <source>No video: the gauges follow the data&apos;s own time.</source>
         <translation>Без відео: прилади йдуть за власним часом даних.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1469"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1491"/>
         <source>The demo ride: open the data of your own to put it in step.</source>
         <translation>Демо-поїздка: відкрийте власні дані, щоб узгодити їх із відео.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1481"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1503"/>
         <source>In step by the camera&apos;s satellite clock.</source>
         <translation>Узгоджено за супутниковим годинником камери.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1686"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1723"/>
         <source>As in the settings</source>
         <translation>Як у налаштуваннях</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1950"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="1987"/>
         <source>The end has to be after the start.</source>
         <translation>Кінець має бути після початку.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1972"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2009"/>
         <source>This lap is not in the video.</source>
         <translation>Цього кола немає у відео.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1978"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2015"/>
         <source>lap%1</source>
         <translation>lap%1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="1992"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2029"/>
         <source>Finding the encoders this device can use...</source>
         <translation>Пошук кодувальників, доступних на цьому пристрої...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2016"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2053"/>
         <source>No encoder works on this device.</source>
         <translation>На цьому пристрої не працює жоден кодувальник.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2083"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2120"/>
         <source>Exporting... %1 %</source>
         <translation>Експорт... %1 %</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2091"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2128"/>
         <source>Starting...</source>
         <translation>Запуск...</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2122"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2159"/>
         <source>Saved %1</source>
         <translation>Збережено %1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2126"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2163"/>
         <source>Stopped: what was done is in %1</source>
         <translation>Зупинено: зроблене збережено в %1</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2129"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2166"/>
         <source>Canceled.</source>
         <translation>Скасовано.</translation>
     </message>
     <message>
-        <location filename="../src/simple/simplecontroller.cpp" line="2132"/>
+        <location filename="../src/simple/simplecontroller.cpp" line="2169"/>
         <source>The export failed.</source>
         <translation>Експорт не вдався.</translation>
     </message>

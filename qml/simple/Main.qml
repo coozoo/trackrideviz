@@ -234,8 +234,26 @@ ApplicationWindow {
                 display: AbstractButton.IconOnly
                 text: qsTr("More")
                 onClicked: moreMenu.popup()
+                // a newer version out: told by a dot, got from the menu
+                Rectangle {
+                    visible: simple.newVersion !== ""
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 8
+                    width: 10
+                    height: 10
+                    radius: 5
+                    color: window.palette.highlight
+                }
                 Menu {
                     id: moreMenu
+                    MenuItem {
+                        visible: simple.newVersion !== ""
+                        height: visible ? implicitHeight : 0
+                        highlighted: true
+                        text: qsTr("Get version %1").arg(simple.newVersion)
+                        onTriggered: simple.getNewVersion()
+                    }
                     MenuItem { visible: !window.wide; height: visible ? implicitHeight : 0; text: qsTr("Save"); enabled: window.unsaved; onTriggered: window.saveThen(null) }
                     MenuItem { text: qsTr("Save as..."); enabled: simple.canSave; onTriggered: window.saveProjectAs() }
                     Menu {

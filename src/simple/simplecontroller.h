@@ -2,6 +2,7 @@
 
 #include "overlay/overlay.h"
 #include "project/project.h"
+#include "update/releasecheck.h"
 #include "video/mediainfo.h"
 #include "video/videoencoders.h"
 #include "video/videojoin.h"
@@ -87,6 +88,9 @@ class SimpleController : public QObject
     // offered for a camera's chapters: the one opened, which may also be opened alone
     Q_PROPERTY(QUrl joinFirst READ joinFirst NOTIFY joinChanged)
     Q_PROPERTY(bool joinChapters READ joinChapters NOTIFY joinChanged)
+    // a newer release out, its version; "" when none (or not asked: a build not for a release,
+    // the full window's, which asks itself)
+    Q_PROPERTY(QString newVersion READ newVersion NOTIFY newVersionChanged)
 
 public:
     explicit SimpleController(bool canGoBack, QObject *parent = nullptr);
@@ -171,6 +175,10 @@ public:
     Q_INVOKABLE void cancelJoin();
     // The made-up ride, for a look before one's own is there.
     Q_INVOKABLE void openDemo();
+    // The newer release: on a phone its APK downloaded by the browser (Android installs it from
+    // there), elsewhere its page.
+    Q_INVOKABLE void getNewVersion();
+    QString newVersion() const { return m_newRelease.version; }
     // How long painting and downloading took lately (Android only; empty elsewhere).
     Q_INVOKABLE QString timings() const;
     // The last things the program said, to the clipboard (Android only; nothing elsewhere).
@@ -272,6 +280,7 @@ public:
     Q_INVOKABLE void goBack();
 
 signals:
+    void newVersionChanged();
     void videoChanged();
     void dataChanged();
     void busyChanged();
@@ -327,6 +336,7 @@ private:
     void exportFinished(int outcome, const QString &message);
 
     const bool m_canGoBack;
+    ReleaseCheck::Release m_newRelease;
     Project m_project;
     MediaInfo m_info;
     bool m_probed{false};

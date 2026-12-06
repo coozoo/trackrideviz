@@ -436,6 +436,9 @@ version** stops it showing. **Help > Check for updates** looks at once.
   the program is closed.
 - **Packages** (.deb from the PPA, Copr) update with the system; the **zip** and **macOS** only
   link to the release page.
+- **Android**: a dot on the **⋮** button tells of a newer version; **Get version** there downloads
+  its APK in the browser, and opening the download installs it over the old one, projects and
+  settings kept (Android asks once to allow installing from the browser).
 
 ## 21. When something goes wrong: logs and diagnostics
 

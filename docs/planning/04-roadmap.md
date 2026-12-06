@@ -613,7 +613,9 @@ In order:
     copy beside the one Qt Multimedia brings
   - Step 3: files as content:// URLs (data through QFile, videos through an opened file); the
     export saved to Movies or a place chosen
-  - Step 4: a release key from the repository's secrets, so each APK installs over the last
+  - ✅ Step 4 (2026-12-06): a release key from the repository's secrets (ANDROID_KEYSTORE and its
+    passwords; a debug key without them), so each APK installs over the last; the release tag built
+    in, so a release looks once a day for a newer one, offered under ⋮ and downloaded by the browser
 
 ## After the simple UI: GoPro
 - ✅ GoPro GPS clock sync (2026-12-06, `GpmfImporter::cameraClock`, `VideoSync::byClocks`): the satellite
