@@ -7,7 +7,7 @@
 Telemetry overlays for action camera video: speed, lap times, G-force, track map, heart rate,
 power, OBD data and more, drawn as gauges on top of your footage and exported as a new video.
 
-A cross-platform (Linux, Windows, macOS) Qt application meant to replace older telemetry overlay
+A cross-platform (Linux, Windows, macOS, Android) Qt application meant to replace older telemetry overlay
 editors that are no longer maintained and hardly run on current systems.
 
 <p align="center">
@@ -24,16 +24,27 @@ no longer supported: old .NET applications that crash often or are painfully slo
 they simply do not work. So I decided to make such a program myself, with what AI makes possible
 today.
 
-> **Status: early development.** A video can be opened with a FIT, GPX or TCX file (or the data a GoPro wrote into the video itself), synchronized
-> automatically, dressed with gauges that are placed and sized with the mouse, and exported as a
-> new video. Gauges and templates made elsewhere (`.veg`, `.vet`, XML gauges and templates) can be imported,
-> including graphs, track maps, dials and tapes; a first set of own gauges and templates ships with it. Channels a
-> recording lacks (grade, G-force, heading...) are worked out from GPS; laps and sectors are timed from lines placed
-> on the route, and a timeline shows the laps over the whole recording. Videos can be joined, parts cut out
-> (stops found from the data), the data viewed and corrected. Our own gauges are drawn in SVG and can be
-> passed on as `.rtvgauge` / `.rtvtemplate` files. Routes can be drawn on a street map (OpenStreetMap and
-> others), whole or close up around the rider, and a missing or poor elevation taken from a terrain
-> model. See the [roadmap](docs/planning/04-roadmap.md).
+## What it does
+
+A video is opened with a FIT, GPX or TCX file (or the data a GoPro wrote into the video itself),
+synchronized automatically, dressed with gauges that are placed and sized with the mouse or a
+finger, and exported as a new video, or as the gauges alone to lay over it in an editor.
+
+- Gauges and templates made elsewhere (`.veg`, `.vet`, XML gauges and templates) can be imported,
+  including graphs, track maps, dials and tapes; a set of own gauges and templates ships with it.
+  Our own gauges are drawn in SVG and can be passed on as `.rtvgauge` / `.rtvtemplate` files.
+- Channels a recording lacks (grade, G-force, heading, power...) are worked out from GPS.
+- Laps and sectors are timed from lines placed on the route; a timeline shows the laps over the
+  whole recording, and laps can be compared.
+- Routes are drawn on a street map (OpenStreetMap and others), whole, close up around the rider or
+  in 3D over the terrain, seen from behind and above; a missing or poor elevation is taken from a
+  terrain model.
+- Videos can be joined, parts cut out (stops found from the data), the data viewed and corrected,
+  and music laid under the video.
+- Besides the full window there is a simplified interface made for fingers, which is also the
+  Android app; there it exports with the phone's own encoders.
+
+See the [roadmap](docs/planning/04-roadmap.md).
 
 ## Support Ukraine
 
