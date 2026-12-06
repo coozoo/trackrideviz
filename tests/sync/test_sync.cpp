@@ -151,6 +151,37 @@ private slots:
         QVERIFY(!result.explanation.isEmpty());
     }
 
+    // A GoPro's satellite clock: exact whatever the time zones, never shifted to fit.
+    void cameraClock()
+    {
+        TelemetrySession session = makeSession();
+        // the first fix 3 s into the video, at 04:49:35 UTC: the video began 141 s into the data
+        VideoSync::Result result = VideoSync::matchCameraClock(session, utc("2025-07-15T04:49:35Z"), 3.0, 1080.0, 1.0);
+        QVERIFY(result.ok);
+        QVERIFY(result.cameraClock);
+        QCOMPARE(result.offsetSeconds, 141.0);
+        // a time-lapse at x10: those 3 s of the video were 30 s of the data
+        result = VideoSync::matchCameraClock(session, utc("2025-07-15T04:49:35Z"), 3.0, 108.0, 10.0);
+        QCOMPARE(result.offsetSeconds, 114.0);
+        // an hour later than the data: not recorded with it, whatever an hour's shift would give
+        result = VideoSync::matchCameraClock(session, utc("2025-07-15T07:49:35Z"), 3.0, 60.0, 1.0);
+        QVERIFY(!result.ok);
+        QVERIFY(!result.explanation.isEmpty());
+        session.setStartUtc(QDateTime());
+        QVERIFY(!VideoSync::matchCameraClock(session, utc("2025-07-15T04:49:35Z"), 3.0, 1080.0, 1.0).ok);
+    }
+
+    // A video without the camera's clock: the time in its name, as before.
+    void byClocksFallsBackToTheFileName()
+    {
+        TelemetrySession session = makeSession();
+        session.setUtcOffsetSeconds(3 * 3600);
+        const VideoSync::Result result = VideoSync::byClocks(session, "/nowhere/20250715_074932A.mp4", 1080.0, 1.0);
+        QVERIFY(result.ok);
+        QVERIFY(!result.cameraClock);
+        QCOMPARE(result.offsetSeconds, 141.0);
+    }
+
     void needsAbsoluteTime()
     {
         TelemetrySession session = makeSession();

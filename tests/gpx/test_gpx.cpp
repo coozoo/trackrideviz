@@ -460,6 +460,14 @@ void TestGpx::cameraChapters()
     QVERIFY(std::fabs(lat->valueAtIndex(4) - 49.0010) < 1e-9);
     QCOMPARE(whole->startUtc(), QDateTime(QDate(2026, 6, 25), QTime(10, 0, 0), QTimeZone::utc()));
     QVERIFY(whole->sourceInfo().contains("2"));
+    // the camera's clock alone, read no further than its first fix
+    QDateTime clock;
+    double at = -1.0;
+    QVERIFY(GpmfImporter::cameraClock(dir.filePath("GX020042.MP4"), &clock, &at));
+    QCOMPARE(clock, QDateTime(QDate(2026, 6, 25), QTime(10, 0, 4), QTimeZone::utc()));
+    QCOMPARE(at, 0.0);
+    QVERIFY(!GpmfImporter::cameraClock(dir.filePath("GX010042_joined.MP4"), &clock, &at));
+    QVERIFY(!GpmfImporter::cameraClock(dir.filePath("missing.MP4"), &clock, &at));
     // from the second: that one on its own clock
     const TelemetrySessionPtr second = GpmfImporter::load(dir.filePath("GX020042.MP4"), &error);
     QCOMPARE(second->channel(ChannelId::PositionLat)->count(), 3);

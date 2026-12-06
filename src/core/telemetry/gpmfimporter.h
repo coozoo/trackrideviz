@@ -24,6 +24,11 @@ public:
     static TelemetrySessionPtr load(const QString &path, QString *error = nullptr);
     static TelemetrySessionPtr read(QIODevice *device, QString *error = nullptr);
 
+    // The camera's satellite clock: the UTC it gave at `videoTime` seconds of the video (the
+    // first moment with a fix), read no further than that. False when the file has none: not
+    // from a GoPro, or recorded without a fix.
+    static bool cameraClock(const QString &path, QDateTime *utc, double *videoTime);
+
     // One sample of the data track on the video's clock: for tests.
     struct Payload
     {

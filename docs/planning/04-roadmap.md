@@ -616,8 +616,11 @@ In order:
   - Step 4: a release key from the repository's secrets, so each APK installs over the last
 
 ## After the simple UI: GoPro
-- GoPro GPS clock sync: the camera's GPS time matched to the data's by itself (the most common complaint
-  elsewhere: video and data out of step)
+- ✅ GoPro GPS clock sync (2026-12-06, `GpmfImporter::cameraClock`, `VideoSync::byClocks`): the satellite
+  clock a GoPro writes into its video (GPSU, or GPS9's own time) at its first fix, read no further than that,
+  against the data's UTC; a time-lapse's rate taken into account; never shifted to fit, as a file name's time
+  is. Without a fix, the file name as before. The full window, the simplified one and the command line
+  alike. Not checked on a real camera's video beside other data yet
 - TimeWarp: the factor read from the camera's data, a speed ramp varying within a video
 
 ## Later / maybe

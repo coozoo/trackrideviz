@@ -1475,12 +1475,10 @@ void SimpleController::syncByClocks()
             setSync(0.0, tr("The data comes from this video."));
             return;
         }
-    const QDateTime wallClock = VideoSync::wallClockFromFileName(QFileInfo(m_project.videoPath).fileName());
-    const int systemUtcOffset = wallClock.isValid() ? QDateTime(wallClock.date(), wallClock.time()).offsetFromUtc() : 0;
-    const VideoSync::Result result = VideoSync::match(*m_session, wallClock, m_info.duration * m_project.sync().rate, systemUtcOffset);
+    const VideoSync::Result result = VideoSync::byClocks(*m_session, m_project.videoPath, m_info.duration, m_project.sync().rate);
     if (result.ok)
         {
-            setSync(result.offsetSeconds, tr("In step by the clocks."));
+            setSync(result.offsetSeconds, result.cameraClock ? tr("In step by the camera's satellite clock.") : tr("In step by the clocks."));
         }
     else
         {

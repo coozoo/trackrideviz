@@ -2690,12 +2690,8 @@ void MainWindow::autoSync()
             setSyncOffset(0.0, tr("The data comes from this video: nothing to synchronize."));
             return;
         }
-    const QDateTime wallClock = VideoSync::wallClockFromFileName(QFileInfo(m_project.videoPath).fileName());
-    // what this computer's time zone was at that date and time
-    const int systemUtcOffset = wallClock.isValid() ? QDateTime(wallClock.date(), wallClock.time()).offsetFromUtc() : 0;
-    // a time-lapse covers its length times its rate of the data
-    const double covered = m_playback->duration() / 1000.0 * m_project.sync().rate;
-    const VideoSync::Result result = VideoSync::match(*m_session, wallClock, covered, systemUtcOffset);
+    const VideoSync::Result result = VideoSync::byClocks(*m_session, m_project.videoPath, m_playback->duration() / 1000.0,
+                                                         m_project.sync().rate);
     if (result.ok)
         {
             setSyncOffset(result.offsetSeconds, result.explanation);

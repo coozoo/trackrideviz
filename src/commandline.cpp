@@ -472,10 +472,7 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                 }
             else
                 {
-                    const QDateTime wallClock = VideoSync::wallClockFromFileName(QFileInfo(project.videoPath).fileName());
-                    const int systemUtcOffset = wallClock.isValid() ? QDateTime(wallClock.date(), wallClock.time()).offsetFromUtc() : 0;
-                    // a time-lapse covers its length times its rate of the data
-                    const VideoSync::Result result = VideoSync::match(*session, wallClock, info.duration * project.sync().rate, systemUtcOffset);
+                    const VideoSync::Result result = VideoSync::byClocks(*session, project.videoPath, info.duration, project.sync().rate);
                     if (!result.ok)
                         {
                             return fail(QCoreApplication::translate("CommandLine", "The video and the data could not be put in step: %1 Give --offset.")
