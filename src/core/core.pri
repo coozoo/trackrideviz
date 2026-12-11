@@ -57,6 +57,7 @@ SOURCES += \
     $$PWD/telemetry/fit/fitdecoder.cpp \
     $$PWD/telemetry/fit/fitimporter.cpp \
     $$PWD/telemetry/gears.cpp \
+    $$PWD/telemetry/hiddenends.cpp \
     $$PWD/telemetry/gpmfimporter.cpp \
     $$PWD/telemetry/gpsproblems.cpp \
     $$PWD/telemetry/gpximporter.cpp \
@@ -133,6 +134,7 @@ HEADERS += \
     $$PWD/telemetry/fit/fitimporter.h \
     $$PWD/telemetry/geo.h \
     $$PWD/telemetry/gears.h \
+    $$PWD/telemetry/hiddenends.h \
     $$PWD/telemetry/gpmfimporter.h \
     $$PWD/telemetry/gpsproblems.h \
     $$PWD/telemetry/gpximporter.h \

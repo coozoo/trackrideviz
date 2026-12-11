@@ -243,6 +243,7 @@ private slots:
         project.overlay[0].opacity = 0.5;
         project.overlay[1].map = "satellite";
         project.elevation = Terrain::Always;
+        project.hiddenEnds = {false, 750.0};
         project.theme.accent = QColor(10, 200, 30, 128);
         project.theme.background = QColor(0, 0, 0, 0);
 
@@ -260,12 +261,16 @@ private slots:
         QVERIFY(loaded.background == project.background);
         QCOMPARE(loaded.theme, project.theme);
         QCOMPARE(loaded.elevation, Terrain::Always);
+        QVERIFY(loaded.hiddenEnds == project.hiddenEnds);
         QCOMPARE(loaded.layoutAspect, 9.0 / 16.0);
         // a project from before the shape was kept: not known
         QJsonObject old = QJsonDocument::fromJson(ProjectFile::toJson(project, "/rides/2025")).object();
         old.remove("layoutAspect");
+        old.remove("hiddenEnds");
         QVERIFY(ProjectFile::fromJson(QJsonDocument(old).toJson(), "/rides/2025", &loaded, &error));
         QCOMPARE(loaded.layoutAspect, 0.0);
+        // ... nor the route's ends: hidden, as in a new one
+        QVERIFY(loaded.hiddenEnds == HiddenEnds());
     }
 
     void pathsAreStoredRelative()

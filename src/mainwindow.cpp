@@ -285,7 +285,7 @@ MainWindow::MainWindow(QWidget *parent)
             {
                 if (shown.hasStreets(i))
                     {
-                        m_canvas->setOverlay(Overlay(m_project.overlay, m_session, m_units, m_project.theme));
+                        m_canvas->setOverlay(Overlay(m_project.overlay, m_shownSession, m_units, m_project.theme));
                         return;
                     }
             }
@@ -994,6 +994,8 @@ void MainWindow::createMenus()
     m_saveDataAction = fileMenu->addAction(tr("Save data as..."), this, &MainWindow::saveData);
     m_saveDataAction->setToolTip(tr("The data with its corrections, as GPX or CSV"));
     m_saveDataAction->setEnabled(false);
+    QAction *hiddenEndsAction = fileMenu->addAction(tr("&Hide the start and end..."), this, &MainWindow::askHiddenEnds);
+    hiddenEndsAction->setToolTip(tr("The route's first and last meters left off the maps, where you may live"));
     fileMenu->addAction(tr("&Join videos..."), this, [this]() { joinVideos(); });
     QAction *backgroundAction = fileMenu->addAction(tr("&Without a video..."), this, &MainWindow::chooseBackground);
     backgroundAction->setToolTip(tr("The gauges over a plain color, or see-through, as long as the data"));
@@ -1470,6 +1472,7 @@ void MainWindow::showProject(const Project &project)
     m_undoStack->clear();
     setModified(false);
     m_session.reset();
+    m_shownSession.reset();
     m_recordedSession.reset();
     m_rawSession.reset();
     m_mainSession.reset();
@@ -1598,7 +1601,7 @@ void MainWindow::exportVideo()
     {
         return !QFileInfo::exists(track.path);
     }), soundtrack.tracks.end());
-    ExportDialog dialog(m_project.videoPath, Overlay(m_project.overlay, m_session, m_units, m_project.theme),
+    ExportDialog dialog(m_project.videoPath, Overlay(m_project.overlay, m_shownSession, m_units, m_project.theme),
                         m_project.sync(), m_project.cuts, soundtrack, m_playback->position() / 1000.0, this);
     if (m_project.videoPath.isEmpty())
         {
@@ -1615,7 +1618,7 @@ void MainWindow::rebuildOverlay()
         {
             m_playback->clock()->setDuration(m_session ? qint64(std::llround(m_session->duration() * 1000.0)) : 0);
         }
-    m_canvas->setOverlay(Overlay(m_project.overlay, m_session, m_units, m_project.theme));
+    m_canvas->setOverlay(Overlay(m_project.overlay, m_shownSession, m_units, m_project.theme));
     updateProperties();
 }
 
@@ -2076,6 +2079,7 @@ void MainWindow::showItemMenu(int index, const QPoint &globalPosition)
                         changeOverlay(on ? tr("Show the ghost of the reference lap") : tr("Hide the ghost of the reference lap"), after);
                     }
             });
+            menu.addAction(tr("Hide the start and end..."), this, &MainWindow::askHiddenEnds);
             QAction *camera = menu.addAction(tr("3D flyover camera..."));
             camera->setEnabled(overlay.flyover(index));
             connect(camera, &QAction::triggered, this, [this, index]() { askFlyoverCamera(index); });
@@ -2587,6 +2591,7 @@ void MainWindow::telemetryImported(const QString &path, const TelemetrySessionPt
     m_recordedSession = session;
     m_dataPanel->setSessions(raw, session, m_units);
     m_session = LapEngine::apply(session, m_project.startFinish, m_project.sectors, m_project.referenceLap);
+    updateShownSession();
     m_lapsPanel->setSession(m_session, m_project.startFinish, m_project.sectors);
     m_lapsPanel->setSurfaces(m_project.surfaces);
     m_timelinePanel->setSession(m_session, m_units);
@@ -2841,6 +2846,7 @@ void MainWindow::updateLaps()
             return;
         }
     m_session = LapEngine::apply(m_recordedSession, m_project.startFinish, m_project.sectors, m_project.referenceLap);
+    updateShownSession();
     m_lapsPanel->setSession(m_session, m_project.startFinish, m_project.sectors);
     m_lapsPanel->setSurfaces(m_project.surfaces);
     m_timelinePanel->setSession(m_session, m_units);
@@ -2992,6 +2998,91 @@ void MainWindow::setCuts(const QVector<TimeRange> &cuts, const QString &descript
         m_timelinePanel->setCuts(m_project.cuts);
         m_musicPanel->setCuts(m_project.cuts);
     }));
+}
+
+void MainWindow::setHiddenEnds(const HiddenEnds &ends, const QVector<TimeRange> &cuts, const QString &description)
+{
+    const HiddenEnds before = m_project.hiddenEnds;
+    const QVector<TimeRange> cutsBefore = m_project.cuts;
+    if (before == ends && cutsBefore == cuts)
+        {
+            return;
+        }
+    m_undoStack->push(new OverlayCommand(description, [this, before, ends, cutsBefore, cuts](bool forward)
+    {
+        m_project.hiddenEnds = forward ? ends : before;
+        m_project.cuts = forward ? cuts : cutsBefore;
+        setModified(true);
+        m_timelinePanel->setCuts(m_project.cuts);
+        m_musicPanel->setCuts(m_project.cuts);
+        updateShownSession();
+        rebuildOverlay();
+    }));
+}
+
+void MainWindow::askHiddenEnds()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Hide the start and end"));
+    QFormLayout *form = new QFormLayout(&dialog);
+    QLabel *about = new QLabel(tr("Where a ride starts and ends is often where you live. Within this distance of the "
+                                  "first and the last point the maps draw no route and no rider, and coordinates "
+                                  "show none. Speed, distance and the other numbers stay as they are."), &dialog);
+    about->setWordWrap(true);
+    form->addRow(about);
+    QCheckBox *on = new QCheckBox(tr("Hide the start and end of the route"), &dialog);
+    on->setChecked(m_project.hiddenEnds.on);
+    form->addRow(on);
+    QSpinBox *meters = new QSpinBox(&dialog);
+    meters->setRange(50, 5000);
+    meters->setSingleStep(50);
+    meters->setSuffix(tr(" m"));
+    meters->setValue(int(std::lround(m_project.hiddenEnds.meters)));
+    meters->setToolTip(tr("As the crow flies from the first and from the last point"));
+    form->addRow(tr("Distance:"), meters);
+    QCheckBox *cut = new QCheckBox(tr("Also cut the video there"), &dialog);
+    cut->setToolTip(tr("For when the camera shows the house itself: those parts of the video are left out of the export"));
+    cut->setEnabled(!m_project.videoPath.isEmpty() && m_session);
+    form->addRow(cut);
+    connect(on, &QCheckBox::toggled, meters, &QWidget::setEnabled);
+    connect(on, &QCheckBox::toggled, cut, [this, cut](bool checked)
+    {
+        cut->setEnabled(checked && !m_project.videoPath.isEmpty() && m_session);
+    });
+    meters->setEnabled(on->isChecked());
+    cut->setEnabled(cut->isEnabled() && on->isChecked());
+    QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    form->addRow(buttons);
+    if (dialog.exec() != QDialog::Accepted)
+        {
+            return;
+        }
+    const HiddenEnds ends{on->isChecked(), double(meters->value())};
+    QVector<TimeRange> cuts = m_project.cuts;
+    if (cut->isEnabled() && cut->isChecked() && m_session)
+        {
+            // the hidden stretches' moments where the video shows them, within it
+            const HiddenEnds::Stretches hidden = ends.stretches(*m_session);
+            const SyncMap sync = m_project.sync();
+            const double duration = m_playback->duration() / 1000.0;
+            for (const TimeRange &data : {TimeRange{hidden.startFrom, hidden.startTo}, TimeRange{hidden.endFrom, hidden.endTo}})
+                {
+                    const TimeRange range{std::clamp(sync.videoTime(data.start), 0.0, duration),
+                                          std::clamp(sync.videoTime(data.end), 0.0, duration)};
+                    if (range.length() > 0.0)
+                        {
+                            cuts = CutList::added(cuts, range);
+                        }
+                }
+        }
+    setHiddenEnds(ends, cuts, ends.on ? tr("Hide the start and end") : tr("Show the start and end"));
+}
+
+void MainWindow::updateShownSession()
+{
+    m_shownSession = m_project.hiddenEnds.apply(m_session);
 }
 
 void MainWindow::cutVideoOfData(double start, double end)
@@ -3498,6 +3589,7 @@ void MainWindow::takeFromSimple(const Project &left, const QString &leftPath, bo
     changeOverlay(tr("Change the gauges in the simplified interface"), OverlayState{left.overlay, left.theme});
     setSoundtrack(left.soundtrack, tr("Change the music in the simplified interface"));
     setLapLines(left.startFinish, left.sectors, tr("Change the laps in the simplified interface"));
+    setHiddenEnds(left.hiddenEnds, m_project.cuts, tr("Hide the start and end in the simplified interface"));
     if (left.referenceLap != m_project.referenceLap)
         {
             m_project.referenceLap = left.referenceLap;
