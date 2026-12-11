@@ -291,6 +291,11 @@ ApplicationWindow {
                         text: qsTr("Rider and power...")
                         onTriggered: riderSheet.open()
                     }
+                    // where the rider may live: the route's ends left off the maps
+                    MenuItem {
+                        text: qsTr("Hide the start and end...")
+                        onTriggered: hiddenEndsDialog.open()
+                    }
                     // the wind and the air: a weather service is asked about the ride's places
                     MenuItem {
                         text: qsTr("Weather from the internet")
@@ -503,6 +508,16 @@ ApplicationWindow {
                     play()
                     pause()
                 }
+                // playing goes over what is cut, as the export will: from where it starts too
+                function overCut() {
+                    if (playbackState !== MediaPlayer.PlayingState)
+                        return
+                    const to = simple.pastCut(position)
+                    if (to !== position)
+                        position = Math.min(to, duration)
+                }
+                onPositionChanged: overCut()
+                onPlaybackStateChanged: overCut()
             }
             VideoOutput {
                 id: video
@@ -1025,6 +1040,51 @@ ApplicationWindow {
         hasVideo: window.hasVideo
         width: Math.min(window.width * 0.9, 380)
         height: window.height
+    }
+
+    // the route's start and end left off the maps, within so many meters of the first and last point
+    Dialog {
+        id: hiddenEndsDialog
+        anchors.centerIn: parent
+        width: Math.min(window.width - 32, 420)
+        modal: true
+        title: qsTr("Hide the start and end")
+        standardButtons: Dialog.Close
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 8
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                opacity: 0.7
+                font.pixelSize: 12
+                text: qsTr("Where a ride starts and ends is often where you live. Within this distance of the first and the last point the maps draw no route and no rider, and the video there can be left out of the export. Speed, distance and the other numbers stay as they are.")
+            }
+            Switch {
+                text: qsTr("Hide the start and end of the route")
+                checked: simple.hiddenEnds.on
+                onToggled: simple.setHiddenEnds({ on: checked })
+            }
+            SpinBox {
+                Layout.preferredHeight: window.touch
+                enabled: simple.hiddenEnds.on
+                from: 50
+                to: 5000
+                stepSize: 50
+                editable: true
+                value: simple.hiddenEnds.meters
+                textFromValue: (value, locale) => qsTr("%1 m").arg(value)
+                valueFromText: (text, locale) => parseInt(text) || 0
+                onValueModified: simple.setHiddenEnds({ meters: value })
+            }
+            // where the camera shows the house: those parts of the video left out of the export
+            Switch {
+                enabled: simple.hiddenEnds.on
+                text: qsTr("Also cut the video there")
+                checked: simple.hiddenEnds.cutVideo
+                onToggled: simple.setHiddenEnds({ cutVideo: checked })
+            }
+        }
     }
 
     // several videos, or a camera's chapters, made one before they are opened

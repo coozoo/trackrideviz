@@ -30,21 +30,7 @@ A video is opened with a FIT, GPX or TCX file (or the data a GoPro wrote into th
 synchronized automatically, dressed with gauges that are placed and sized with the mouse or a
 finger, and exported as a new video, or as the gauges alone to lay over it in an editor.
 
-- Gauges and templates made elsewhere (`.veg`, `.vet`, XML gauges and templates) can be imported,
-  including graphs, track maps, dials and tapes; a set of own gauges and templates ships with it.
-  Our own gauges are drawn in SVG and can be passed on as `.rtvgauge` / `.rtvtemplate` files.
-- Channels a recording lacks (grade, G-force, heading, power...) are worked out from GPS.
-- Laps and sectors are timed from lines placed on the route; a timeline shows the laps over the
-  whole recording, and laps can be compared.
-- Routes are drawn on a street map (OpenStreetMap and others), whole, close up around the rider or
-  in 3D over the terrain, seen from behind and above; a missing or poor elevation is taken from a
-  terrain model.
-- Videos can be joined, parts cut out (stops found from the data), the data viewed and corrected,
-  and music laid under the video.
-- Besides the full window there is a simplified interface made for fingers, which is also the
-  Android app; there it exports with the phone's own encoders.
-
-See the [roadmap](docs/planning/04-roadmap.md).
+What it can do is listed under [Features](#features); what comes next is in the [roadmap](docs/planning/04-roadmap.md).
 
 ## Support Ukraine
 
@@ -57,19 +43,50 @@ The program links to this section rather than to a fund directly: a link inside 
 be swapped for a fake one by whoever repackages it, while this page is public and its history
 can be checked.
 
-## Planned features
+## Features
 
-- Open a video and get its telemetry automatically (embedded GoPro data, or a `.fit` / `.gpx` next to it)
-- Automatic sync by GPS time, manual fine-tuning against the video
-- Data from FIT, GPX, TCX, NMEA, VBO and any CSV logger through data profiles
-- Channels of several files in one project, such as a GPS plus a heart-rate strap, lined up by their clocks
-- Derived channels: G-force from GPS, distance, grade, gear, smoothing, math
-- Lap timing: start/finish line on the map, sectors, best / previous lap, delta to best
-- Themed gauges that are not tied to one metric; templates; built-in gauge editor
-- Import of your own gauges, templates and data profiles made with other programs
-- Export through ffmpeg with software and hardware encoders, profiles (YouTube, small file, your own);
-  the gauges alone on a transparent background (ProRes 4444 or VP9 WebM), to lay over the video in another editor
-- Music under the video: a playlist of files, with fades and the volumes of the video and the music
+**Data**
+- Opened with the video: the data a GoPro writes into its video (GPS, accelerometer, gyroscope, camera
+  chapters joined), or a FIT, GPX, TCX, NMEA or VBO file; CSV from any logger through data profiles
+  (AiM, Racelogic and TrackAddict included, others imported)
+- Several files in one project, such as a GPS plus a heart-rate strap, lined up by their clocks
+- Worked out from the ride: G-force, heading, lean angle, distance, grade, vertical speed, ascent,
+  altitude above the start, gear, pace, power averages, and power estimated for rides without a
+  power meter (weight, tires, position, surfaces and the day's wind from a weather service)
+- Elevation taken from a terrain model where it is missing or poor; GPS jumps found and smoothed;
+  the data viewed, corrected and saved again
+- Units chosen for the whole program or for a single gauge
+
+**Sync**
+- By the clocks: GPS time, the satellite clock a GoPro writes into its video, or the file's name
+- Fine-tuned by hand against the picture
+
+**Laps**
+- Start/finish line and sectors placed on the route; best and previous lap, sector times, delta to
+  the best lap
+- Laps compared, a ghost of the reference lap on the map, each lap exported on its own
+
+**Gauges and templates**
+- 117 own gauges drawn in SVG and 41 templates (motorsport, cycling, running, aerial, water, road),
+  themed by colors and not tied to one channel
+- A gauge editor; gauges placed and sized with the mouse or a finger, following the video's shape
+- Import of gauges, templates and data profiles made with other programs (`.veg`, `.vet`, XML)
+- Maps: the route on a street map (OpenStreetMap and others), whole, close up around the rider,
+  zoomed by speed, or as a 3D flyover over the terrain; its start and end hidden, so the video does
+  not show where you live
+
+**Video and export**
+- Videos joined, parts cut out (stops found from the data), or a video made from the data alone
+- Music under the video: a playlist with fades and the volumes of the video and the music
+- Export through FFmpeg's libraries or the ffmpeg program, with software and hardware encoders and
+  profiles (YouTube, small file, fast, your own); the gauges alone on a transparent background
+  (ProRes 4444 or VP9 WebM) to lay over the video in another editor
+- A command line to render projects, or a video, data and a template, without a window
+
+**Interfaces**
+- The full window, and a simplified interface made for fingers, which is also the Android app;
+  there it exports with the phone's own encoders
+- English and Ukrainian; updates offered when a new release is out
 
 The [user manual](docs/manual.md) tells how to use it, step by step.
 

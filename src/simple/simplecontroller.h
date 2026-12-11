@@ -76,6 +76,8 @@ class SimpleController : public QObject
     // the wind and the air of the ride fetched from a weather service (the full window's
     // settings have the same choice)
     Q_PROPERTY(bool weather READ weather WRITE setWeather NOTIFY weatherChanged)
+    // the route's start and end left off the maps, where the rider may live: on, meters, cutVideo
+    Q_PROPERTY(QVariantMap hiddenEnds READ hiddenEnds NOTIFY projectChanged)
     // the power estimated for rides without a power meter, and who rides what (the full window's
     // settings): enabled, riderKg, heightCm, bikeKg, tires, position
     Q_PROPERTY(QVariantMap rider READ rider NOTIFY riderChanged)
@@ -143,6 +145,9 @@ public:
     void setGaugesOnly(bool only);
     bool weather() const;
     void setWeather(bool fetched);
+    QVariantMap hiddenEnds() const;
+    // Any of hiddenEnds' keys; the rest stay as they are.
+    Q_INVOKABLE void setHiddenEnds(const QVariantMap &changes);
     QVariantMap rider() const;
     // Any of rider's keys; the rest stay as they are. The data is worked out again with it.
     Q_INVOKABLE void setRider(const QVariantMap &changes);
@@ -258,6 +263,9 @@ public:
     Q_INVOKABLE void removeMusic(int index);
     // What the music plays at a moment of the video: url (empty: nothing), position (ms), volume (0..1).
     Q_INVOKABLE QVariantMap musicAt(qint64 videoMs) const;
+    // Where playing goes on from `videoMs`: the end of the cut it is in (the export leaves
+    // that out), or `videoMs` itself.
+    Q_INVOKABLE qint64 pastCut(qint64 videoMs) const;
     // The start/finish line where the route is at this moment of the video; false without a
     // direction of travel there.
     Q_INVOKABLE bool lineHere(qint64 videoMs);
@@ -346,6 +354,13 @@ private:
     bool m_demo{false};
     QString m_projectPath;
     bool m_modified{false};
+    // m_session with the route's ends hidden, as the gauges get it, and what it was made of
+    TelemetrySessionPtr m_shown;
+    TelemetrySessionPtr m_shownFrom;
+    HiddenEnds m_shownEnds;
+    HiddenEnds::Stretches m_hiddenStretches;
+    // the project's cuts and the video of the route's hidden ends, placed by the sync
+    QVector<TimeRange> allCuts() const;
     std::shared_ptr<const Overlay> m_overlay;
     int m_templateIndex{-1};
     int m_profileIndex{0};

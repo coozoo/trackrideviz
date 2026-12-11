@@ -5,6 +5,7 @@
 #include "telemetry/derivedchannels.h"
 #include "telemetry/gpmfimporter.h"
 #include "telemetry/gears.h"
+#include "telemetry/hiddenends.h"
 #include "telemetry/powerestimate.h"
 #include "weather/weather.h"
 
@@ -498,6 +499,75 @@ private slots:
         const TelemetrySessionPtr same = session;
         QCOMPARE(DerivedChannels::complete(same), same);
         QCOMPARE(DerivedChannels::complete(nullptr), TelemetrySessionPtr());
+    }
+
+    // The route's start and end left off the gauges: positions within 400 m of the first and
+    // the last point, as the crow flies, are gone; standing at the door with the GPS wandering
+    // does not end the hidden stretch sooner.
+    void startAndEndHidden()
+    {
+        // 100 s at the door, the fix wandering a few meters, then 10 m/s north for 6 km
+        const TelemetrySessionPtr s = ride(700.0, 1.0, [](double t)
+        {
+            return t < 100.0 ? QPointF(4.0 * std::sin(t), 4.0 * std::cos(t * 1.3)) : QPointF((t - 100.0) * 10.0, 0.0);
+        });
+        const HiddenEnds ends;
+        QVERIFY(ends.on);
+        QCOMPARE(ends.meters, 400.0);
+        const HiddenEnds::Stretches hidden = ends.stretches(*s);
+        QCOMPARE(hidden.startFrom, 0.0);
+        QVERIFY2(std::abs(hidden.startTo - 140.0) <= 1.0, qPrintable(QString::number(hidden.startTo)));
+        QVERIFY2(std::abs(hidden.endFrom - 660.0) <= 1.0, qPrintable(QString::number(hidden.endFrom)));
+        QCOMPARE(hidden.endTo, 700.0);
+        const TelemetrySessionPtr shown = ends.apply(s);
+        const Channel *lat = shown->channel(ChannelId::PositionLat);
+        const Channel *lon = shown->channel(ChannelId::PositionLon);
+        bool ok = true;
+        lat->valueAt(50.0, &ok);
+        QVERIFY(!ok);
+        lon->valueAt(139.0, &ok);
+        QVERIFY(!ok);
+        lat->valueAt(141.0, &ok);
+        QVERIFY(ok);
+        lat->valueAt(400.0, &ok);
+        QVERIFY(ok);
+        lon->valueAt(680.0, &ok);
+        QVERIFY(!ok);
+        // the original is as it was
+        s->channel(ChannelId::PositionLat)->valueAt(50.0, &ok);
+        QVERIFY(ok);
+
+        // off, or nothing to hide: the same data
+        QCOMPARE(HiddenEnds({false, 400.0}).apply(s), s);
+        // a ride never 400 m from where it began: no route at all
+        const TelemetrySessionPtr round = ride(300.0, 1.0, [](double t)
+        {
+            return QPointF(150.0 * std::sin(t / 30.0), 150.0 * (1.0 - std::cos(t / 30.0)));
+        });
+        QVERIFY(ends.apply(round)->channel(ChannelId::PositionLat)->isEmpty());
+        // a shorter distance shows more of it
+        QVERIFY(HiddenEnds({true, 100.0}).stretches(*s).startTo < hidden.startTo);
+
+        // the video of them cut too, placed by the sync: data time = video time + 30 s
+        const SyncMap sync(30.0);
+        const QVector<TimeRange> cuts = ends.videoCuts(hidden, sync, 700.0);
+        QCOMPARE(cuts.size(), 2);
+        QCOMPARE(cuts.at(0).start, 0.0);   // the data's first 30 s are before the video
+        QVERIFY(std::abs(cuts.at(0).end - 110.0) <= 1.0);
+        QVERIFY(std::abs(cuts.at(1).start - 630.0) <= 1.0);
+        QCOMPARE(cuts.at(1).end, 670.0);
+        // a video that ends before the ride does: only the start is cut
+        QCOMPARE(ends.videoCuts(hidden, sync, 600.0).size(), 1);
+        // joined with the user's own, which stay
+        const QVector<TimeRange> all = ends.withVideoCuts({{50.0, 200.0}, {300.0, 310.0}}, hidden, sync, 700.0);
+        QCOMPARE(all.size(), 3);
+        QCOMPARE(all.at(0).start, 0.0);
+        QCOMPARE(all.at(0).end, 200.0);
+        QCOMPARE(all.at(1), TimeRange({300.0, 310.0}));
+        QVERIFY(std::abs(all.at(2).start - 630.0) <= 1.0);
+        QCOMPARE(all.at(2).end, 670.0);
+        // not wanted: the video stays whole
+        QVERIFY(HiddenEnds({true, 400.0, false}).videoCuts(hidden, sync, 600.0).isEmpty());
     }
 
     void glitchesAreNotDistance()

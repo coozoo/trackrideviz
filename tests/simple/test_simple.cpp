@@ -118,6 +118,47 @@ private slots:
         QVERIFY(made.exists());
     }
 
+    // The video where the route's start is hidden is gone over while playing and in the export.
+    void hiddenStartIsSkipped()
+    {
+        if (m_video.isEmpty())
+            {
+                QSKIP("ffmpeg is not installed");
+            }
+        // 11 m a second northwards for two minutes
+        const QString path = m_dir.filePath("away.gpx");
+        QFile gpx(path);
+        QVERIFY(gpx.open(QIODevice::WriteOnly));
+        QByteArray text = "<?xml version=\"1.0\"?><gpx version=\"1.1\" creator=\"test\"><trk><trkseg>";
+        for (int i = 0; i <= 120; ++i)
+            {
+                text += QString("<trkpt lat=\"%1\" lon=\"30.5\"><time>2025-07-15T07:%2:%3Z</time></trkpt>")
+                        .arg(50.45 + i * 1e-4, 0, 'f', 6).arg(47 + (10 + i) / 60, 2, 10, QChar('0'))
+                        .arg((10 + i) % 60, 2, 10, QChar('0')).toUtf8();
+            }
+        gpx.write(text + "</trkseg></trk></gpx>");
+        gpx.close();
+        SimpleController simple(false);
+        simple.openVideo(QUrl::fromLocalFile(m_video));
+        simple.openData(QUrl::fromLocalFile(path));
+        QTRY_VERIFY_WITH_TIMEOUT(simple.hasData() && !simple.busy(), 20000);
+        QVERIFY(simple.hiddenEnds().value("on").toBool());
+        QVERIFY(simple.hiddenEnds().value("cutVideo").toBool());
+        // the 2 s video at the data's start: all of it within 400 m
+        simple.setSyncOffset(0.0);
+        QCOMPARE(simple.pastCut(500), qint64(2000));
+        // 35 s in, 389 m out: the circle is left (at the point 400.3 m out) 1 s later
+        simple.setSyncOffset(35.0);
+        QVERIFY2(qAbs(simple.pastCut(500) - 1000) <= 50, qPrintable(QString::number(simple.pastCut(500))));
+        // 40 s in: out of it
+        simple.setSyncOffset(40.0);
+        QCOMPARE(simple.pastCut(500), qint64(500));
+        // not wanted: nothing is cut
+        simple.setSyncOffset(0.0);
+        simple.setHiddenEnds({{"cutVideo", false}});
+        QCOMPARE(simple.pastCut(500), qint64(500));
+    }
+
     // A video and data opened together, as from the command line: the data is not lost to a
     // look for data in the video.
     void videoAndDataTogether()

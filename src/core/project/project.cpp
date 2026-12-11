@@ -157,6 +157,8 @@ QByteArray ProjectFile::toJson(const Project &project, const QString &projectDir
         {
             root["elevation"] = project.elevation == Terrain::Always ? "terrain" : "recorded";
         }
+    root["hiddenEnds"] = QJsonObject{{"on", project.hiddenEnds.on}, {"meters", project.hiddenEnds.meters},
+        {"cutVideo", project.hiddenEnds.cutVideo}};
     if (!project.dataEdits.isEmpty())
         {
             QJsonArray edits;
@@ -299,6 +301,11 @@ bool ProjectFile::fromJson(const QByteArray &json, const QString &projectDir, Pr
         }
     const QString elevation = root.value("elevation").toString();
     loaded.elevation = elevation == "terrain" ? Terrain::Always : elevation == "recorded" ? Terrain::Never : Terrain::WhenMissing;
+    // projects made before it hide the ends too
+    const QJsonObject hiddenEnds = root.value("hiddenEnds").toObject();
+    loaded.hiddenEnds.on = hiddenEnds.value("on").toBool(true);
+    loaded.hiddenEnds.meters = std::max(0.0, hiddenEnds.value("meters").toDouble(HiddenEnds::DefaultMeters));
+    loaded.hiddenEnds.cutVideo = hiddenEnds.value("cutVideo").toBool(true);
     for (const QJsonValue &value : root.value("dataEdits").toArray())
         {
             const QJsonObject edit = value.toObject();

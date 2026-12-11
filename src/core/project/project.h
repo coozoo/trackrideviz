@@ -7,6 +7,7 @@
 #include "../laps/lapengine.h"
 #include "../overlay/overlay.h"
 #include "../telemetry/dataedits.h"
+#include "../telemetry/hiddenends.h"
 #include "../sync/syncmap.h"
 #include "../video/cutlist.h"
 #include "../video/soundtrack.h"
@@ -60,6 +61,8 @@ struct Project
     QVector<SurfaceStretch> surfaces;
     // the heights of a terrain model as the elevation: when the recording has none, always, never
     Terrain::Use elevation{Terrain::WhenMissing};
+    // the route's start and end left off the gauges, where the rider may live
+    HiddenEnds hiddenEnds;
 
     QVector<OverlayItem> overlay{Overlay::defaultItems()};
     // The shape of the picture (width / height) the gauges' places were set on. A video of

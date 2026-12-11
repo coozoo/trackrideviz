@@ -63,6 +63,12 @@ public:
         update();
     }
 
+    void setHiddenCuts(const QVector<TimeRange> &cuts)
+    {
+        m_hiddenCuts = cuts;
+        update();
+    }
+
     // -1: not set
     void setMark(bool b, double t)
     {
@@ -382,6 +388,18 @@ private:
     void drawCuts(QPainter &painter)
     {
         const QRect all(0, kRulerHeight, width(), height() - kRulerHeight);
+        // the route's hidden start and end: grey, as they are not the user's to change here
+        for (const TimeRange &cut : m_hiddenCuts)
+            {
+                const QRectF band(QPointF(xOf(cut.start), all.top()), QPointF(xOf(cut.end), all.bottom()));
+                if (band.right() < 0 || band.left() > width())
+                    {
+                        continue;
+                    }
+                painter.fillRect(band, QColor(0, 0, 0, 110));
+                painter.fillRect(band, QBrush(QColor(160, 160, 160, 150), Qt::BDiagPattern));
+                painter.fillRect(QRectF(band.left(), all.top(), band.width(), 3), QColor(160, 160, 160));
+            }
         for (const TimeRange &cut : m_cuts)
             {
                 const QRectF band(QPointF(xOf(cut.start), all.top()), QPointF(xOf(cut.end), all.bottom()));
@@ -582,6 +600,7 @@ private:
     bool m_dragging{false};
     bool m_selecting{false};
     QVector<TimeRange> m_cuts;
+    QVector<TimeRange> m_hiddenCuts;
     double m_markA{-1.0};
     double m_markB{-1.0};
     double m_pressX{0.0};
@@ -758,6 +777,13 @@ void TimelinePanel::setCuts(const QVector<TimeRange> &cuts)
     updateCutButtons();
 }
 
+void TimelinePanel::setHiddenCuts(const QVector<TimeRange> &cuts)
+{
+    m_hiddenCuts = cuts;
+    m_strip->setHiddenCuts(cuts);
+    updateCutButtons();
+}
+
 void TimelinePanel::updateCutButtons()
 {
     const bool marked = m_strip->marked().length() > 0.0;
@@ -765,13 +791,14 @@ void TimelinePanel::updateCutButtons()
     m_keepButton->setEnabled(marked && !m_cuts.isEmpty());
     m_clearButton->setEnabled(!m_cuts.isEmpty());
     m_stopsButton->setEnabled(m_session && m_videoDuration > 0.0);
-    if (m_cuts.isEmpty() || m_videoDuration <= 0.0)
+    const QVector<TimeRange> all = CutList::normalized(m_cuts + m_hiddenCuts, m_videoDuration);
+    if (all.isEmpty() || m_videoDuration <= 0.0)
         {
             m_keptLabel->clear();
             return;
         }
-    const double kept = CutList::keptLength(CutList::kept(m_cuts, 0.0, m_videoDuration));
-    m_keptLabel->setText(tr("%n part(s) cut, %1 of %2 kept", nullptr, int(m_cuts.size()))
+    const double kept = CutList::keptLength(CutList::kept(all, 0.0, m_videoDuration));
+    m_keptLabel->setText(tr("%n part(s) cut, %1 of %2 kept", nullptr, int(all.size()))
                          .arg(clock(kept), clock(m_videoDuration)));
 }
 

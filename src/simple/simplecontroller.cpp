@@ -33,6 +33,9 @@
 #include <QStandardPaths>
 #include <QThread>
 #include <QtConcurrent>
+
+#include <cmath>
+
 #ifdef Q_OS_ANDROID
 #include <QtCore/qcoreapplication_platform.h>
 #include <QJniEnvironment>
@@ -977,6 +980,37 @@ void SimpleController::setWeather(bool fetched)
         }
 }
 
+QVariantMap SimpleController::hiddenEnds() const
+{
+    return {{"on", m_project.hiddenEnds.on}, {"meters", int(std::lround(m_project.hiddenEnds.meters))},
+        {"cutVideo", m_project.hiddenEnds.cutVideo}};
+}
+
+void SimpleController::setHiddenEnds(const QVariantMap &changes)
+{
+    HiddenEnds ends = m_project.hiddenEnds;
+    ends.on = changes.value("on", ends.on).toBool();
+    ends.meters = std::max(0.0, changes.value("meters", ends.meters).toDouble());
+    ends.cutVideo = changes.value("cutVideo", ends.cutVideo).toBool();
+    if (ends == m_project.hiddenEnds)
+        {
+            return;
+        }
+    m_project.hiddenEnds = ends;
+    rebuildOverlay();
+    setModified();
+}
+
+QVector<TimeRange> SimpleController::allCuts() const
+{
+    // a camera's video only: without one the picture is the data's own
+    if (m_project.videoPath.isEmpty() || !m_session || m_shownFrom != m_session)
+        {
+            return m_project.cuts;
+        }
+    return m_project.hiddenEnds.withVideoCuts(m_project.cuts, m_hiddenStretches, m_project.sync(), m_info.duration);
+}
+
 QVariantMap SimpleController::rider() const
 {
     const PowerEstimate::Rider rider = AppSettings::powerRider();
@@ -1458,7 +1492,14 @@ void SimpleController::rebuildOverlay()
             m_project.overlay = GaugeTemplate::fromOverlay(placed, m_project.theme, m_project.layoutAspect).overlayItems(aspect());
             m_project.layoutAspect = aspect();
         }
-    m_overlay = std::make_shared<const Overlay>(m_project.overlay, m_session, AppSettings::units(), m_project.theme);
+    if (m_shownFrom != m_session || m_shownEnds != m_project.hiddenEnds)
+        {
+            m_shownFrom = m_session;
+            m_shownEnds = m_project.hiddenEnds;
+            m_shown = m_shownEnds.apply(m_session);
+            m_hiddenStretches = m_session ? m_shownEnds.stretches(*m_session) : HiddenEnds::Stretches();
+        }
+    m_overlay = std::make_shared<const Overlay>(m_project.overlay, m_shown, AppSettings::units(), m_project.theme);
     emit overlayChanged();
 }
 
@@ -1949,10 +1990,17 @@ void SimpleController::removeMusic(int index)
         }
 }
 
+qint64 SimpleController::pastCut(qint64 videoMs) const
+{
+    const QVector<TimeRange> cuts = allCuts();
+    const TimeRange *cut = CutList::cutAt(cuts, videoMs / 1000.0);
+    return cut ? qint64(std::ceil(cut->end * 1000.0)) : videoMs;
+}
+
 QVariantMap SimpleController::musicAt(qint64 videoMs) const
 {
     const Soundtrack &soundtrack = m_project.soundtrack;
-    const Soundtrack::Moment moment = soundtrack.hasMusic() ? soundtrack.at(soundtrack.musicTime(videoMs / 1000.0, m_project.cuts))
+    const Soundtrack::Moment moment = soundtrack.hasMusic() ? soundtrack.at(soundtrack.musicTime(videoMs / 1000.0, allCuts()))
                                       : Soundtrack::Moment();
     QVariantMap music;
     music["url"] = moment.track >= 0 ? QUrl::fromLocalFile(soundtrack.tracks.at(moment.track).path) : QUrl();
@@ -2106,7 +2154,7 @@ void SimpleController::runExport()
     m_runningPath = path;
     m_exportedPath.clear();
 
-    const ExportPlan plan = ExportPlan::make(m_project.videoPath, m_info, settings, *m_overlay, m_project.cuts, m_project.soundtrack);
+    const ExportPlan plan = ExportPlan::make(m_project.videoPath, m_info, settings, *m_overlay, allCuts(), m_project.soundtrack);
     auto *job = new ExportJob(FfmpegTools::ffmpegProgram(), plan, *m_overlay, m_project.sync(), nullptr,
                               m_encoders.own ? ExportJob::OwnEngine : ExportJob::ProgramEngine);
     m_job = job;

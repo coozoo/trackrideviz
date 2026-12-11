@@ -118,7 +118,7 @@ and the pipe size); ffmpeg's four overlay filters alone take 19 s of that.
   stick and tail, digit pictures); contact sheets of all of them compared by eye
 - ✅ XML templates (`project.cdp`) with the gauges they carry, version 2 gauges too: 20 of 20
   of a full installation, laid out as in the originals
-- Data profiles are not imported yet (M5)
+- ✅ Data profiles imported too (2026-11-13, M5)
 
 ### M3c - what is left
 - ✅ G-force comes from GPS now (M4); without data a part rests at 0, not at its scale's start
@@ -432,12 +432,12 @@ the automatic end of a fixed dial following the highest value held for a second,
   dialog by hand; --gauges-only; --list-encoders, --list-profiles, --list-templates; progress in a terminal, a line
   every tenth into a file; Ctrl+C keeps a playable file. Waits for the terrain, the weather and the street maps.
   Linux checked; Windows (its console taken from cmd) not yet
-- AppImage, macOS bundle (macOS back in CI 2026-11-18, ffmpeg from Homebrew); no Flatpak
+- ✅ AppImage (2026-11-16), macOS bundle (macOS back in CI 2026-11-18, ffmpeg from Homebrew); no Flatpak
 - ✅ Windows installer (2026-11-17, `windows/trackrideviz.nsi`, NSIS, built by CI next to the zip): for the user
   alone or for everyone, Start menu and desktop shortcuts, .rtvproj / .rtvgauge / .rtvtemplate opened by a
   double click; the uninstaller takes away only what was installed (an update first runs the old one).
   English and Ukrainian. Checked under Wine: install, update over it, uninstall
-- Translations (uk, en); ✅ user manual (2026-11-18, `docs/manual.md`, Help > User manual): every part of the
+- ✅ Translations (uk, en; Ukrainian kept whole); ✅ user manual (2026-11-18, `docs/manual.md`, Help > User manual): every part of the
   program, the files and where they are kept, the command line, updates, and how to read the logs by hand
 - Updates (2026-11-17, `ReleaseCheck`): ✅ a release build carries its tag (CI, RTV_RELEASE_TAG; other builds never
   ask); once a day, quietly, GitHub's latest release is compared with it; a newer one shows as a link in the status
@@ -616,17 +616,25 @@ In order:
   with the breaks between the recordings kept for the data
 - ✅ Faster exports: a built-in Fast profile (H.264 on the graphics card where there is one, the
   video's own bitrate), and only the gauges on a see-through .webm, the video left as it is
-- Android, an APK from CI (`[build android]`): 64-bit ARM, Android 9 and later, no Google Play;
+- ✅ Android, an APK from CI (`[build android]`): 64-bit ARM, Android 9 and later, no Google Play;
   Qt's own Android build, with OpenSSL built from its source for HTTPS (map tiles, weather)
-  - Step 1: the simplified interface alone, without widgets; the gauges and templates in the
+  - ✅ Step 1 (2026-11-25): the simplified interface alone, without widgets; the gauges and templates in the
     APK's assets; signed with a debug key (preview and gauges, no export yet)
-  - Step 2: FFmpeg built for Android (cached in CI) for the built-in engine and export; one
+  - ✅ Step 2 (2026-11-27): FFmpeg built for Android (cached in CI) for the built-in engine and export; one
     copy beside the one Qt Multimedia brings
-  - Step 3: files as content:// URLs (data through QFile, videos through an opened file); the
+  - ✅ Step 3 (2026-11-26): files as content:// URLs (data through QFile, videos through an opened file); the
     export saved to Movies or a place chosen
   - ✅ Step 4 (2026-12-06): a release key from the repository's secrets (ANDROID_KEYSTORE and its
     passwords; a debug key without them), so each APK installs over the last; the release tag built
     in, so a release looks once a day for a newer one, offered under ⋮ and downloaded by the browser
+
+- ✅ Start and end hidden (2026-12-11, `HiddenEnds`): the route within 400 m of its first and last point,
+  as the crow flies, left off the gauges' data (positions only; the laps, the sync and the panels keep
+  all of it), so maps, the flyover and coordinates do not show where the rider lives. On for every
+  project, older ones too; File > Hide the start and end..., a route gauge's menu, ⋮ in the simplified
+  interface, `--hide-ends` on the command line. The video of those stretches cut too (a choice, on by
+  default): worked out from the sync when wanted, not saved as cuts, so it follows a sync changed later;
+  grey on the timeline, beside the user's own cuts, which stay theirs to change
 
 ## After the simple UI: GoPro
 - ✅ GoPro GPS clock sync (2026-12-06, `GpmfImporter::cameraClock`, `VideoSync::byClocks`): the satellite
@@ -641,7 +649,7 @@ Multi-camera picture-in-picture, side-by-side lap comparison with ghost (better 
 drawn over the flyover, racing the ghost; complicated), track database with auto-detected
 start/finish, 360 video, live OBD.
 
-**Command line (`trackrideviz --render project.rtvproj -o out.mp4`, and video + data + template
+✅ Done in M7 (2026-11-17). **Command line (`trackrideviz --render project.rtvproj -o out.mp4`, and video + data + template
 without a project).** Cheap once M2 exists, because project loading and `ExportJob` live in the
 core and need no window: it is the same binary started with `QT_QPA_PLATFORM=offscreen` logic or a
 `QGuiApplication`. Plan it right after M3 (templates), when there is something worth batch-rendering.

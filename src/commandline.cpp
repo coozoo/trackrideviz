@@ -454,6 +454,21 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                 }
         }
 
+    if (parser.isSet("hide-ends"))
+        {
+            bool ok = false;
+            const double meters = finiteNumber(parser.value("hide-ends"), &ok);
+            if (!ok || meters < 0.0)
+                {
+                    return fail(QCoreApplication::translate("CommandLine", "--hide-ends wants meters, as 400, or 0 to show the whole route."), 2);
+                }
+            project.hiddenEnds.on = meters > 0.0;
+            if (meters > 0.0)
+                {
+                    project.hiddenEnds.meters = meters;
+                }
+        }
+
     // in step: as given; a project's as saved; otherwise by the clocks, as the window does
     if (parser.isSet("offset"))
         {
@@ -484,13 +499,15 @@ int render(const QCommandLineParser &parser, bool preferOwn)
         }
 
     const Units units = AppSettings::units();
-    Overlay overlay(project.overlay, session, units, project.theme);
+    // the gauges' data: the route's ends hidden (the laps and the sync had all of it)
+    const TelemetrySessionPtr shown = project.hiddenEnds.apply(session);
+    Overlay overlay(project.overlay, shown, units, project.theme);
     // street maps under the gauges: their tiles are asked for as the gauges are made
     if (TileStore::pendingOfAllMaps() > 0)
         {
             say(QCoreApplication::translate("CommandLine", "Waiting for the street maps..."));
             waitWhile([]() { return TileStore::pendingOfAllMaps() > 0; }, kWaitForDownloadsMs);
-            overlay = Overlay(project.overlay, session, units, project.theme);
+            overlay = Overlay(project.overlay, shown, units, project.theme);
         }
 
     ExportSettings current = AppSettings::exportDefaults();
@@ -647,12 +664,16 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                         .arg(output.suffix()), 2);
         }
 
+    // the project's cuts and the video of the route's hidden ends; none of a picture made of the data
+    const QVector<TimeRange> cuts = noVideo || !session ? project.cuts
+                                    : project.hiddenEnds.withVideoCuts(project.cuts, project.hiddenEnds.stretches(*session),
+                                            project.sync(), info.duration);
     // one export, `one` into `file`: the exit code
     auto exportOne = [&](const ExportSettings &one, const QFileInfo &file) -> int
     {
         say(QCoreApplication::translate("CommandLine", "%1 -> %2").arg(video.fileName(), file.filePath()));
         say(QCoreApplication::translate("CommandLine", "Profile: %1; %2").arg(profile->name, gauges ? QCoreApplication::translate("CommandLine", "the gauges alone, see-through") : describe(one)));
-        const ExportPlan plan = ExportPlan::make(project.videoPath, info, one, overlay, project.cuts, soundtrack);
+        const ExportPlan plan = ExportPlan::make(project.videoPath, info, one, overlay, cuts, soundtrack);
         ExportJob job(ffmpeg, plan, overlay, project.sync(), nullptr, own ? ExportJob::OwnEngine : ExportJob::ProgramEngine);
         const bool quiet = parser.isSet("quiet");
         QEventLoop loop;
@@ -889,6 +910,8 @@ int CommandLine::run()
         {"template", QCoreApplication::translate("CommandLine", "The gauges of this template of the library, placed for the video's shape (in place of the project's)."), "name"},
         {"offset", QCoreApplication::translate("CommandLine", "Data time = video time + this many seconds (in place of the synchronization)."), "seconds"},
         {"timelapse", QCoreApplication::translate("CommandLine", "A time-lapse video: this many seconds of the data in each second of it (10, 30...)."), "factor"},
+        {"hide-ends", QCoreApplication::translate("CommandLine", "The route left off the maps within this many meters of its start and end "
+                                        "(400 unless the project says otherwise); 0 shows all of it."), "meters"},
         {QStringList{"o", "output"}, QCoreApplication::translate("CommandLine", "The file to write; its suffix (.mp4, .mkv, .mov, .webm) is the container. "
                                         "Without it: beside the video, named <video>_overlay.<suffix>."), "file"},
         {QStringList{"y", "overwrite"}, QCoreApplication::translate("CommandLine", "Replace the output file when it is there.")},

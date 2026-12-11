@@ -192,6 +192,15 @@ private:
     void markSurfaceBetween(double start, double end, const QString &surface, double factor);
     void setSurfaces(const QVector<SurfaceStretch> &surfaces, const QString &description);
     void setCuts(const QVector<TimeRange> &cuts, const QString &description);
+    // The route's start and end left off the gauges, and the cuts with them, as one step.
+    void setHiddenEnds(const HiddenEnds &ends, const QString &description);
+    void askHiddenEnds();
+    // m_shownSession and m_hiddenStretches from m_session
+    void updateShownSession();
+    // the project's cuts and the video of the route's hidden ends, placed by the sync
+    QVector<TimeRange> allCuts() const;
+    // the timeline and the music panel told of them
+    void refreshCuts();
     void setSoundtrack(const Soundtrack &soundtrack, const QString &description);
     // The music player at the place, track and volume that belong to the video's moment.
     void syncMusic();
@@ -288,6 +297,8 @@ private:
     QTimer *m_arrivalTimer{nullptr};
     QElapsedTimer m_sinceRecompute;
     TelemetrySessionPtr m_session;          // with the laps of the project's start/finish line
+    TelemetrySessionPtr m_shownSession;     // m_session as the gauges get it: the route's ends hidden
+    HiddenEnds::Stretches m_hiddenStretches;    // those ends, data time
     TelemetrySessionPtr m_rawSession;       // as the files gave it: the main one with the channels added
     TelemetrySessionPtr m_mainSession;      // the main file alone
     TelemetrySessionPtr m_recordedSession;  // as the file gave it (and what could be worked out)
