@@ -33,6 +33,9 @@
 #include <QStandardPaths>
 #include <QThread>
 #include <QtConcurrent>
+
+#include <cmath>
+
 #ifdef Q_OS_ANDROID
 #include <QtCore/qcoreapplication_platform.h>
 #include <QJniEnvironment>
@@ -1985,6 +1988,13 @@ void SimpleController::removeMusic(int index)
             setModified();
             emit musicChanged();
         }
+}
+
+qint64 SimpleController::pastCut(qint64 videoMs) const
+{
+    const QVector<TimeRange> cuts = allCuts();
+    const TimeRange *cut = CutList::cutAt(cuts, videoMs / 1000.0);
+    return cut ? qint64(std::ceil(cut->end * 1000.0)) : videoMs;
 }
 
 QVariantMap SimpleController::musicAt(qint64 videoMs) const
