@@ -977,6 +977,23 @@ void SimpleController::setWeather(bool fetched)
         }
 }
 
+QVariantMap SimpleController::hiddenEnds() const
+{
+    return {{"on", m_project.hiddenEnds.on}, {"meters", int(std::lround(m_project.hiddenEnds.meters))}};
+}
+
+void SimpleController::setHiddenEnds(bool on, int meters)
+{
+    const HiddenEnds ends{on, double(std::max(0, meters))};
+    if (ends == m_project.hiddenEnds)
+        {
+            return;
+        }
+    m_project.hiddenEnds = ends;
+    rebuildOverlay();
+    setModified();
+}
+
 QVariantMap SimpleController::rider() const
 {
     const PowerEstimate::Rider rider = AppSettings::powerRider();
@@ -1458,7 +1475,13 @@ void SimpleController::rebuildOverlay()
             m_project.overlay = GaugeTemplate::fromOverlay(placed, m_project.theme, m_project.layoutAspect).overlayItems(aspect());
             m_project.layoutAspect = aspect();
         }
-    m_overlay = std::make_shared<const Overlay>(m_project.overlay, m_session, AppSettings::units(), m_project.theme);
+    if (m_shownFrom != m_session || m_shownEnds != m_project.hiddenEnds)
+        {
+            m_shownFrom = m_session;
+            m_shownEnds = m_project.hiddenEnds;
+            m_shown = m_shownEnds.apply(m_session);
+        }
+    m_overlay = std::make_shared<const Overlay>(m_project.overlay, m_shown, AppSettings::units(), m_project.theme);
     emit overlayChanged();
 }
 

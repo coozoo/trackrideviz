@@ -295,6 +295,12 @@ them at one place.
 - **Elevation from the terrain**: in the Sources panel, the height of the ground under the route
   from a terrain model - for recordings without an elevation (the default), in place of the
   recorded one, or never. A road on a bridge or in a tunnel gets the ground's height.
+- **Start and end hidden**: where a ride starts and ends is often where you live, so the route
+  within 400 m of its first and its last point (as the crow flies) is left off every map, the 3D
+  flyover and the coordinates. Speed, distance and the other numbers keep their real values; the
+  route coming by again in the middle is shown. On for every project; **File > Hide the start and
+  end...** (or a route gauge's menu, or **⋮** in the simplified interface) turns it off or sets the
+  distance, and can also cut those parts out of the video, for when the camera shows the house.
 - **Weather**: for the power estimate, the wind, temperature and pressure of the day from a
   weather history service (Settings > Weather), or a wind entered by hand in the Sources panel.
 
@@ -409,7 +415,8 @@ trackrideviz --help                                      # every option
 - A project is exported as it was saved. Without one, the video and the data are put in step by
   their clocks, or by `--offset`. `--timelapse 10` is for a time-lapse video (ten seconds of the data
   in each second of it); `--faster 4` makes the output play four times faster; `--laps all` (or
-  `--laps 2,4-6`) makes one video per lap, named `<output>_lap02.mp4` and so on.
+  `--laps 2,4-6`) makes one video per lap, named `<output>_lap02.mp4` and so on. `--hide-ends 800`
+  hides more of the route's start and end than the project's distance, `--hide-ends 0` none of it.
 - `--background` in place of a video: the gauges over a color, as long as the data. A size, then
   `@` a frame rate (30 if not given) and `,` a color (`#rrggbb`, black if not given, or
   `transparent` for the gauges alone, written as with `--gauges-only`). The file is named after

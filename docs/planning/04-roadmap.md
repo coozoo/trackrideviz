@@ -628,6 +628,12 @@ In order:
     passwords; a debug key without them), so each APK installs over the last; the release tag built
     in, so a release looks once a day for a newer one, offered under ⋮ and downloaded by the browser
 
+- ✅ Start and end hidden (2026-12-11, `HiddenEnds`): the route within 400 m of its first and last point,
+  as the crow flies, left off the gauges' data (positions only; the laps, the sync and the panels keep
+  all of it), so maps, the flyover and coordinates do not show where the rider lives. On for every
+  project, older ones too; File > Hide the start and end..., a route gauge's menu, ⋮ in the simplified
+  interface, `--hide-ends` on the command line. The full window can also cut those parts of the video
+
 ## After the simple UI: GoPro
 - ✅ GoPro GPS clock sync (2026-12-06, `GpmfImporter::cameraClock`, `VideoSync::byClocks`): the satellite
   clock a GoPro writes into its video (GPSU, or GPS9's own time) at its first fix, read no further than that,

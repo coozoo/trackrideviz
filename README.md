@@ -72,7 +72,8 @@ can be checked.
 - A gauge editor; gauges placed and sized with the mouse or a finger, following the video's shape
 - Import of gauges, templates and data profiles made with other programs (`.veg`, `.vet`, XML)
 - Maps: the route on a street map (OpenStreetMap and others), whole, close up around the rider,
-  zoomed by speed, or as a 3D flyover over the terrain
+  zoomed by speed, or as a 3D flyover over the terrain; its start and end hidden, so the video does
+  not show where you live
 
 **Video and export**
 - Videos joined, parts cut out (stops found from the data), or a video made from the data alone
