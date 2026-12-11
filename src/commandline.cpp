@@ -664,12 +664,16 @@ int render(const QCommandLineParser &parser, bool preferOwn)
                         .arg(output.suffix()), 2);
         }
 
+    // the project's cuts and the video of the route's hidden ends; none of a picture made of the data
+    const QVector<TimeRange> cuts = noVideo || !session ? project.cuts
+                                    : project.hiddenEnds.withVideoCuts(project.cuts, project.hiddenEnds.stretches(*session),
+                                            project.sync(), info.duration);
     // one export, `one` into `file`: the exit code
     auto exportOne = [&](const ExportSettings &one, const QFileInfo &file) -> int
     {
         say(QCoreApplication::translate("CommandLine", "%1 -> %2").arg(video.fileName(), file.filePath()));
         say(QCoreApplication::translate("CommandLine", "Profile: %1; %2").arg(profile->name, gauges ? QCoreApplication::translate("CommandLine", "the gauges alone, see-through") : describe(one)));
-        const ExportPlan plan = ExportPlan::make(project.videoPath, info, one, overlay, project.cuts, soundtrack);
+        const ExportPlan plan = ExportPlan::make(project.videoPath, info, one, overlay, cuts, soundtrack);
         ExportJob job(ffmpeg, plan, overlay, project.sync(), nullptr, own ? ExportJob::OwnEngine : ExportJob::ProgramEngine);
         const bool quiet = parser.isSet("quiet");
         QEventLoop loop;

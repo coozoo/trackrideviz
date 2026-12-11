@@ -547,6 +547,27 @@ private slots:
         QVERIFY(ends.apply(round)->channel(ChannelId::PositionLat)->isEmpty());
         // a shorter distance shows more of it
         QVERIFY(HiddenEnds({true, 100.0}).stretches(*s).startTo < hidden.startTo);
+
+        // the video of them cut too, placed by the sync: data time = video time + 30 s
+        const SyncMap sync(30.0);
+        const QVector<TimeRange> cuts = ends.videoCuts(hidden, sync, 700.0);
+        QCOMPARE(cuts.size(), 2);
+        QCOMPARE(cuts.at(0).start, 0.0);   // the data's first 30 s are before the video
+        QVERIFY(std::abs(cuts.at(0).end - 110.0) <= 1.0);
+        QVERIFY(std::abs(cuts.at(1).start - 630.0) <= 1.0);
+        QCOMPARE(cuts.at(1).end, 670.0);
+        // a video that ends before the ride does: only the start is cut
+        QCOMPARE(ends.videoCuts(hidden, sync, 600.0).size(), 1);
+        // joined with the user's own, which stay
+        const QVector<TimeRange> all = ends.withVideoCuts({{50.0, 200.0}, {300.0, 310.0}}, hidden, sync, 700.0);
+        QCOMPARE(all.size(), 3);
+        QCOMPARE(all.at(0).start, 0.0);
+        QCOMPARE(all.at(0).end, 200.0);
+        QCOMPARE(all.at(1), TimeRange({300.0, 310.0}));
+        QVERIFY(std::abs(all.at(2).start - 630.0) <= 1.0);
+        QCOMPARE(all.at(2).end, 670.0);
+        // not wanted: the video stays whole
+        QVERIFY(HiddenEnds({true, 400.0, false}).videoCuts(hidden, sync, 600.0).isEmpty());
     }
 
     void glitchesAreNotDistance()

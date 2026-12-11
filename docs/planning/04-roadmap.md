@@ -632,7 +632,9 @@ In order:
   as the crow flies, left off the gauges' data (positions only; the laps, the sync and the panels keep
   all of it), so maps, the flyover and coordinates do not show where the rider lives. On for every
   project, older ones too; File > Hide the start and end..., a route gauge's menu, ⋮ in the simplified
-  interface, `--hide-ends` on the command line. The full window can also cut those parts of the video
+  interface, `--hide-ends` on the command line. The video of those stretches cut too (a choice, on by
+  default): worked out from the sync when wanted, not saved as cuts, so it follows a sync changed later;
+  grey on the timeline, beside the user's own cuts, which stay theirs to change
 
 ## After the simple UI: GoPro
 - ✅ GoPro GPS clock sync (2026-12-06, `GpmfImporter::cameraClock`, `VideoSync::byClocks`): the satellite

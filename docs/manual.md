@@ -298,9 +298,11 @@ them at one place.
 - **Start and end hidden**: where a ride starts and ends is often where you live, so the route
   within 400 m of its first and its last point (as the crow flies) is left off every map, the 3D
   flyover and the coordinates. Speed, distance and the other numbers keep their real values; the
-  route coming by again in the middle is shown. On for every project; **File > Hide the start and
-  end...** (or a route gauge's menu, or **⋮** in the simplified interface) turns it off or sets the
-  distance, and can also cut those parts out of the video, for when the camera shows the house.
+  route coming by again in the middle is shown. The video of those stretches, where the camera may
+  show the house, is left out of the export too: placed by the sync, so it moves with it, and grey on
+  the timeline beside your own cuts. On for every project; **File > Hide the start and end...** (or
+  a route gauge's menu, or **⋮** in the simplified interface) turns it off, sets the distance, or
+  keeps the video whole.
 - **Weather**: for the power estimate, the wind, temperature and pressure of the day from a
   weather history service (Settings > Weather), or a wind entered by hand in the Sources panel.
 

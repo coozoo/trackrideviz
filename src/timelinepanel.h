@@ -29,6 +29,8 @@ public:
     void setSync(const SyncMap &sync);
     void setPosition(double videoSeconds);
     void setCuts(const QVector<TimeRange> &cuts);
+    // cut by the hidden start and end of the route: shown, not changed here
+    void setHiddenCuts(const QVector<TimeRange> &cuts);
     // seconds the trace is smoothed over; 0 = not
     void setSmoothing(double seconds);
 
@@ -55,6 +57,7 @@ private:
     double m_videoDuration{0.0};
     SyncMap m_sync;
     QVector<TimeRange> m_cuts;
+    QVector<TimeRange> m_hiddenCuts;
     TimelineStrip *m_strip{nullptr};
     TelemetrySessionPtr m_session;
     Units m_units;
