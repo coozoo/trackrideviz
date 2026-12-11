@@ -263,6 +263,9 @@ public:
     Q_INVOKABLE void removeMusic(int index);
     // What the music plays at a moment of the video: url (empty: nothing), position (ms), volume (0..1).
     Q_INVOKABLE QVariantMap musicAt(qint64 videoMs) const;
+    // Where playing goes on from `videoMs`: the end of the cut it is in (the export leaves
+    // that out), or `videoMs` itself.
+    Q_INVOKABLE qint64 pastCut(qint64 videoMs) const;
     // The start/finish line where the route is at this moment of the video; false without a
     // direction of travel there.
     Q_INVOKABLE bool lineHere(qint64 videoMs);
