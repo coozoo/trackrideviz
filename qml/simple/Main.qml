@@ -1048,12 +1048,12 @@ ApplicationWindow {
                 wrapMode: Text.WordWrap
                 opacity: 0.7
                 font.pixelSize: 12
-                text: qsTr("Where a ride starts and ends is often where you live. Within this distance of the first and the last point the maps draw no route and no rider. Speed, distance and the other numbers stay as they are.")
+                text: qsTr("Where a ride starts and ends is often where you live. Within this distance of the first and the last point the maps draw no route and no rider, and the video there can be left out of the export. Speed, distance and the other numbers stay as they are.")
             }
             Switch {
                 text: qsTr("Hide the start and end of the route")
                 checked: simple.hiddenEnds.on
-                onToggled: simple.setHiddenEnds(checked, simple.hiddenEnds.meters)
+                onToggled: simple.setHiddenEnds({ on: checked })
             }
             SpinBox {
                 Layout.preferredHeight: window.touch
@@ -1065,7 +1065,14 @@ ApplicationWindow {
                 value: simple.hiddenEnds.meters
                 textFromValue: (value, locale) => qsTr("%1 m").arg(value)
                 valueFromText: (text, locale) => parseInt(text) || 0
-                onValueModified: simple.setHiddenEnds(simple.hiddenEnds.on, value)
+                onValueModified: simple.setHiddenEnds({ meters: value })
+            }
+            // where the camera shows the house: those parts of the video left out of the export
+            Switch {
+                enabled: simple.hiddenEnds.on
+                text: qsTr("Also cut the video there")
+                checked: simple.hiddenEnds.cutVideo
+                onToggled: simple.setHiddenEnds({ cutVideo: checked })
             }
         }
     }

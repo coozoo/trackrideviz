@@ -243,7 +243,7 @@ private slots:
         project.overlay[0].opacity = 0.5;
         project.overlay[1].map = "satellite";
         project.elevation = Terrain::Always;
-        project.hiddenEnds = {false, 750.0};
+        project.hiddenEnds = {false, 750.0, false};
         project.theme.accent = QColor(10, 200, 30, 128);
         project.theme.background = QColor(0, 0, 0, 0);
 

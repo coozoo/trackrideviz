@@ -76,7 +76,7 @@ class SimpleController : public QObject
     // the wind and the air of the ride fetched from a weather service (the full window's
     // settings have the same choice)
     Q_PROPERTY(bool weather READ weather WRITE setWeather NOTIFY weatherChanged)
-    // the route's start and end left off the maps, where the rider may live: on, meters
+    // the route's start and end left off the maps, where the rider may live: on, meters, cutVideo
     Q_PROPERTY(QVariantMap hiddenEnds READ hiddenEnds NOTIFY projectChanged)
     // the power estimated for rides without a power meter, and who rides what (the full window's
     // settings): enabled, riderKg, heightCm, bikeKg, tires, position
@@ -146,7 +146,8 @@ public:
     bool weather() const;
     void setWeather(bool fetched);
     QVariantMap hiddenEnds() const;
-    Q_INVOKABLE void setHiddenEnds(bool on, int meters);
+    // Any of hiddenEnds' keys; the rest stay as they are.
+    Q_INVOKABLE void setHiddenEnds(const QVariantMap &changes);
     QVariantMap rider() const;
     // Any of rider's keys; the rest stay as they are. The data is worked out again with it.
     Q_INVOKABLE void setRider(const QVariantMap &changes);
@@ -354,6 +355,9 @@ private:
     TelemetrySessionPtr m_shown;
     TelemetrySessionPtr m_shownFrom;
     HiddenEnds m_shownEnds;
+    HiddenEnds::Stretches m_hiddenStretches;
+    // the project's cuts and the video of the route's hidden ends, placed by the sync
+    QVector<TimeRange> allCuts() const;
     std::shared_ptr<const Overlay> m_overlay;
     int m_templateIndex{-1};
     int m_profileIndex{0};

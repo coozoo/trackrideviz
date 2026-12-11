@@ -3,6 +3,7 @@
 #include "channelids.h"
 #include "geo.h"
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
@@ -74,6 +75,37 @@ HiddenEnds::Stretches HiddenEnds::stretches(const TelemetrySession &session) con
     result.startTo = times.at(first);
     result.endFrom = times.at(last);
     return result;
+}
+
+QVector<TimeRange> HiddenEnds::videoCuts(const Stretches &hidden, const SyncMap &sync, double videoDuration) const
+{
+    QVector<TimeRange> result;
+    if (!hides() || !cutVideo || videoDuration <= 0.0)
+        {
+            return result;
+        }
+    for (const TimeRange &data : {TimeRange{hidden.startFrom, hidden.startTo}, TimeRange{hidden.endFrom, hidden.endTo}})
+        {
+            if (data.length() <= 0.0)
+                {
+                    continue;
+                }
+            // the moments of the data where the video shows them, within it
+            const TimeRange range{std::clamp(sync.videoTime(data.start), 0.0, videoDuration),
+                                  std::clamp(sync.videoTime(data.end), 0.0, videoDuration)};
+            if (range.length() > 0.0)
+                {
+                    result.append(range);
+                }
+        }
+    return result;
+}
+
+QVector<TimeRange> HiddenEnds::withVideoCuts(const QVector<TimeRange> &cuts, const Stretches &hidden, const SyncMap &sync,
+                                             double videoDuration) const
+{
+    const QVector<TimeRange> more = videoCuts(hidden, sync, videoDuration);
+    return more.isEmpty() ? cuts : CutList::normalized(cuts + more, videoDuration);
 }
 
 TelemetrySessionPtr HiddenEnds::apply(const TelemetrySessionPtr &session) const
