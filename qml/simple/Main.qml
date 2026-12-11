@@ -508,14 +508,16 @@ ApplicationWindow {
                     play()
                     pause()
                 }
-                // playing goes over what is cut, as the export will
-                onPositionChanged: {
+                // playing goes over what is cut, as the export will: from where it starts too
+                function overCut() {
                     if (playbackState !== MediaPlayer.PlayingState)
                         return
                     const to = simple.pastCut(position)
                     if (to !== position)
                         position = Math.min(to, duration)
                 }
+                onPositionChanged: overCut()
+                onPlaybackStateChanged: overCut()
             }
             VideoOutput {
                 id: video
